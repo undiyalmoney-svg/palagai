@@ -16,9 +16,8 @@
       <h3>Copy and Secure Exit</h3>
     </div>
     <p class="step-description">
-      Copy-cat: your market is her market, your trigger is her trigger, your exit is her exit.
-      After each fill, both books get SL ₹{{ angel.view().stopRs }} and target ₹{{ angel.view().targetRs }}
-      per lot (2 lots → ₹{{ angel.view().stopRs * 2 }} SL / ₹{{ angel.view().targetRs * 2 }} target).
+      Clone with the button below. Set lots, SL ₹/lot and target ₹/lot — totals update.
+      Your market, trigger and exit copy to the other book. SL and target close on both accounts.
       Secure Exit: Angel has no API for this — Palagai watches Intraday + F&amp;O book P&amp;L
       on that account and market-flattens if total loss or gain hits your ₹ trigger.
     </p>
@@ -65,36 +64,64 @@
     <button mat-stroked-button type="button" class="angel-add" (click)="angelAddAccount()" [disabled]="angel.busy()">
       Add Angel account
     </button>
-    <div class="angel-copy-row">
-      <label>
-        Copy from
-        <select
-          class="ui-input"
-          [value]="angel.view().copyFrom"
-          (change)="angelCopyRoute($any($event.target).value, angel.view().copyTo)"
+    <form class="angel-clone" [formGroup]="cloneForm" (ngSubmit)="$event.preventDefault(); angelSaveCloneSettings()">
+      <div class="angel-copy-row">
+        <label>
+          Copy from
+          <select
+            class="ui-input"
+            [value]="angel.view().copyFrom"
+            (change)="angelCopyRoute($any($event.target).value, angel.view().copyTo)"
+          >
+            @for (acc of angel.view().accounts; track acc.id) {
+              <option [value]="acc.id">{{ acc.label }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Copy to
+          <select
+            class="ui-input"
+            [value]="angel.view().copyTo"
+            (change)="angelCopyRoute(angel.view().copyFrom, $any($event.target).value)"
+          >
+            @for (acc of angel.view().accounts; track acc.id) {
+              <option [value]="acc.id">{{ acc.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <div class="angel-copy-row angel-clone-inputs">
+        <label>Lots <input class="ui-input" type="number" min="1" step="1" formControlName="lots" (change)="angelSaveCloneSettings()" /></label>
+        <label>SL ₹ / lot <input class="ui-input" type="number" min="0" step="1" formControlName="stopRs" (change)="angelSaveCloneSettings()" /></label>
+        <label>Target ₹ / lot <input class="ui-input" type="number" min="0" step="1" formControlName="targetRs" (change)="angelSaveCloneSettings()" /></label>
+      </div>
+      <p class="step-description">
+        {{ cloneTotals().lots }} lot(s) → SL ₹{{ cloneTotals().stopTotal }} · target ₹{{ cloneTotals().targetTotal }}
+        on both accounts. Closes run automatically.
+      </p>
+      <div class="angel-clone-actions">
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          data-testid="angel-clone-start"
+          [disabled]="angel.busy() || angel.view().copyOn"
+          (click)="angelClone(true)"
         >
-          @for (acc of angel.view().accounts; track acc.id) {
-            <option [value]="acc.id">{{ acc.label }}</option>
-          }
-        </select>
-      </label>
-      <label>
-        Copy to
-        <select
-          class="ui-input"
-          [value]="angel.view().copyTo"
-          (change)="angelCopyRoute(angel.view().copyFrom, $any($event.target).value)"
+          Start clone
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          data-testid="angel-clone-stop"
+          [disabled]="angel.busy() || !angel.view().copyOn"
+          (click)="angelClone(false)"
         >
-          @for (acc of angel.view().accounts; track acc.id) {
-            <option [value]="acc.id">{{ acc.label }}</option>
-          }
-        </select>
-      </label>
-    </div>
-    <label class="ui-check angel-copy-toggle">
-      <input type="checkbox" [checked]="angel.view().copyOn" (change)="angelCopy($any($event.target).checked)" />
-      Copy fills from the source account to the destination
-    </label>
+          Stop clone
+        </button>
+      </div>
+    </form>
   </article>
 
   <article class="step-card whitelist-card">

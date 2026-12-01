@@ -22,6 +22,7 @@ export interface AngelView {
   copyFrom: string;
   copyTo: string;
   qtyMult: number;
+  lots: number;
   stopRs: number;
   targetRs: number;
   lastError: string | null;
@@ -62,6 +63,7 @@ const idle: AngelView = {
   copyFrom: 'a1',
   copyTo: 'a2',
   qtyMult: 1,
+  lots: 1,
   stopRs: 1000,
   targetRs: 2150,
   lastError: null,
@@ -121,6 +123,7 @@ export class AngelApiService {
     copyFrom?: string;
     copyTo?: string;
     qtyMult?: number;
+    lots?: number;
     stopRs?: number;
     targetRs?: number;
   }): Promise<void> {

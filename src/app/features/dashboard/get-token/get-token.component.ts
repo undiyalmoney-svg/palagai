@@ -180,6 +180,11 @@ export class GetTokenComponent {
   protected readonly hideManualAccessToken = signal(true);
 
   private readonly angelForms: Record<string, FormGroup> = {};
+  protected readonly cloneForm = this.formBuilder.nonNullable.group({
+    lots: ['1'],
+    stopRs: ['1000'],
+    targetRs: ['2150'],
+  });
 
   private makeAngelForm() {
     return this.formBuilder.nonNullable.group({
@@ -211,7 +216,7 @@ export class GetTokenComponent {
     // Browser-only: load DB key → localStorage/UI first, then auto-exchange redirect token.
     afterNextRender(() => {
       void this.bootAndMaybeExchange();
-      void this.angel.refresh();
+      void this.angel.refresh().then(() => this.syncCloneForm());
     });
   }
 
@@ -700,13 +705,61 @@ export class GetTokenComponent {
     form.patchValue({ pin: '', totpSecret: '' });
   }
 
-  protected angelCopy(on: boolean): void {
+  protected cloneTotals() {
+    const lots = Math.max(1, Math.floor(Number(this.cloneForm.controls.lots.value) || 1));
+    const stop = Math.max(0, Number(this.cloneForm.controls.stopRs.value) || 0);
+    const target = Math.max(0, Number(this.cloneForm.controls.targetRs.value) || 0);
+    return { lots, stop, target, stopTotal: stop * lots, targetTotal: target * lots };
+  }
+
+  private syncCloneForm(): void {
     const v = this.angel.view();
-    void this.angel.setCopy({ copyOn: on, copyFrom: v.copyFrom, copyTo: v.copyTo });
+    this.cloneForm.patchValue(
+      {
+        lots: String(v.lots || 1),
+        stopRs: String(v.stopRs || 1000),
+        targetRs: String(v.targetRs || 2150),
+      },
+      { emitEvent: false },
+    );
+  }
+
+  protected angelSaveCloneSettings(): void {
+    const t = this.cloneTotals();
+    const v = this.angel.view();
+    void this.angel.setCopy({
+      copyOn: v.copyOn,
+      copyFrom: v.copyFrom,
+      copyTo: v.copyTo,
+      stopRs: t.stop,
+      targetRs: t.target,
+      lots: t.lots,
+    });
+  }
+
+  protected angelClone(on: boolean): void {
+    const t = this.cloneTotals();
+    const v = this.angel.view();
+    void this.angel.setCopy({
+      copyOn: on,
+      copyFrom: v.copyFrom,
+      copyTo: v.copyTo,
+      stopRs: t.stop,
+      targetRs: t.target,
+      lots: t.lots,
+    });
   }
 
   protected angelCopyRoute(from: string, to: string): void {
-    void this.angel.setCopy({ copyFrom: from, copyTo: to, copyOn: this.angel.view().copyOn });
+    const t = this.cloneTotals();
+    void this.angel.setCopy({
+      copyFrom: from,
+      copyTo: to,
+      copyOn: this.angel.view().copyOn,
+      stopRs: t.stop,
+      targetRs: t.target,
+      lots: t.lots,
+    });
   }
 
   protected async angelSecure(id: string, on: boolean): Promise<void> {

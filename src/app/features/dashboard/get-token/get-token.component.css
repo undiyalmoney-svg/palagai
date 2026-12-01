@@ -278,9 +278,24 @@
   font-size: 0.8rem;
   color: var(--pg-muted);
 }
+.angel-clone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+.angel-clone-inputs {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.angel-clone-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
 @media (max-width: 720px) {
   .angel-grid,
-  .angel-copy-row {
+  .angel-copy-row,
+  .angel-clone-inputs {
     grid-template-columns: 1fr;
   }
 }
