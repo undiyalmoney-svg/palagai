@@ -16,10 +16,9 @@
       <h3>Copy and Secure Exit</h3>
     </div>
     <p class="step-description">
-      Copy: same symbol, side, qty. Your market is her market — she gets in even if 312 never trades
-      again (her fill may be 312.78). A limit or trigger copies at that same price, so she waits with you.
-      SL ₹{{ angel.view().stopRs }} / sell ₹{{ angel.view().targetRs }} sit on ROBO, or GTT after her fill.
-      Cancel on source cancels her copy.
+      Copy-cat: your market is her market, your trigger is her trigger, your exit is her exit.
+      After each fill, both books get SL ₹{{ angel.view().stopRs }} and target ₹{{ angel.view().targetRs }}
+      per lot (2 lots → ₹{{ angel.view().stopRs * 2 }} SL / ₹{{ angel.view().targetRs * 2 }} target).
       Secure Exit: Angel has no API for this — Palagai watches Intraday + F&amp;O book P&amp;L
       on that account and market-flattens if total loss or gain hits your ₹ trigger.
     </p>
