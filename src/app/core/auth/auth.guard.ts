@@ -8,6 +8,31 @@ import {
   stashKiteRequestToken,
   stashKiteRequestTokenFromUrl,
 } from '../kite/kite-request-token.util';
+import { peekAngelCallback, stashAngelCallback } from '../angel/angel-callback.util';
+
+function angelCallbackTree(authToken: string): string {
+  const pending = peekAngelCallback();
+  const qs = new URLSearchParams();
+  qs.set('auth_token', pending?.authToken || authToken);
+  if (pending?.feedToken) qs.set('feed_token', pending.feedToken);
+  if (pending?.refreshToken) qs.set('refresh_token', pending.refreshToken);
+  if (pending?.state) qs.set('state', pending.state);
+  return `/angel-callback?${qs.toString()}`;
+}
+
+function stashAngelFromRoute(route: { queryParamMap: { get(name: string): string | null } }): string | null {
+  const existing = peekAngelCallback();
+  const authToken = route.queryParamMap.get('auth_token')?.trim() || existing?.authToken || null;
+  if (authToken) {
+    stashAngelCallback({
+      authToken,
+      feedToken: route.queryParamMap.get('feed_token')?.trim() || existing?.feedToken || '',
+      refreshToken: route.queryParamMap.get('refresh_token')?.trim() || existing?.refreshToken || '',
+      state: route.queryParamMap.get('state')?.trim() || existing?.state || '',
+    });
+  }
+  return authToken;
+}
 
 const MODULE_HOME: Array<{ module: SiteModule; path: string }> = [
   { module: 'token', path: '/dashboard/get-token' },
@@ -107,6 +132,12 @@ export const authGuard: CanActivateFn = (route, state) => {
     return router.parseUrl(`/kite-callback?request_token=${encodeURIComponent(token)}`);
   }
 
+  const angelToken =
+    stashAngelFromRoute(route) || (route.firstChild ? stashAngelFromRoute(route.firstChild) : null);
+  if (angelToken) {
+    return router.parseUrl(angelCallbackTree(angelToken));
+  }
+
   if (authService.isAuthenticated() || !!authService.getToken()) {
     authService.ensureHydratedFromStorage();
     if (authService.isAuthenticated()) {
@@ -118,7 +149,7 @@ export const authGuard: CanActivateFn = (route, state) => {
     }
   }
 
-  if (hasPendingKiteOAuth(state.url) || !!peekKiteRequestToken()) {
+  if (hasPendingKiteOAuth(state.url) || !!peekKiteRequestToken() || !!peekAngelCallback()) {
     return router.parseUrl('/dashboard/get-token');
   }
 
@@ -138,6 +169,10 @@ export const guestGuard: CanActivateFn = (route) => {
       `/kite-callback?request_token=${encodeURIComponent(queryToken)}`,
     );
   }
+  const angelToken = stashAngelFromRoute(route);
+  if (angelToken) {
+    return router.parseUrl(angelCallbackTree(angelToken));
+  }
 
   if (auth.isPublic()) {
     auth.logout();
@@ -147,7 +182,7 @@ export const guestGuard: CanActivateFn = (route) => {
   // If Devil/customer is signed in and Kite just returned, don't trap on login.
   if (
     (auth.isAuthenticated() || !!auth.getToken()) &&
-    (hasPendingKiteOAuth() || !!peekKiteRequestToken())
+    (hasPendingKiteOAuth() || !!peekKiteRequestToken() || !!peekAngelCallback())
   ) {
     return router.parseUrl('/dashboard/get-token');
   }
@@ -169,7 +204,7 @@ export const dashboardIndexGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   auth.ensureHydratedFromStorage();
-  if (hasPendingKiteOAuth() || !!peekKiteRequestToken()) {
+  if (hasPendingKiteOAuth() || !!peekKiteRequestToken() || !!peekAngelCallback()) {
     return router.parseUrl('/dashboard/get-token');
   }
   if (!auth.isAuthenticated() && !auth.getToken()) {
@@ -206,10 +241,15 @@ export const moduleGuard = (mod: SiteModule): CanActivateFn => {
       return router.parseUrl(`/kite-callback?request_token=${encodeURIComponent(token)}`);
     }
 
+    const angelToken = stashAngelFromRoute(route);
+    if (angelToken) {
+      return router.parseUrl(angelCallbackTree(angelToken));
+    }
+
     if (!auth.isAuthenticated()) {
       if (auth.getToken() && auth.ensureHydratedFromStorage()) {
         // continue
-      } else if (hasPendingKiteOAuth(state.url) || !!peekKiteRequestToken()) {
+      } else if (hasPendingKiteOAuth(state.url) || !!peekKiteRequestToken() || !!peekAngelCallback()) {
         return router.parseUrl('/dashboard/get-token');
       } else {
         return loginTree(router, state.url);

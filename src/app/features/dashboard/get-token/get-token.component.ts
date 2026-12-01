@@ -25,6 +25,12 @@ import {
 } from '../../../core/kite/kite-request-token.util';
 import { environment } from '../../../../environments/environment';
 import { AngelApiService } from '../../../core/angel/angel-api.service';
+import {
+  captureAngelCallbackFromLocation,
+  consumeAngelCallback,
+  peekAngelPrepare,
+  stashAngelPrepare,
+} from '../../../core/angel/angel-callback.util';
 
 const KITE_LOGIN_URL = 'https://kite.zerodha.com/connect/login?v=3&api_key=';
 
@@ -95,6 +101,18 @@ export class GetTokenComponent {
       label: 'Redirect URL (production)',
       value: 'https://palagai.app/kite-callback',
       hint: 'Add as Redirect URL in Kite developer app (required)',
+    },
+    {
+      id: 'angel-redirect-prod',
+      label: 'Angel Redirect URL (production)',
+      value: 'https://palagai.app/angel-callback',
+      hint: 'Add as Redirect URL on each Angel SmartAPI app (Login with Angel One)',
+    },
+    {
+      id: 'angel-redirect-local',
+      label: 'Angel Redirect URL (local)',
+      value: 'http://localhost:4200/angel-callback',
+      hint: 'Local ng serve — must match the SmartAPI app redirect for local tests',
     },
     {
       id: 'redirect-local',
@@ -192,6 +210,7 @@ export class GetTokenComponent {
       apiKey: [''],
       clientcode: [''],
       pin: [''],
+      totp: [''],
       totpSecret: [''],
       lossRs: [''],
       gainRs: [''],
@@ -216,7 +235,10 @@ export class GetTokenComponent {
     // Browser-only: load DB key → localStorage/UI first, then auto-exchange redirect token.
     afterNextRender(() => {
       void this.bootAndMaybeExchange();
-      void this.angel.refresh().then(() => this.syncCloneForm());
+      void this.angel.refresh().then(() => {
+        this.syncCloneForm();
+        void this.finishAngelCallback();
+      });
     });
   }
 
@@ -700,9 +722,52 @@ export class GetTokenComponent {
       apiKey: v.apiKey.trim(),
       clientcode: v.clientcode.trim(),
       pin: v.pin.trim(),
+      totp: v.totp.trim(),
       totpSecret: v.totpSecret.trim(),
     });
-    form.patchValue({ pin: '', totpSecret: '' });
+    form.patchValue({ pin: '', totp: '', totpSecret: '' });
+  }
+
+  protected async angelAppLogin(id: string): Promise<void> {
+    const form = this.angelForm(id);
+    const v = form.getRawValue();
+    const apiKey = v.apiKey.trim();
+    const acc = this.angel.view().accounts.find((a) => a.id === id);
+    if (!apiKey && !acc?.hasApiKey) {
+      this.angel.note.set('API key is required for Login with Angel One');
+      return;
+    }
+    const redirectUrl = `${window.location.origin}/angel-callback`;
+    stashAngelPrepare({ accountId: id, apiKey, label: v.label.trim() });
+    try {
+      const url = await this.angel.startAppLogin(id, {
+        apiKey,
+        label: v.label.trim(),
+        redirectUrl,
+      });
+      window.location.href = url;
+    } catch {
+      /* note already set on the Angel service */
+    }
+  }
+
+  private async finishAngelCallback(): Promise<void> {
+    captureAngelCallbackFromLocation();
+    const pending = consumeAngelCallback();
+    if (!pending?.authToken) return;
+    const prep = peekAngelPrepare();
+    const accountId = pending.state || prep?.accountId || '';
+    if (!accountId) {
+      this.angel.note.set('Angel login came back but no account was selected');
+      return;
+    }
+    await this.angel.completeAppLogin(accountId, {
+      apiKey: prep?.apiKey,
+      authToken: pending.authToken,
+      feedToken: pending.feedToken,
+      refreshToken: pending.refreshToken,
+      label: prep?.label,
+    });
   }
 
   protected cloneTotals() {

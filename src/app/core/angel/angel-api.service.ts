@@ -7,6 +7,7 @@ export interface AngelAccountView {
   id: string;
   label: string;
   connected: boolean;
+  hasApiKey: boolean;
   clientcode: string;
   loggedAt: string | null;
   secureExitOn: boolean;
@@ -38,6 +39,7 @@ const idle: AngelView = {
       id: 'a1',
       label: 'Account 1',
       connected: false,
+      hasApiKey: false,
       clientcode: '',
       loggedAt: null,
       secureExitOn: false,
@@ -50,6 +52,7 @@ const idle: AngelView = {
       id: 'a2',
       label: 'Account 2',
       connected: false,
+      hasApiKey: false,
       clientcode: '',
       loggedAt: null,
       secureExitOn: false,
@@ -99,7 +102,14 @@ export class AngelApiService {
 
   async login(
     accountId: string,
-    body: { apiKey: string; clientcode: string; pin: string; totpSecret: string; label?: string },
+    body: {
+      apiKey: string;
+      clientcode: string;
+      pin: string;
+      totp?: string;
+      totpSecret?: string;
+      label?: string;
+    },
   ): Promise<void> {
     this.busy.set(true);
     this.note.set('');
@@ -113,6 +123,58 @@ export class AngelApiService {
     } catch (err) {
       const e = err as { error?: { message?: string }; message?: string };
       this.note.set(e?.error?.message || e?.message || 'Angel login failed');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async startAppLogin(
+    accountId: string,
+    body: { apiKey: string; label?: string; redirectUrl: string },
+  ): Promise<string> {
+    this.busy.set(true);
+    this.note.set('');
+    try {
+      const res = await firstValueFrom(
+        this.http.post<{ angel?: AngelView; url?: string }>(`${this.base}/angel/login-url`, {
+          accountId,
+          ...body,
+        }),
+      );
+      if (res?.angel) this.view.set(res.angel);
+      if (!res?.url) throw new Error('Angel One login URL missing');
+      return res.url;
+    } catch (err) {
+      const e = err as { error?: { message?: string }; message?: string };
+      this.note.set(e?.error?.message || e?.message || 'Could not start Angel One login');
+      throw err;
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async completeAppLogin(
+    accountId: string,
+    body: {
+      apiKey?: string;
+      authToken: string;
+      feedToken?: string;
+      refreshToken?: string;
+      label?: string;
+    },
+  ): Promise<void> {
+    this.busy.set(true);
+    this.note.set('');
+    try {
+      await this.apply(
+        firstValueFrom(
+          this.http.post<{ angel?: AngelView }>(`${this.base}/angel/session`, { accountId, ...body }),
+        ),
+      );
+      this.note.set('Angel session is live');
+    } catch (err) {
+      const e = err as { error?: { message?: string }; message?: string };
+      this.note.set(e?.error?.message || e?.message || 'Angel One login failed');
     } finally {
       this.busy.set(false);
     }

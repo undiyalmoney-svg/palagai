@@ -146,8 +146,8 @@ app.use(express.urlencoded({ extended: true }));
  * Vercel rewrites /foo?request_token=… → /api and often clears req.query.
  * Pull the token from originalUrl / forwarded headers as well.
  */
-function extractKiteRequestToken(req: express.Request): string {
-  const fromQuery = req.query?.['request_token'];
+function extractQueryValue(req: express.Request, key: string): string {
+  const fromQuery = req.query?.[key];
   if (typeof fromQuery === 'string' && fromQuery.trim()) {
     return fromQuery.trim();
   }
@@ -171,7 +171,7 @@ function extractKiteRequestToken(req: express.Request): string {
       const qIndex = raw.indexOf('?');
       const query = qIndex >= 0 ? raw.slice(qIndex + 1) : raw.includes('=') ? raw : '';
       if (!query) continue;
-      const token = new URLSearchParams(query).get('request_token')?.trim() || '';
+      const token = new URLSearchParams(query).get(key)?.trim() || '';
       if (token) {
         return token;
       }
@@ -180,6 +180,14 @@ function extractKiteRequestToken(req: express.Request): string {
     }
   }
   return '';
+}
+
+function extractKiteRequestToken(req: express.Request): string {
+  return extractQueryValue(req, 'request_token');
+}
+
+function extractAngelAuthToken(req: express.Request): string {
+  return extractQueryValue(req, 'auth_token');
 }
 
 function requestPathname(req: express.Request): string {
@@ -224,6 +232,38 @@ app.use((req, res, next) => {
     }
     // Any other path (/, /api, /dashboard/get-token, …) → public callback (never SSR /login).
     res.redirect(302, `/kite-callback?request_token=${encodeURIComponent(token)}`);
+    return;
+  } catch {
+    /* ignore */
+  }
+  next();
+});
+
+/**
+ * Angel One publisher-login returns ?auth_token=&feed_token=&state=
+ * SSR auth guards would bounce to /login — hop to public /angel-callback.
+ */
+app.use((req, res, next) => {
+  try {
+    const authToken = extractAngelAuthToken(req);
+    if (!authToken) {
+      next();
+      return;
+    }
+    const path = requestPathname(req);
+    if (path === '/angel-callback' || path.endsWith('/angel-callback')) {
+      next();
+      return;
+    }
+    const qs = new URLSearchParams();
+    qs.set('auth_token', authToken);
+    const feed = extractQueryValue(req, 'feed_token');
+    const refresh = extractQueryValue(req, 'refresh_token');
+    const state = extractQueryValue(req, 'state');
+    if (feed) qs.set('feed_token', feed);
+    if (refresh) qs.set('refresh_token', refresh);
+    if (state) qs.set('state', state);
+    res.redirect(302, `/angel-callback?${qs.toString()}`);
     return;
   } catch {
     /* ignore */

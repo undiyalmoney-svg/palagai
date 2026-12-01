@@ -249,6 +249,11 @@
 .angel-form h4 {
   margin: 0;
 }
+.angel-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 .angel-form label {
   display: flex;
   flex-direction: column;

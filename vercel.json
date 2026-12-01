@@ -25,6 +25,30 @@
       "has": [{ "type": "query", "key": "request_token" }],
       "destination": "/kite-callback",
       "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "auth_token" }],
+      "destination": "/angel-callback",
+      "permanent": false
+    },
+    {
+      "source": "/login",
+      "has": [{ "type": "query", "key": "auth_token" }],
+      "destination": "/angel-callback",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard/get-token",
+      "has": [{ "type": "query", "key": "auth_token" }],
+      "destination": "/angel-callback",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard/:path*",
+      "has": [{ "type": "query", "key": "auth_token" }],
+      "destination": "/angel-callback",
+      "permanent": false
     }
   ],
   "rewrites": [

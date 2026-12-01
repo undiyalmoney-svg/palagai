@@ -16,10 +16,11 @@
       <h3>Copy and Secure Exit</h3>
     </div>
     <p class="step-description">
-      Clone with the button below. Set lots, SL ₹/lot and target ₹/lot — totals update.
-      Your market, trigger and exit copy to the other book. SL and target close on both accounts.
-      Secure Exit: Angel has no API for this — Palagai watches Intraday + F&amp;O book P&amp;L
-      on that account and market-flattens if total loss or gain hits your ₹ trigger.
+      Login from Palagai: <strong>Login with Angel One</strong> opens Angel’s own login (app/web),
+      or type the 6-digit TOTP from the Angel One app with PIN.
+      Set Redirect URL <code>https://palagai.app/angel-callback</code> on each SmartAPI app.
+      Clone with the button below. Lots, SL ₹/lot and target ₹/lot — totals update.
+      Your market, trigger and exit copy. SL and target close on both accounts.
     </p>
     @if (angel.view().lastError) {
       <p class="step-description">{{ angel.view().lastError }}</p>
@@ -38,10 +39,24 @@
           <p class="step-description">{{ acc.connected ? 'connected ' + acc.clientcode : 'not connected' }}@if (acc.lastPnl != null) { · book ₹{{ acc.lastPnl }} }</p>
           <label>Name <input class="ui-input" type="text" autocomplete="off" formControlName="label" [placeholder]="acc.label" /></label>
           <label>API key <input class="ui-input" type="text" autocomplete="off" formControlName="apiKey" /></label>
+          <div class="angel-form-actions">
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              data-testid="angel-app-login"
+              [disabled]="angel.busy()"
+              (click)="angelAppLogin(acc.id)"
+            >
+              Login with Angel One
+            </button>
+          </div>
+          <p class="step-description">Or PIN + the 6-digit TOTP shown in the Angel One app:</p>
           <label>Client code <input class="ui-input" type="text" autocomplete="off" formControlName="clientcode" /></label>
           <label>PIN <input class="ui-input" type="password" autocomplete="off" formControlName="pin" /></label>
-          <label>TOTP secret <input class="ui-input" type="password" autocomplete="off" formControlName="totpSecret" /></label>
-          <button mat-flat-button color="primary" type="submit" [disabled]="angel.busy()">Login</button>
+          <label>TOTP from app <input class="ui-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" formControlName="totp" /></label>
+          <label>TOTP secret (optional, auto-login) <input class="ui-input" type="password" autocomplete="off" formControlName="totpSecret" /></label>
+          <button mat-stroked-button color="primary" type="submit" [disabled]="angel.busy()">Login with PIN + TOTP</button>
           <label>Secure Exit loss ₹ <input class="ui-input" type="number" min="0" step="1" formControlName="lossRs" /></label>
           <label>Secure Exit gain ₹ <input class="ui-input" type="number" min="0" step="1" formControlName="gainRs" /></label>
           <label class="ui-check angel-copy-toggle">

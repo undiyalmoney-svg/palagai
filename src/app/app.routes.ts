@@ -8,6 +8,7 @@ import {
 } from './core/auth/auth.guard';
 import { stashKiteRequestToken } from './core/kite/kite-request-token.util';
 import { KiteCallbackComponent } from './features/kite-callback/kite-callback.component';
+import { AngelCallbackComponent } from './features/angel-callback/angel-callback.component';
 import { LoginComponent } from './features/login/login.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { DashboardHomeComponent } from './features/dashboard/dashboard-home.component';
@@ -36,12 +37,26 @@ export const routes: Routes = [
         stashKiteRequestToken(requestToken);
         return `/kite-callback?request_token=${encodeURIComponent(requestToken)}`;
       }
+      const authRaw = queryParams['auth_token'];
+      const authToken = (Array.isArray(authRaw) ? authRaw[0] : authRaw)?.toString().trim();
+      if (authToken) {
+        const qs = new URLSearchParams();
+        for (const [key, value] of Object.entries(queryParams)) {
+          const one = Array.isArray(value) ? value[0] : value;
+          if (one != null && String(one)) qs.set(key, String(one));
+        }
+        return `/angel-callback?${qs.toString()}`;
+      }
       return '/login';
     },
   },
   {
     path: 'kite-callback',
     component: KiteCallbackComponent,
+  },
+  {
+    path: 'angel-callback',
+    component: AngelCallbackComponent,
   },
   {
     path: 'login',
