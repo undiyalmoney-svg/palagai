@@ -232,6 +232,79 @@
   overflow-x: auto;
 }
 
+.angel-card {
+  margin-bottom: 1.25rem;
+}
+.angel-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 0.75rem 0;
+}
+.angel-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.angel-form h4 {
+  margin: 0;
+}
+.angel-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.angel-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--pg-muted);
+}
+.angel-copy-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+}
+.angel-add {
+  margin: 0.25rem 0 0.75rem;
+}
+.angel-copy-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.angel-copy-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--pg-muted);
+}
+.angel-clone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+.angel-clone-inputs {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.angel-clone-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+@media (max-width: 720px) {
+  .angel-grid,
+  .angel-copy-row,
+  .angel-clone-inputs {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 520px) {
   .step-card {
     padding: 1.15rem;

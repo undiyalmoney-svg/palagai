@@ -1,13 +1,143 @@
 <section class="tab-panel pg-page">
   <header class="pg-page-hero">
-    <p class="pg-eyebrow">Kite Connect</p>
+    <p class="pg-eyebrow">Angel One · Kite</p>
     <h1>Get Token</h1>
     <p class="tab-description pg-lede">
-      Link your Zerodha session once each morning. Live redirect:
-      <code>https://palagai.app/kite-callback</code>
-      · Local: <code>http://localhost:4200/</code>
+      Log any Angel accounts, pick who copies to whom, and set Secure Exit on each.
+      Droplet IP
+      <code>168.144.28.89</code>
+      on every SmartAPI app. Kite is unchanged below.
     </p>
   </header>
+
+  <article class="step-card angel-card" data-testid="angel-copy">
+    <div class="step-header">
+      <span class="step-badge">Angel</span>
+      <h3>Copy and Secure Exit</h3>
+    </div>
+    <p class="step-description">
+      Login from Palagai: <strong>Login with Angel One</strong> opens Angel’s own login (app/web),
+      or type the 6-digit TOTP from the Angel One app with PIN.
+      Set Redirect URL <code>https://palagai.app/angel-callback</code> on each SmartAPI app.
+      Clone with the button below. Lots, SL ₹/lot and target ₹/lot — totals update.
+      Your market, trigger and exit copy. SL and target close on both accounts.
+    </p>
+    @if (angel.view().lastError) {
+      <p class="step-description">{{ angel.view().lastError }}</p>
+    }
+    @if (angel.note() || angel.view().lastMessage) {
+      <p class="step-description">{{ angel.note() || angel.view().lastMessage }}</p>
+    }
+    @if (angel.view().lastCopy?.note) {
+      <p class="step-description">Last copy: {{ angel.view().lastCopy?.note }}</p>
+    }
+
+    <div class="angel-grid">
+      @for (acc of angel.view().accounts; track acc.id) {
+        <form class="angel-form" [formGroup]="angelForm(acc.id)" (ngSubmit)="angelLogin(acc.id)">
+          <h4>{{ acc.label }}</h4>
+          <p class="step-description">{{ acc.connected ? 'connected ' + acc.clientcode : 'not connected' }}@if (acc.lastPnl != null) { · book ₹{{ acc.lastPnl }} }</p>
+          <label>Name <input class="ui-input" type="text" autocomplete="off" formControlName="label" [placeholder]="acc.label" /></label>
+          <label>API key <input class="ui-input" type="text" autocomplete="off" formControlName="apiKey" /></label>
+          <div class="angel-form-actions">
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              data-testid="angel-app-login"
+              [disabled]="angel.busy()"
+              (click)="angelAppLogin(acc.id)"
+            >
+              Login with Angel One
+            </button>
+          </div>
+          <p class="step-description">Or PIN + the 6-digit TOTP shown in the Angel One app:</p>
+          <label>Client code <input class="ui-input" type="text" autocomplete="off" formControlName="clientcode" /></label>
+          <label>PIN <input class="ui-input" type="password" autocomplete="off" formControlName="pin" /></label>
+          <label>TOTP from app <input class="ui-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" formControlName="totp" /></label>
+          <label>TOTP secret (optional, auto-login) <input class="ui-input" type="password" autocomplete="off" formControlName="totpSecret" /></label>
+          <button mat-stroked-button color="primary" type="submit" [disabled]="angel.busy()">Login with PIN + TOTP</button>
+          <label>Secure Exit loss ₹ <input class="ui-input" type="number" min="0" step="1" formControlName="lossRs" /></label>
+          <label>Secure Exit gain ₹ <input class="ui-input" type="number" min="0" step="1" formControlName="gainRs" /></label>
+          <label class="ui-check angel-copy-toggle">
+            <input
+              type="checkbox"
+              [checked]="acc.secureExitOn"
+              (change)="angelSecure(acc.id, $any($event.target).checked)"
+            />
+            Secure Exit on this account
+          </label>
+          @if (acc.lastSecureExit?.note || acc.lastSecureExit?.error) {
+            <p class="step-description">{{ acc.lastSecureExit?.note || acc.lastSecureExit?.error }}</p>
+          }
+          @if (angel.view().accounts.length > 1) {
+            <button mat-button type="button" (click)="angelRemoveAccount(acc.id)">Remove</button>
+          }
+        </form>
+      }
+    </div>
+    <button mat-stroked-button type="button" class="angel-add" (click)="angelAddAccount()" [disabled]="angel.busy()">
+      Add Angel account
+    </button>
+    <form class="angel-clone" [formGroup]="cloneForm" (ngSubmit)="$event.preventDefault(); angelSaveCloneSettings()">
+      <div class="angel-copy-row">
+        <label>
+          Copy from
+          <select
+            class="ui-input"
+            [value]="angel.view().copyFrom"
+            (change)="angelCopyRoute($any($event.target).value, angel.view().copyTo)"
+          >
+            @for (acc of angel.view().accounts; track acc.id) {
+              <option [value]="acc.id">{{ acc.label }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Copy to
+          <select
+            class="ui-input"
+            [value]="angel.view().copyTo"
+            (change)="angelCopyRoute(angel.view().copyFrom, $any($event.target).value)"
+          >
+            @for (acc of angel.view().accounts; track acc.id) {
+              <option [value]="acc.id">{{ acc.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <div class="angel-copy-row angel-clone-inputs">
+        <label>Lots <input class="ui-input" type="number" min="1" step="1" formControlName="lots" (change)="angelSaveCloneSettings()" /></label>
+        <label>SL ₹ / lot <input class="ui-input" type="number" min="0" step="1" formControlName="stopRs" (change)="angelSaveCloneSettings()" /></label>
+        <label>Target ₹ / lot <input class="ui-input" type="number" min="0" step="1" formControlName="targetRs" (change)="angelSaveCloneSettings()" /></label>
+      </div>
+      <p class="step-description">
+        {{ cloneTotals().lots }} lot(s) → SL ₹{{ cloneTotals().stopTotal }} · target ₹{{ cloneTotals().targetTotal }}
+        on both accounts. Closes run automatically.
+      </p>
+      <div class="angel-clone-actions">
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          data-testid="angel-clone-start"
+          [disabled]="angel.busy() || angel.view().copyOn"
+          (click)="angelClone(true)"
+        >
+          Start clone
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          data-testid="angel-clone-stop"
+          [disabled]="angel.busy() || !angel.view().copyOn"
+          (click)="angelClone(false)"
+        >
+          Stop clone
+        </button>
+      </div>
+    </form>
+  </article>
 
   <article class="step-card whitelist-card">
     <div class="step-header">

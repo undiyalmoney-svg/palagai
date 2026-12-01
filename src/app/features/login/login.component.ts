@@ -11,6 +11,10 @@ import {
   captureKiteRequestTokenFromLocation,
   peekKiteRequestToken,
 } from '../../core/kite/kite-request-token.util';
+import {
+  captureAngelCallbackFromLocation,
+  peekAngelCallback,
+} from '../../core/angel/angel-callback.util';
 import { firstDashboardPath, safeDashboardReturn } from '../../core/auth/auth.guard';
 
 @Component({
@@ -54,6 +58,7 @@ export class LoginComponent {
     // Browser-only: SSR ngOnInit cannot read localStorage / navigate reliably.
     afterNextRender(() => {
       this.resumeKiteIfPossible();
+      this.resumeAngelIfPossible();
       this.resumeDeskIfPossible();
     });
   }
@@ -66,11 +71,19 @@ export class LoginComponent {
     }
   }
 
+  private resumeAngelIfPossible(): void {
+    captureAngelCallbackFromLocation();
+    this.authService.ensureHydratedFromStorage();
+    if (this.authService.isAuthenticated() && peekAngelCallback()) {
+      void this.router.navigateByUrl('/dashboard/get-token');
+    }
+  }
+
   /** Full-page desk clicks SSR-bounce to /login; localStorage still has the session. */
   private resumeDeskIfPossible(): void {
     this.authService.ensureHydratedFromStorage();
     if (!this.authService.isAuthenticated() || this.authService.isPublic()) return;
-    if (peekKiteRequestToken()) {
+    if (peekKiteRequestToken() || peekAngelCallback()) {
       void this.router.navigateByUrl('/dashboard/get-token');
       return;
     }

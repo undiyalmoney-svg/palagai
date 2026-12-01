@@ -1,6 +1,6 @@
 import { Component, PLATFORM_ID, afterNextRender, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -24,6 +24,13 @@ import {
   stashKiteRequestToken,
 } from '../../../core/kite/kite-request-token.util';
 import { environment } from '../../../../environments/environment';
+import { AngelApiService } from '../../../core/angel/angel-api.service';
+import {
+  captureAngelCallbackFromLocation,
+  consumeAngelCallback,
+  peekAngelPrepare,
+  stashAngelPrepare,
+} from '../../../core/angel/angel-callback.util';
 
 const KITE_LOGIN_URL = 'https://kite.zerodha.com/connect/login?v=3&api_key=';
 
@@ -60,6 +67,7 @@ export class GetTokenComponent {
   private readonly kiteSessionService = inject(KiteSessionService);
   private readonly authService = inject(AuthService);
   private readonly kiteFunds = inject(KiteFundsService);
+  protected readonly angel = inject(AngelApiService);
 
   protected readonly isRedirecting = signal(false);
   protected readonly isGeneratingChecksum = signal(false);
@@ -93,6 +101,18 @@ export class GetTokenComponent {
       label: 'Redirect URL (production)',
       value: 'https://palagai.app/kite-callback',
       hint: 'Add as Redirect URL in Kite developer app (required)',
+    },
+    {
+      id: 'angel-redirect-prod',
+      label: 'Angel Redirect URL (production)',
+      value: 'https://palagai.app/angel-callback',
+      hint: 'Add as Redirect URL on each Angel SmartAPI app (Login with Angel One)',
+    },
+    {
+      id: 'angel-redirect-local',
+      label: 'Angel Redirect URL (local)',
+      value: 'http://localhost:4200/angel-callback',
+      hint: 'Local ng serve — must match the SmartAPI app redirect for local tests',
     },
     {
       id: 'redirect-local',
@@ -177,10 +197,48 @@ export class GetTokenComponent {
   protected readonly manualTokenError = signal('');
   protected readonly hideManualAccessToken = signal(true);
 
+  private readonly angelForms: Record<string, FormGroup> = {};
+  protected readonly cloneForm = this.formBuilder.nonNullable.group({
+    lots: ['1'],
+    stopRs: ['1000'],
+    targetRs: ['2150'],
+  });
+
+  private makeAngelForm() {
+    return this.formBuilder.nonNullable.group({
+      label: [''],
+      apiKey: [''],
+      clientcode: [''],
+      pin: [''],
+      totp: [''],
+      totpSecret: [''],
+      lossRs: [''],
+      gainRs: [''],
+    });
+  }
+
+  protected angelForm(id: string) {
+    if (!this.angelForms[id]) {
+      const acc = this.angel.view().accounts.find((a) => a.id === id);
+      const form = this.makeAngelForm();
+      form.patchValue({
+        label: acc?.label || '',
+        lossRs: acc?.lossRs ? String(acc.lossRs) : '',
+        gainRs: acc?.gainRs ? String(acc.gainRs) : '',
+      });
+      this.angelForms[id] = form;
+    }
+    return this.angelForms[id];
+  }
+
   constructor() {
     // Browser-only: load DB key → localStorage/UI first, then auto-exchange redirect token.
     afterNextRender(() => {
       void this.bootAndMaybeExchange();
+      void this.angel.refresh().then(() => {
+        this.syncCloneForm();
+        void this.finishAngelCallback();
+      });
     });
   }
 
@@ -654,6 +712,138 @@ export class GetTokenComponent {
     const out = await this.kiteFunds.pushPublicToken();
     this.publicPushMessage.set(out.message);
     this.publicPushBusy.set(false);
+  }
+
+  protected async angelLogin(id: string): Promise<void> {
+    const form = this.angelForm(id);
+    const v = form.getRawValue();
+    await this.angel.login(id, {
+      label: v.label.trim(),
+      apiKey: v.apiKey.trim(),
+      clientcode: v.clientcode.trim(),
+      pin: v.pin.trim(),
+      totp: v.totp.trim(),
+      totpSecret: v.totpSecret.trim(),
+    });
+    form.patchValue({ pin: '', totp: '', totpSecret: '' });
+  }
+
+  protected async angelAppLogin(id: string): Promise<void> {
+    const form = this.angelForm(id);
+    const v = form.getRawValue();
+    const apiKey = v.apiKey.trim();
+    const acc = this.angel.view().accounts.find((a) => a.id === id);
+    if (!apiKey && !acc?.hasApiKey) {
+      this.angel.note.set('API key is required for Login with Angel One');
+      return;
+    }
+    const redirectUrl = `${window.location.origin}/angel-callback`;
+    stashAngelPrepare({ accountId: id, apiKey, label: v.label.trim() });
+    try {
+      const url = await this.angel.startAppLogin(id, {
+        apiKey,
+        label: v.label.trim(),
+        redirectUrl,
+      });
+      window.location.href = url;
+    } catch {
+      /* note already set on the Angel service */
+    }
+  }
+
+  private async finishAngelCallback(): Promise<void> {
+    captureAngelCallbackFromLocation();
+    const pending = consumeAngelCallback();
+    if (!pending?.authToken) return;
+    const prep = peekAngelPrepare();
+    const accountId = pending.state || prep?.accountId || '';
+    if (!accountId) {
+      this.angel.note.set('Angel login came back but no account was selected');
+      return;
+    }
+    await this.angel.completeAppLogin(accountId, {
+      apiKey: prep?.apiKey,
+      authToken: pending.authToken,
+      feedToken: pending.feedToken,
+      refreshToken: pending.refreshToken,
+      label: prep?.label,
+    });
+  }
+
+  protected cloneTotals() {
+    const lots = Math.max(1, Math.floor(Number(this.cloneForm.controls.lots.value) || 1));
+    const stop = Math.max(0, Number(this.cloneForm.controls.stopRs.value) || 0);
+    const target = Math.max(0, Number(this.cloneForm.controls.targetRs.value) || 0);
+    return { lots, stop, target, stopTotal: stop * lots, targetTotal: target * lots };
+  }
+
+  private syncCloneForm(): void {
+    const v = this.angel.view();
+    this.cloneForm.patchValue(
+      {
+        lots: String(v.lots || 1),
+        stopRs: String(v.stopRs || 1000),
+        targetRs: String(v.targetRs || 2150),
+      },
+      { emitEvent: false },
+    );
+  }
+
+  protected angelSaveCloneSettings(): void {
+    const t = this.cloneTotals();
+    const v = this.angel.view();
+    void this.angel.setCopy({
+      copyOn: v.copyOn,
+      copyFrom: v.copyFrom,
+      copyTo: v.copyTo,
+      stopRs: t.stop,
+      targetRs: t.target,
+      lots: t.lots,
+    });
+  }
+
+  protected angelClone(on: boolean): void {
+    const t = this.cloneTotals();
+    const v = this.angel.view();
+    void this.angel.setCopy({
+      copyOn: on,
+      copyFrom: v.copyFrom,
+      copyTo: v.copyTo,
+      stopRs: t.stop,
+      targetRs: t.target,
+      lots: t.lots,
+    });
+  }
+
+  protected angelCopyRoute(from: string, to: string): void {
+    const t = this.cloneTotals();
+    void this.angel.setCopy({
+      copyFrom: from,
+      copyTo: to,
+      copyOn: this.angel.view().copyOn,
+      stopRs: t.stop,
+      targetRs: t.target,
+      lots: t.lots,
+    });
+  }
+
+  protected async angelSecure(id: string, on: boolean): Promise<void> {
+    const form = this.angelForm(id);
+    const v = form.getRawValue();
+    await this.angel.patchAccount(id, {
+      label: v.label.trim() || undefined,
+      lossRs: Number(v.lossRs) || 0,
+      gainRs: Number(v.gainRs) || 0,
+      secureExitOn: on,
+    });
+  }
+
+  protected angelAddAccount(): void {
+    void this.angel.addAccount();
+  }
+
+  protected angelRemoveAccount(id: string): void {
+    void this.angel.removeAccount(id);
   }
 
   private async pushTokenToLiveServer(): Promise<void> {
