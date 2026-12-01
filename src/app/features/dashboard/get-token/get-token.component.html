@@ -30,7 +30,7 @@
     }
 
     <div class="angel-grid">
-      <form class="angel-form" [formGroup]="angelMineForm" (submit)="$event.preventDefault(); angelLogin('mine')">
+      <form class="angel-form" [formGroup]="angelMineForm" (ngSubmit)="angelLogin('mine')">
         <h4>You</h4>
         <label>API key <input class="ui-input" type="text" autocomplete="off" formControlName="apiKey" /></label>
         <label>Client code <input class="ui-input" type="text" autocomplete="off" formControlName="clientcode" /></label>
@@ -38,7 +38,7 @@
         <label>TOTP secret <input class="ui-input" type="password" autocomplete="off" formControlName="totpSecret" /></label>
         <button mat-flat-button color="primary" type="submit" [disabled]="angel.busy()">Login you</button>
       </form>
-      <form class="angel-form" [formGroup]="angelWifeForm" (submit)="$event.preventDefault(); angelLogin('wife')">
+      <form class="angel-form" [formGroup]="angelWifeForm" (ngSubmit)="angelLogin('wife')">
         <h4>Wife</h4>
         <label>API key <input class="ui-input" type="text" autocomplete="off" formControlName="apiKey" /></label>
         <label>Client code <input class="ui-input" type="text" autocomplete="off" formControlName="clientcode" /></label>
@@ -48,7 +48,7 @@
       </form>
     </div>
     <label class="ui-check angel-copy-toggle">
-      <input type="checkbox" [checked]="angel.view().copyOn" (change)="angelCopy(($event.target as HTMLInputElement).checked)" />
+      <input type="checkbox" [checked]="angel.view().copyOn" (change)="angelCopy($any($event.target).checked)" />
       Copy my Angel fills to her account
     </label>
   </article>
