@@ -1,13 +1,57 @@
 <section class="tab-panel pg-page">
   <header class="pg-page-hero">
-    <p class="pg-eyebrow">Kite Connect</p>
+    <p class="pg-eyebrow">Angel One · Kite</p>
     <h1>Get Token</h1>
     <p class="tab-description pg-lede">
-      Link your Zerodha session once each morning. Live redirect:
-      <code>https://palagai.app/kite-callback</code>
-      · Local: <code>http://localhost:4200/</code>
+      Angel One copy: log you in, log her in, then turn copy on. Droplet IP
+      <code>168.144.28.89</code>
+      must be on both SmartAPI apps. Kite is unchanged below.
     </p>
   </header>
+
+  <article class="step-card angel-card" data-testid="angel-copy">
+    <div class="step-header">
+      <span class="step-badge">Angel</span>
+      <h3>Copy trades to wife</h3>
+    </div>
+    <p class="step-description">
+      Same symbol, side, qty. SL ₹{{ angel.view().stopRs }} and sell ₹{{ angel.view().targetRs }}
+      rest on her Angel ticket (ROBO, or GTT if ROBO is blocked).
+    </p>
+    <p class="step-description">You: {{ angel.view().mine.connected ? 'connected ' + angel.view().mine.clientcode : 'not connected' }} · Wife: {{ angel.view().wife.connected ? 'connected ' + angel.view().wife.clientcode : 'not connected' }}</p>
+    @if (angel.view().lastError) {
+      <p class="step-description">{{ angel.view().lastError }}</p>
+    }
+    @if (angel.note() || angel.view().lastMessage) {
+      <p class="step-description">{{ angel.note() || angel.view().lastMessage }}</p>
+    }
+    @if (angel.view().lastCopy?.note) {
+      <p class="step-description">Last copy: {{ angel.view().lastCopy?.note }}</p>
+    }
+
+    <div class="angel-grid">
+      <form class="angel-form" [formGroup]="angelMineForm" (submit)="$event.preventDefault(); angelLogin('mine')">
+        <h4>You</h4>
+        <label>API key <input class="ui-input" type="text" autocomplete="off" formControlName="apiKey" /></label>
+        <label>Client code <input class="ui-input" type="text" autocomplete="off" formControlName="clientcode" /></label>
+        <label>PIN <input class="ui-input" type="password" autocomplete="off" formControlName="pin" /></label>
+        <label>TOTP secret <input class="ui-input" type="password" autocomplete="off" formControlName="totpSecret" /></label>
+        <button mat-flat-button color="primary" type="submit" [disabled]="angel.busy()">Login you</button>
+      </form>
+      <form class="angel-form" [formGroup]="angelWifeForm" (submit)="$event.preventDefault(); angelLogin('wife')">
+        <h4>Wife</h4>
+        <label>API key <input class="ui-input" type="text" autocomplete="off" formControlName="apiKey" /></label>
+        <label>Client code <input class="ui-input" type="text" autocomplete="off" formControlName="clientcode" /></label>
+        <label>PIN <input class="ui-input" type="password" autocomplete="off" formControlName="pin" /></label>
+        <label>TOTP secret <input class="ui-input" type="password" autocomplete="off" formControlName="totpSecret" /></label>
+        <button mat-flat-button color="primary" type="submit" [disabled]="angel.busy()">Login wife</button>
+      </form>
+    </div>
+    <label class="ui-check angel-copy-toggle">
+      <input type="checkbox" [checked]="angel.view().copyOn" (change)="angelCopy(($event.target as HTMLInputElement).checked)" />
+      Copy my Angel fills to her account
+    </label>
+  </article>
 
   <article class="step-card whitelist-card">
     <div class="step-header">

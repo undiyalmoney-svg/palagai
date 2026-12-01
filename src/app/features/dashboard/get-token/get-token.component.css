@@ -232,6 +232,42 @@
   overflow-x: auto;
 }
 
+.angel-card {
+  margin-bottom: 1.25rem;
+}
+.angel-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 0.75rem 0;
+}
+.angel-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.angel-form h4 {
+  margin: 0;
+}
+.angel-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--pg-muted);
+}
+.angel-copy-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+}
+@media (max-width: 720px) {
+  .angel-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 520px) {
   .step-card {
     padding: 1.15rem;

@@ -24,6 +24,7 @@ import {
   stashKiteRequestToken,
 } from '../../../core/kite/kite-request-token.util';
 import { environment } from '../../../../environments/environment';
+import { AngelApiService, AngelRole } from '../../../core/angel/angel-api.service';
 
 const KITE_LOGIN_URL = 'https://kite.zerodha.com/connect/login?v=3&api_key=';
 
@@ -60,6 +61,7 @@ export class GetTokenComponent {
   private readonly kiteSessionService = inject(KiteSessionService);
   private readonly authService = inject(AuthService);
   private readonly kiteFunds = inject(KiteFundsService);
+  protected readonly angel = inject(AngelApiService);
 
   protected readonly isRedirecting = signal(false);
   protected readonly isGeneratingChecksum = signal(false);
@@ -177,10 +179,24 @@ export class GetTokenComponent {
   protected readonly manualTokenError = signal('');
   protected readonly hideManualAccessToken = signal(true);
 
+  protected readonly angelMineForm = this.formBuilder.nonNullable.group({
+    apiKey: [''],
+    clientcode: [''],
+    pin: [''],
+    totpSecret: [''],
+  });
+  protected readonly angelWifeForm = this.formBuilder.nonNullable.group({
+    apiKey: [''],
+    clientcode: [''],
+    pin: [''],
+    totpSecret: [''],
+  });
+
   constructor() {
     // Browser-only: load DB key → localStorage/UI first, then auto-exchange redirect token.
     afterNextRender(() => {
       void this.bootAndMaybeExchange();
+      void this.angel.refresh();
     });
   }
 
@@ -654,6 +670,22 @@ export class GetTokenComponent {
     const out = await this.kiteFunds.pushPublicToken();
     this.publicPushMessage.set(out.message);
     this.publicPushBusy.set(false);
+  }
+
+  protected async angelLogin(role: AngelRole): Promise<void> {
+    const form = role === 'mine' ? this.angelMineForm : this.angelWifeForm;
+    const v = form.getRawValue();
+    await this.angel.login(role, {
+      apiKey: v.apiKey.trim(),
+      clientcode: v.clientcode.trim(),
+      pin: v.pin.trim(),
+      totpSecret: v.totpSecret.trim(),
+    });
+    form.patchValue({ pin: '', totpSecret: '' });
+  }
+
+  protected angelCopy(on: boolean): void {
+    void this.angel.setCopy({ copyOn: on });
   }
 
   private async pushTokenToLiveServer(): Promise<void> {
