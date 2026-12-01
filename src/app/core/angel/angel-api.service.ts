@@ -3,18 +3,24 @@ import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-export type AngelRole = 'mine' | 'wife';
-
 export interface AngelAccountView {
+  id: string;
+  label: string;
   connected: boolean;
   clientcode: string;
   loggedAt: string | null;
+  secureExitOn: boolean;
+  lossRs: number;
+  gainRs: number;
+  lastPnl: number | null;
+  lastSecureExit: { at?: string; why?: string; pnl?: number; n?: number; note?: string; error?: string } | null;
 }
 
 export interface AngelView {
-  mine: AngelAccountView;
-  wife: AngelAccountView;
+  accounts: AngelAccountView[];
   copyOn: boolean;
+  copyFrom: string;
+  copyTo: string;
   qtyMult: number;
   stopRs: number;
   targetRs: number;
@@ -26,9 +32,35 @@ export interface AngelView {
 }
 
 const idle: AngelView = {
-  mine: { connected: false, clientcode: '', loggedAt: null },
-  wife: { connected: false, clientcode: '', loggedAt: null },
+  accounts: [
+    {
+      id: 'a1',
+      label: 'Account 1',
+      connected: false,
+      clientcode: '',
+      loggedAt: null,
+      secureExitOn: false,
+      lossRs: 0,
+      gainRs: 0,
+      lastPnl: null,
+      lastSecureExit: null,
+    },
+    {
+      id: 'a2',
+      label: 'Account 2',
+      connected: false,
+      clientcode: '',
+      loggedAt: null,
+      secureExitOn: false,
+      lossRs: 0,
+      gainRs: 0,
+      lastPnl: null,
+      lastSecureExit: null,
+    },
+  ],
   copyOn: false,
+  copyFrom: 'a1',
+  copyTo: 'a2',
   qtyMult: 1,
   stopRs: 750,
   targetRs: 750,
@@ -49,26 +81,33 @@ export class AngelApiService {
   readonly note = signal('');
   readonly busy = signal(false);
 
+  private async apply<T extends { angel?: AngelView }>(req: Promise<T>): Promise<AngelView> {
+    const res = await req;
+    if (res?.angel) this.view.set(res.angel);
+    return this.view();
+  }
+
   async refresh(): Promise<AngelView> {
     try {
-      const res = await firstValueFrom(this.http.get<{ angel?: AngelView }>(`${this.base}/angel`));
-      const next = res?.angel || idle;
-      this.view.set(next);
-      return next;
+      return await this.apply(firstValueFrom(this.http.get<{ angel?: AngelView }>(`${this.base}/angel`)));
     } catch {
       return this.view();
     }
   }
 
-  async login(role: AngelRole, body: { apiKey: string; clientcode: string; pin: string; totpSecret: string }): Promise<void> {
+  async login(
+    accountId: string,
+    body: { apiKey: string; clientcode: string; pin: string; totpSecret: string; label?: string },
+  ): Promise<void> {
     this.busy.set(true);
     this.note.set('');
     try {
-      const res = await firstValueFrom(
-        this.http.post<{ angel?: AngelView; message?: string }>(`${this.base}/angel/login`, { role, ...body }),
+      await this.apply(
+        firstValueFrom(
+          this.http.post<{ angel?: AngelView }>(`${this.base}/angel/login`, { accountId, ...body }),
+        ),
       );
-      if (res?.angel) this.view.set(res.angel);
-      this.note.set(role === 'mine' ? 'Your Angel session is live' : "Wife's Angel session is live");
+      this.note.set('Angel session is live');
     } catch (err) {
       const e = err as { error?: { message?: string }; message?: string };
       this.note.set(e?.error?.message || e?.message || 'Angel login failed');
@@ -77,11 +116,17 @@ export class AngelApiService {
     }
   }
 
-  async setCopy(patch: { copyOn?: boolean; qtyMult?: number; stopRs?: number; targetRs?: number }): Promise<void> {
+  async setCopy(patch: {
+    copyOn?: boolean;
+    copyFrom?: string;
+    copyTo?: string;
+    qtyMult?: number;
+    stopRs?: number;
+    targetRs?: number;
+  }): Promise<void> {
     this.busy.set(true);
     try {
-      const res = await firstValueFrom(this.http.put<{ angel?: AngelView }>(`${this.base}/angel`, patch));
-      if (res?.angel) this.view.set(res.angel);
+      await this.apply(firstValueFrom(this.http.put<{ angel?: AngelView }>(`${this.base}/angel`, patch)));
     } catch (err) {
       const e = err as { error?: { message?: string }; message?: string };
       this.note.set(e?.error?.message || e?.message || 'Could not update copy');
@@ -90,12 +135,43 @@ export class AngelApiService {
     }
   }
 
-  async logout(role: AngelRole): Promise<void> {
+  async addAccount(label?: string): Promise<void> {
+    this.busy.set(true);
     try {
-      const res = await firstValueFrom(this.http.delete<{ angel?: AngelView }>(`${this.base}/angel/${role}`));
-      if (res?.angel) this.view.set(res.angel);
-    } catch {
-      /* ignore */
+      await this.apply(
+        firstValueFrom(this.http.post<{ angel?: AngelView }>(`${this.base}/angel/account`, { label })),
+      );
+    } catch (err) {
+      const e = err as { error?: { message?: string }; message?: string };
+      this.note.set(e?.error?.message || e?.message || 'Could not add account');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async patchAccount(
+    id: string,
+    patch: { label?: string; secureExitOn?: boolean; lossRs?: number; gainRs?: number },
+  ): Promise<void> {
+    this.busy.set(true);
+    try {
+      await this.apply(
+        firstValueFrom(this.http.put<{ angel?: AngelView }>(`${this.base}/angel/account/${id}`, patch)),
+      );
+    } catch (err) {
+      const e = err as { error?: { message?: string }; message?: string };
+      this.note.set(e?.error?.message || e?.message || 'Could not update account');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async removeAccount(id: string): Promise<void> {
+    try {
+      await this.apply(firstValueFrom(this.http.delete<{ angel?: AngelView }>(`${this.base}/angel/account/${id}`)));
+    } catch (err) {
+      const e = err as { error?: { message?: string }; message?: string };
+      this.note.set(e?.error?.message || e?.message || 'Could not remove account');
     }
   }
 }

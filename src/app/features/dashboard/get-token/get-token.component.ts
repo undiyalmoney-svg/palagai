@@ -1,6 +1,6 @@
 import { Component, PLATFORM_ID, afterNextRender, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -24,7 +24,7 @@ import {
   stashKiteRequestToken,
 } from '../../../core/kite/kite-request-token.util';
 import { environment } from '../../../../environments/environment';
-import { AngelApiService, AngelRole } from '../../../core/angel/angel-api.service';
+import { AngelApiService } from '../../../core/angel/angel-api.service';
 
 const KITE_LOGIN_URL = 'https://kite.zerodha.com/connect/login?v=3&api_key=';
 
@@ -179,18 +179,33 @@ export class GetTokenComponent {
   protected readonly manualTokenError = signal('');
   protected readonly hideManualAccessToken = signal(true);
 
-  protected readonly angelMineForm = this.formBuilder.nonNullable.group({
-    apiKey: [''],
-    clientcode: [''],
-    pin: [''],
-    totpSecret: [''],
-  });
-  protected readonly angelWifeForm = this.formBuilder.nonNullable.group({
-    apiKey: [''],
-    clientcode: [''],
-    pin: [''],
-    totpSecret: [''],
-  });
+  private readonly angelForms: Record<string, FormGroup> = {};
+
+  private makeAngelForm() {
+    return this.formBuilder.nonNullable.group({
+      label: [''],
+      apiKey: [''],
+      clientcode: [''],
+      pin: [''],
+      totpSecret: [''],
+      lossRs: [''],
+      gainRs: [''],
+    });
+  }
+
+  protected angelForm(id: string) {
+    if (!this.angelForms[id]) {
+      const acc = this.angel.view().accounts.find((a) => a.id === id);
+      const form = this.makeAngelForm();
+      form.patchValue({
+        label: acc?.label || '',
+        lossRs: acc?.lossRs ? String(acc.lossRs) : '',
+        gainRs: acc?.gainRs ? String(acc.gainRs) : '',
+      });
+      this.angelForms[id] = form;
+    }
+    return this.angelForms[id];
+  }
 
   constructor() {
     // Browser-only: load DB key → localStorage/UI first, then auto-exchange redirect token.
@@ -672,10 +687,11 @@ export class GetTokenComponent {
     this.publicPushBusy.set(false);
   }
 
-  protected async angelLogin(role: AngelRole): Promise<void> {
-    const form = role === 'mine' ? this.angelMineForm : this.angelWifeForm;
+  protected async angelLogin(id: string): Promise<void> {
+    const form = this.angelForm(id);
     const v = form.getRawValue();
-    await this.angel.login(role, {
+    await this.angel.login(id, {
+      label: v.label.trim(),
       apiKey: v.apiKey.trim(),
       clientcode: v.clientcode.trim(),
       pin: v.pin.trim(),
@@ -685,7 +701,31 @@ export class GetTokenComponent {
   }
 
   protected angelCopy(on: boolean): void {
-    void this.angel.setCopy({ copyOn: on });
+    const v = this.angel.view();
+    void this.angel.setCopy({ copyOn: on, copyFrom: v.copyFrom, copyTo: v.copyTo });
+  }
+
+  protected angelCopyRoute(from: string, to: string): void {
+    void this.angel.setCopy({ copyFrom: from, copyTo: to, copyOn: this.angel.view().copyOn });
+  }
+
+  protected async angelSecure(id: string, on: boolean): Promise<void> {
+    const form = this.angelForm(id);
+    const v = form.getRawValue();
+    await this.angel.patchAccount(id, {
+      label: v.label.trim() || undefined,
+      lossRs: Number(v.lossRs) || 0,
+      gainRs: Number(v.gainRs) || 0,
+      secureExitOn: on,
+    });
+  }
+
+  protected angelAddAccount(): void {
+    void this.angel.addAccount();
+  }
+
+  protected angelRemoveAccount(id: string): void {
+    void this.angel.removeAccount(id);
   }
 
   private async pushTokenToLiveServer(): Promise<void> {

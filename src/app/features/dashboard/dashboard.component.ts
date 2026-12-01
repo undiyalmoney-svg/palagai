@@ -125,7 +125,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     },
     '/dashboard/get-token': {
       title: 'Get Token',
-      subtitle: 'Angel One: you + wife, copy fills with SL and target. Kite stays on this page unused.',
+      subtitle: 'Angel One: any accounts, copy fills, Secure Exit on each. Kite stays unused.',
     },
     '/dashboard/crude-best': {
       title: 'Crude Best',

@@ -3,22 +3,24 @@
     <p class="pg-eyebrow">Angel One · Kite</p>
     <h1>Get Token</h1>
     <p class="tab-description pg-lede">
-      Angel One copy: log you in, log her in, then turn copy on. Droplet IP
+      Log any Angel accounts, pick who copies to whom, and set Secure Exit on each.
+      Droplet IP
       <code>168.144.28.89</code>
-      must be on both SmartAPI apps. Kite is unchanged below.
+      on every SmartAPI app. Kite is unchanged below.
     </p>
   </header>
 
   <article class="step-card angel-card" data-testid="angel-copy">
     <div class="step-header">
       <span class="step-badge">Angel</span>
-      <h3>Copy trades to wife</h3>
+      <h3>Copy and Secure Exit</h3>
     </div>
     <p class="step-description">
-      Same symbol, side, qty. SL ₹{{ angel.view().stopRs }} and sell ₹{{ angel.view().targetRs }}
-      rest on her Angel ticket (ROBO, or GTT if ROBO is blocked).
+      Copy: same symbol, side, qty. SL ₹{{ angel.view().stopRs }} and sell ₹{{ angel.view().targetRs }}
+      on the destination ticket (ROBO, or GTT if ROBO is blocked).
+      Secure Exit: Angel has no API for this — Palagai watches Intraday + F&amp;O book P&amp;L
+      on that account and market-flattens if total loss or gain hits your ₹ trigger.
     </p>
-    <p class="step-description">You: {{ angel.view().mine.connected ? 'connected ' + angel.view().mine.clientcode : 'not connected' }} · Wife: {{ angel.view().wife.connected ? 'connected ' + angel.view().wife.clientcode : 'not connected' }}</p>
     @if (angel.view().lastError) {
       <p class="step-description">{{ angel.view().lastError }}</p>
     }
@@ -30,26 +32,67 @@
     }
 
     <div class="angel-grid">
-      <form class="angel-form" [formGroup]="angelMineForm" (ngSubmit)="angelLogin('mine')">
-        <h4>You</h4>
-        <label>API key <input class="ui-input" type="text" autocomplete="off" formControlName="apiKey" /></label>
-        <label>Client code <input class="ui-input" type="text" autocomplete="off" formControlName="clientcode" /></label>
-        <label>PIN <input class="ui-input" type="password" autocomplete="off" formControlName="pin" /></label>
-        <label>TOTP secret <input class="ui-input" type="password" autocomplete="off" formControlName="totpSecret" /></label>
-        <button mat-flat-button color="primary" type="submit" [disabled]="angel.busy()">Login you</button>
-      </form>
-      <form class="angel-form" [formGroup]="angelWifeForm" (ngSubmit)="angelLogin('wife')">
-        <h4>Wife</h4>
-        <label>API key <input class="ui-input" type="text" autocomplete="off" formControlName="apiKey" /></label>
-        <label>Client code <input class="ui-input" type="text" autocomplete="off" formControlName="clientcode" /></label>
-        <label>PIN <input class="ui-input" type="password" autocomplete="off" formControlName="pin" /></label>
-        <label>TOTP secret <input class="ui-input" type="password" autocomplete="off" formControlName="totpSecret" /></label>
-        <button mat-flat-button color="primary" type="submit" [disabled]="angel.busy()">Login wife</button>
-      </form>
+      @for (acc of angel.view().accounts; track acc.id) {
+        <form class="angel-form" [formGroup]="angelForm(acc.id)" (ngSubmit)="angelLogin(acc.id)">
+          <h4>{{ acc.label }}</h4>
+          <p class="step-description">{{ acc.connected ? 'connected ' + acc.clientcode : 'not connected' }}@if (acc.lastPnl != null) { · book ₹{{ acc.lastPnl }} }</p>
+          <label>Name <input class="ui-input" type="text" autocomplete="off" formControlName="label" [placeholder]="acc.label" /></label>
+          <label>API key <input class="ui-input" type="text" autocomplete="off" formControlName="apiKey" /></label>
+          <label>Client code <input class="ui-input" type="text" autocomplete="off" formControlName="clientcode" /></label>
+          <label>PIN <input class="ui-input" type="password" autocomplete="off" formControlName="pin" /></label>
+          <label>TOTP secret <input class="ui-input" type="password" autocomplete="off" formControlName="totpSecret" /></label>
+          <button mat-flat-button color="primary" type="submit" [disabled]="angel.busy()">Login</button>
+          <label>Secure Exit loss ₹ <input class="ui-input" type="number" min="0" step="1" formControlName="lossRs" /></label>
+          <label>Secure Exit gain ₹ <input class="ui-input" type="number" min="0" step="1" formControlName="gainRs" /></label>
+          <label class="ui-check angel-copy-toggle">
+            <input
+              type="checkbox"
+              [checked]="acc.secureExitOn"
+              (change)="angelSecure(acc.id, $any($event.target).checked)"
+            />
+            Secure Exit on this account
+          </label>
+          @if (acc.lastSecureExit?.note || acc.lastSecureExit?.error) {
+            <p class="step-description">{{ acc.lastSecureExit?.note || acc.lastSecureExit?.error }}</p>
+          }
+          @if (angel.view().accounts.length > 1) {
+            <button mat-button type="button" (click)="angelRemoveAccount(acc.id)">Remove</button>
+          }
+        </form>
+      }
+    </div>
+    <button mat-stroked-button type="button" class="angel-add" (click)="angelAddAccount()" [disabled]="angel.busy()">
+      Add Angel account
+    </button>
+    <div class="angel-copy-row">
+      <label>
+        Copy from
+        <select
+          class="ui-input"
+          [value]="angel.view().copyFrom"
+          (change)="angelCopyRoute($any($event.target).value, angel.view().copyTo)"
+        >
+          @for (acc of angel.view().accounts; track acc.id) {
+            <option [value]="acc.id">{{ acc.label }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Copy to
+        <select
+          class="ui-input"
+          [value]="angel.view().copyTo"
+          (change)="angelCopyRoute(angel.view().copyFrom, $any($event.target).value)"
+        >
+          @for (acc of angel.view().accounts; track acc.id) {
+            <option [value]="acc.id">{{ acc.label }}</option>
+          }
+        </select>
+      </label>
     </div>
     <label class="ui-check angel-copy-toggle">
       <input type="checkbox" [checked]="angel.view().copyOn" (change)="angelCopy($any($event.target).checked)" />
-      Copy my Angel fills to her account
+      Copy fills from the source account to the destination
     </label>
   </article>
 
