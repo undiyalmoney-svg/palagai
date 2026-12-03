@@ -1,0 +1,213 @@
+<section class="nd" data-testid="nifty-desk">
+  <div class="nd-mode">
+    <button type="button" class="nd-mode-btn" [class.on]="desk.config().mode === 'paper'" (click)="setMode('paper')">
+      Paper Trading
+    </button>
+    <button
+      type="button"
+      class="nd-mode-btn"
+      [class.on]="desk.config().mode === 'live'"
+      [class.live]="desk.config().mode === 'live'"
+      (click)="setMode('live')"
+    >
+      Live Trading
+      @if (desk.config().mode === 'live') {
+        <span class="nd-live-pill">Live</span>
+      }
+    </button>
+  </div>
+
+  <header class="nd-hero">
+    <div>
+      <p class="nd-kicker">NIFTY 50 · options buying</p>
+      <h1>Algo Trading Dashboard</h1>
+      <p class="nd-sub">Analyze · Decide · Trade · 10:35 IST entry · one trade per profile per day</p>
+    </div>
+    <div class="nd-quote">
+      <span>NIFTY 50</span>
+      <strong>—</strong>
+      <small>LTP after market-data connect</small>
+    </div>
+  </header>
+
+  <div class="nd-toolbar">
+    <label>
+      Profile
+      <select class="nd-input" [ngModel]="profiles.selectedId()" (ngModelChange)="onProfile($event)">
+        @for (p of profiles.profiles; track p.id) {
+          <option [value]="p.id">{{ p.label }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Entry
+      <select class="nd-input" [ngModel]="desk.config().entry" (ngModelChange)="desk.patch({ entry: $event })">
+        <option value="A">A · 10:35 Top 10</option>
+        <option value="B">B · VWAP filter</option>
+      </select>
+    </label>
+    <label>
+      Exit
+      <select class="nd-input" [ngModel]="desk.config().exitId" (ngModelChange)="desk.patch({ exitId: $event })">
+        @for (rule of desk.exitRules; track rule.id) {
+          <option [value]="rule.id">{{ rule.label }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Lots
+      <input
+        class="nd-input"
+        type="number"
+        min="1"
+        step="1"
+        [ngModel]="desk.config().lots"
+        (ngModelChange)="desk.patch({ lots: +$event })"
+      />
+    </label>
+    <label>
+      Capital
+      <select
+        class="nd-input"
+        [ngModel]="desk.config().capitalMode"
+        (ngModelChange)="desk.patch({ capitalMode: $event })"
+      >
+        <option value="custom">Custom</option>
+        <option value="broker">Use available funds</option>
+      </select>
+    </label>
+    @if (desk.config().capitalMode === 'custom') {
+      <label>
+        Custom ₹
+        <input
+          class="nd-input"
+          type="number"
+          min="0"
+          step="1000"
+          [ngModel]="desk.config().customCapitalRs"
+          (ngModelChange)="desk.patch({ customCapitalRs: +$event })"
+        />
+      </label>
+    }
+    <div class="nd-actions">
+      <button type="button" class="nd-go" data-testid="nifty-start" [disabled]="desk.config().running" (click)="start()">
+        Start trading
+      </button>
+      <button type="button" class="nd-stop" [disabled]="!desk.config().running" (click)="stop()">Stop</button>
+      <button type="button" class="nd-kill" (click)="kill()">Emergency</button>
+    </div>
+  </div>
+
+  <p class="nd-note">{{ desk.note() }} · {{ profiles.selected().label }} · {{ desk.capitalLabel() }}</p>
+
+  <div class="nd-kpis">
+    @for (kpi of kpis(); track kpi.label) {
+      <article class="nd-kpi">
+        <span>{{ kpi.label }}</span>
+        <strong>{{ kpi.value }}</strong>
+        <small>{{ kpi.hint }}</small>
+      </article>
+    }
+  </div>
+
+  <div class="nd-sectors">
+    <div class="nd-sec-head">
+      <h2>Market sectors</h2>
+      <small>Freshness — after Angel/Kite market data</small>
+    </div>
+    <div class="nd-sec-row">
+      @for (name of ['Bank Nifty', 'IT', 'Auto', 'FMCG', 'Pharma']; track name) {
+        <div class="nd-sec">
+          <span>{{ name }}</span>
+          <strong>—</strong>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="nd-grid">
+    <article class="nd-card">
+      <h2>Entry analysis</h2>
+      <ul class="nd-list">
+        <li>Direction: pending 10:35 IST</li>
+        <li>Top 10 NIFTY 50: not scored yet</li>
+        <li>Entry variant: {{ desk.config().entry === 'A' ? 'Existing 10:35' : 'VWAP-filtered' }}</li>
+        <li>VWAP confirm: not wired (skip vs wait is still open)</li>
+        <li>Option: delta 0.55–0.60 · skip same-day expiry</li>
+        <li>BUY CE / BUY PE / NO TRADE: —</li>
+      </ul>
+    </article>
+
+    <article class="nd-card">
+      <h2>Trading configuration</h2>
+      <p class="nd-muted">{{ desk.selectedExit().label }} · {{ desk.selectedExit().hint }}</p>
+      <p class="nd-muted">Max planned risk ₹{{ desk.config().maxRiskRs | number: '1.0-0' }} (not a guaranteed cap)</p>
+      <p class="nd-muted">Paper never deducts real funds. Live needs a later confirm on the droplet.</p>
+      <label class="nd-risk">
+        Max planned SL ₹
+        <input
+          class="nd-input"
+          type="number"
+          min="0"
+          step="100"
+          [ngModel]="desk.config().maxRiskRs"
+          (ngModelChange)="desk.patch({ maxRiskRs: +$event })"
+        />
+      </label>
+    </article>
+
+    <article class="nd-card nd-pos">
+      <div class="nd-pos-head">
+        <h2>Current position</h2>
+        <span class="nd-badge">No position</span>
+      </div>
+      <p class="nd-muted">Signal price, intended entry, and broker fill stay separate when the engine is live.</p>
+      <dl class="nd-dl">
+        <div><dt>Instrument</dt><dd>—</dd></div>
+        <div><dt>Fill</dt><dd>—</dd></div>
+        <div><dt>Mark</dt><dd>—</dd></div>
+        <div><dt>P&L</dt><dd>—</dd></div>
+      </dl>
+    </article>
+  </div>
+
+  <article class="nd-card">
+    <div class="nd-pos-head">
+      <h2>Exit strategy performance</h2>
+      <small>Paper virtual · not live · no sessions yet</small>
+    </div>
+    <div class="nd-table-wrap">
+      <table class="nd-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Exit rule</th>
+            <th>Group</th>
+            <th>Net profit</th>
+            <th>Win rate</th>
+            <th>Max DD</th>
+            <th>Trades</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (rule of desk.exitRules; track rule.id; let i = $index) {
+            <tr [class.picked]="rule.id === desk.config().exitId">
+              <td>{{ i + 1 }}</td>
+              <td>{{ rule.label }}</td>
+              <td>{{ rule.group }}</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+              <td>0</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="nd-card">
+    <h2>Trade history</h2>
+    <p class="nd-muted">Empty until the first paper session records a fill. Times will be IST.</p>
+  </article>
+</section>

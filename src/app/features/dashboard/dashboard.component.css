@@ -26,8 +26,9 @@
   flex-direction: column;
   gap: 0.5rem;
   padding: 1.15rem 0.85rem;
-  background: #fff;
-  border-right: 1px solid var(--pg-line);
+  background: var(--pg-side-bg);
+  color: var(--pg-side-ink);
+  border-right: 1px solid var(--pg-side-line);
   z-index: 40;
   overflow-x: hidden;
   overflow-y: auto;
@@ -58,7 +59,7 @@
   align-items: center;
   gap: 0.7rem;
   text-decoration: none;
-  color: var(--pg-ink);
+  color: var(--pg-side-ink);
   padding: 0.35rem 0.55rem 1rem;
 }
 
@@ -88,7 +89,7 @@
 
 .brand-text small {
   font-size: 0.68rem;
-  color: var(--pg-muted);
+  color: var(--pg-side-muted);
   font-weight: 500;
 }
 
@@ -109,7 +110,7 @@
   padding: 0.55rem 0.8rem;
   border-radius: 12px;
   text-decoration: none;
-  color: var(--pg-muted);
+  color: var(--pg-side-muted);
   font-size: 0.875rem;
   font-weight: 600;
   border: none;
@@ -124,23 +125,23 @@
 }
 
 .nav-link:hover {
-  background: var(--pg-bg-muted);
-  color: var(--pg-ink);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--pg-side-ink);
 }
 
 .nav-link.active {
-  background: var(--pg-bull-soft);
-  color: var(--pg-bull-deep);
+  background: var(--pg-side-active);
+  color: #86efac;
 }
 
 .side-foot {
   padding: 0.5rem 0.2rem 0.25rem;
-  border-top: 1px solid var(--pg-line);
+  border-top: 1px solid var(--pg-side-line);
   margin-top: 0.5rem;
 }
 
 .nav-link.logout {
-  color: var(--pg-muted);
+  color: var(--pg-side-muted);
 }
 
 .scrim {
@@ -157,8 +158,9 @@
   gap: 1rem;
   min-height: var(--pg-header-h);
   padding: 0.85rem 1.5rem;
-  background: rgba(250, 251, 252, 0.92);
+  background: color-mix(in srgb, var(--pg-bg) 92%, transparent);
   border-bottom: 1px solid var(--pg-line);
+  backdrop-filter: blur(10px);
 }
 
 .admin-notice {

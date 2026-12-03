@@ -45,6 +45,11 @@
   --pg-header-h: 64px;
   --pg-content-max: 1500px;
   --pg-ease: 160ms ease;
+  --pg-side-bg: #0b1220;
+  --pg-side-ink: #e2e8f0;
+  --pg-side-muted: #94a3b8;
+  --pg-side-line: rgba(148, 163, 184, 0.18);
+  --pg-side-active: rgba(15, 157, 88, 0.18);
 
   --ink: var(--pg-ink);
   --muted: var(--pg-muted);
@@ -55,6 +60,25 @@
   --accent-deep: var(--pg-bull-deep);
   --buy: var(--pg-bull-deep);
   --sell: var(--pg-bear-deep);
+}
+
+html[data-theme='dark'] {
+  --pg-bg: #07111c;
+  --pg-bg-elevated: #0f1a28;
+  --pg-bg-muted: #132235;
+  --pg-bg-soft: #10261c;
+  --pg-ink: #e8eef6;
+  --pg-muted: #93a4b8;
+  --pg-line: #1e3148;
+  --pg-line-strong: #2a4460;
+  --pg-bull-soft: #113226;
+  --pg-bear-soft: #3a1520;
+  --pg-warn-soft: #3a2410;
+  --pg-info-soft: #10243a;
+  --pg-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --pg-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.22);
+  --pg-side-bg: #071018;
+  --pg-side-ink: #e8eef6;
 }
 
 html {
