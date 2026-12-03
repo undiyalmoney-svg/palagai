@@ -39,6 +39,8 @@ describe('DashboardComponent navigation', () => {
         provideHttpClient(),
         provideRouter([
           { path: 'dashboard/get-token', component: DashboardComponent },
+          { path: 'dashboard/angel', component: DashboardComponent },
+          { path: 'dashboard/trade', component: DashboardComponent },
           { path: 'dashboard/crude-best', component: DashboardComponent },
           { path: 'dashboard/crude-oil', component: DashboardComponent },
           { path: 'dashboard/paper-14k', component: DashboardComponent },
@@ -88,34 +90,18 @@ describe('DashboardComponent navigation', () => {
     expect(el.textContent).not.toMatch(/Historical Backtest/i);
   });
 
-  it('lists Crude Oil and navigates there from Token', async () => {
+  it('lists Kite, Angel One and Trading Dashboard as primary nav', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const link = el.querySelector('[data-testid="nav-crude"]') as HTMLAnchorElement | null;
-    expect(link).toBeTruthy();
-    expect(link?.textContent).toMatch(/Crude Oil/i);
+    expect(el.querySelector('[data-testid="nav-kite"]')?.textContent).toMatch(/Kite Connection/i);
+    expect(el.querySelector('[data-testid="nav-angel"]')?.textContent).toMatch(/Angel One Connection/i);
+    expect(el.querySelector('[data-testid="nav-trade"]')?.textContent).toMatch(/Trading Dashboard/i);
+    expect(el.querySelector('[data-testid="nav-crude"]')).toBeNull();
+  });
 
+  it('keeps existing Crude and Paper desks reachable', async () => {
     fixture.componentInstance['go']('/dashboard/crude-oil');
     await fixture.whenStable();
     expect(router.url).toBe('/dashboard/crude-oil');
-  });
-
-  it('lists Crude Best on its own tab and navigates there from Token', async () => {
-    const el = fixture.nativeElement as HTMLElement;
-    const link = el.querySelector('[data-testid="nav-crude-best"]') as HTMLAnchorElement | null;
-    expect(link).toBeTruthy();
-    expect(link?.textContent).toMatch(/Crude Best/i);
-    expect(el.querySelector('[data-testid="nav-crude"]')?.textContent).toMatch(/Crude Oil/i);
-
-    fixture.componentInstance['go']('/dashboard/crude-best');
-    await fixture.whenStable();
-    expect(router.url).toBe('/dashboard/crude-best');
-  });
-
-  it('lists Paper test on its own tab', async () => {
-    const el = fixture.nativeElement as HTMLElement;
-    const link = el.querySelector('[data-testid="nav-paper-14k"]') as HTMLAnchorElement | null;
-    expect(link).toBeTruthy();
-    expect(link?.textContent).toMatch(/Paper test/i);
     fixture.componentInstance['go']('/dashboard/paper-14k');
     await fixture.whenStable();
     expect(router.url).toBe('/dashboard/paper-14k');

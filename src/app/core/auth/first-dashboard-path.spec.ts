@@ -7,7 +7,7 @@ describe('firstDashboardPathFor', () => {
   const has = (...mods: SiteModule[]) => (m: SiteModule) => mods.includes(m);
 
   it('opens Token when that module is granted', () => {
-    expect(firstDashboardPathFor(has('token', 'backtest', 'test'))).toBe('/dashboard/get-token');
+    expect(firstDashboardPathFor(has('token', 'backtest', 'test'))).toBe('/dashboard/trade');
   });
 
   it('skips the removed Backtest desk when Token is not granted', () => {

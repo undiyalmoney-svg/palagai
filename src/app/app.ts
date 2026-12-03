@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, PLATFORM_ID, inject, signal } from '@angu
 import { isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, take } from 'rxjs/operators';
+import { ThemeService } from './core/theme/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +16,7 @@ export class App implements OnInit, OnDestroy {
 
   private readonly platformId = inject(PLATFORM_ID);
   private readonly router    = inject(Router);
+  private readonly theme = inject(ThemeService);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   protected readonly splashVisible = signal(this.isBrowser);
@@ -24,6 +26,7 @@ export class App implements OnInit, OnDestroy {
   private fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
+    void this.theme.theme();
     if (!this.isBrowser) return;
 
     // Remove splash after first route resolves

@@ -10,7 +10,7 @@ import {
 } from '../kite/kite-request-token.util';
 
 const MODULE_HOME: Array<{ module: SiteModule; path: string }> = [
-  { module: 'token', path: '/dashboard/get-token' },
+  { module: 'token', path: '/dashboard/trade' },
   { module: 'crude', path: '/dashboard/crude-best' },
   { module: 'test', path: '/dashboard/order-test' },
 ];

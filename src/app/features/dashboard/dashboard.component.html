@@ -17,8 +17,8 @@
     <a class="brand" href="/dashboard" (click)="goHome($event)">
       <span class="brand-mark" aria-hidden="true">P</span>
       <span class="brand-text">
-        <strong>Palagai</strong>
-        <small>{{ hideFunds() ? 'Public charts' : 'Trading desk' }}</small>
+        <strong>Nifty Algo</strong>
+        <small>{{ hideFunds() ? 'Public charts' : 'Trade smart' }}</small>
       </span>
     </a>
 
@@ -90,6 +90,15 @@
           <span class="dot" aria-hidden="true"></span>
           {{ liveBadge().label }}
         </span>
+        <button
+          type="button"
+          class="icon-btn"
+          (click)="theme.toggle()"
+          [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+          data-testid="theme-toggle"
+        >
+          <app-pg-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="18" />
+        </button>
 
         <div class="profile" [class.open]="profileOpen()">
           <button type="button" class="profile-btn" (click)="toggleProfile()" aria-haspopup="menu">
@@ -99,6 +108,20 @@
           @if (profileOpen()) {
             <div class="profile-menu" role="menu">
               <div class="profile-meta">Signed in as <strong>{{ username() }}</strong></div>
+              <div class="profile-meta">Broker profile</div>
+              @for (p of profiles.profiles; track p.id) {
+                <button type="button" role="menuitem" (click)="profiles.select(p.id); toggleProfile()">
+                  {{ p.label }}{{ profiles.selectedId() === p.id ? ' · selected' : '' }}
+                </button>
+              }
+              @if (extraDeskItems().length) {
+                <div class="profile-meta">Existing desks</div>
+                @for (desk of extraDeskItems(); track desk.route) {
+                  <button type="button" role="menuitem" (click)="go(desk.route); toggleProfile()">
+                    {{ desk.label }}
+                  </button>
+                }
+              }
               <button type="button" role="menuitem" class="danger" (click)="logout()">
                 <app-pg-icon name="log-out" [size]="16" />
                 Sign out
