@@ -3,11 +3,20 @@
     <p class="pg-eyebrow">Angel One</p>
     <h1>Angel One Connection</h1>
     <p class="pg-lede">
-      Two independent SmartAPI profiles on the droplet. Enter keys here when the apps exist.
-      PIN and TOTP stay on the server, never in local storage. Test Connection never places an order.
+      One Palagai login in this browser. Husband and wife both stay connected at the same time —
+      two SmartAPI sessions on the droplet, not two Palagai users. Fill My Angel One, then Wife's Angel One.
+      PIN and TOTP stay on the server. Test Connection never places an order.
       Whitelist <code>168.144.28.89</code>.
     </p>
   </header>
+
+  <div class="ac-both" data-testid="angel-both">
+    @for (acc of angel.view().accounts; track acc.id) {
+      <span class="ac-pill" [class.on]="acc.connected" [attr.data-testid]="'angel-pill-' + acc.id">
+        {{ acc.label }} · {{ acc.connected ? 'Connected' : 'Not connected' }}
+      </span>
+    }
+  </div>
 
   @if (angel.note()) {
     <p class="ac-note">{{ angel.note() }}</p>
@@ -40,7 +49,9 @@
         <label>TOTP from Angel app <input class="ui-input" formControlName="totp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" /></label>
         <div class="ac-actions">
           <button class="ui-btn ui-btn-primary" type="submit" [disabled]="angel.busy()">Login</button>
-          <button class="ui-btn" type="button" [disabled]="angel.busy()" (click)="test(acc.id)">Test Connection</button>
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="angel.busy()" (click)="test(acc.id)">
+            Test Connection
+          </button>
         </div>
         @if (acc.lastError) {
           <p class="ac-err">{{ acc.lastError }}</p>

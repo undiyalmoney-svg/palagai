@@ -2,17 +2,28 @@
   <div class="login-card">
     <div class="login-header">
       <div class="brand-mark">P</div>
-      <h1>Welcome back</h1>
+      <h1>Palagai</h1>
+      <p>Sign in to the Nifty desk. Same dark shell as the trading pages.</p>
     </div>
+
+    <button
+      type="button"
+      class="theme-toggle"
+      (click)="theme.toggle()"
+      [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+      data-testid="login-theme-toggle"
+    >
+      {{ theme.theme() === 'dark' ? 'Light' : 'Dark' }}
+    </button>
 
     @if (existingUser(); as u) {
       <div class="switch-banner" role="status">
         <p>Signed in as <strong>{{ existingLabel() }}</strong></p>
         <div class="switch-actions">
-          <button mat-stroked-button type="button" (click)="continueAsExisting()">
+          <button class="ui-btn ui-btn-secondary" type="button" (click)="continueAsExisting()">
             Continue as {{ u.username }}
           </button>
-          <button mat-flat-button color="primary" type="button" (click)="switchUser()">
+          <button class="ui-btn ui-btn-primary" type="button" (click)="switchUser()">
             Sign in as another user
           </button>
         </div>
@@ -21,67 +32,53 @@
 
     <form class="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       <label class="ui-label" for="login-username">Username</label>
-      <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
-        <input
-          id="login-username"
-          matInput
-          formControlName="username"
-          autocomplete="username"
-          placeholder="Enter username"
-        />
-        @if (loginForm.controls.username.touched && loginForm.controls.username.hasError('required')) {
-          <mat-error>Username is required</mat-error>
-        }
-      </mat-form-field>
+      <input
+        id="login-username"
+        class="ui-input"
+        formControlName="username"
+        autocomplete="username"
+        placeholder="Enter username"
+      />
+      @if (loginForm.controls.username.touched && loginForm.controls.username.hasError('required')) {
+        <p class="field-error">Username is required</p>
+      }
 
       <label class="ui-label" for="login-password">Password</label>
-      <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+      <div class="password-row">
         <input
           id="login-password"
-          matInput
+          class="ui-input"
           [type]="hidePassword() ? 'password' : 'text'"
           formControlName="password"
           autocomplete="current-password"
           placeholder="Enter password"
         />
         <button
-          mat-icon-button
-          matSuffix
+          class="ui-btn ui-btn-secondary show-btn"
           type="button"
           (click)="hidePassword.set(!hidePassword())"
           [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
         >
-          <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          {{ hidePassword() ? 'Show' : 'Hide' }}
         </button>
-        @if (loginForm.controls.password.touched && loginForm.controls.password.hasError('required')) {
-          <mat-error>Password is required</mat-error>
-        }
-      </mat-form-field>
+      </div>
+      @if (loginForm.controls.password.touched && loginForm.controls.password.hasError('required')) {
+        <p class="field-error">Password is required</p>
+      }
 
       @if (errorMessage()) {
         <div class="error-banner" role="alert">
-          <mat-icon>error_outline</mat-icon>
           <span>{{ errorMessage() }}</span>
         </div>
       }
 
-      <button
-        mat-flat-button
-        color="primary"
-        type="submit"
-        class="submit-button"
-        [disabled]="isLoading()"
-      >
+      <button class="ui-btn ui-btn-primary submit-button" type="submit" [disabled]="isLoading()">
         @if (isLoading()) {
-          <span class="submit-inner">
-            <mat-spinner diameter="18"></mat-spinner>
-            <span>Signing in…</span>
-          </span>
+          Signing in…
         } @else {
-          <span class="submit-inner">Sign in</span>
+          Sign in
         }
       </button>
     </form>
-
   </div>
 </div>

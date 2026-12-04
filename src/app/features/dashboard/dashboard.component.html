@@ -108,10 +108,10 @@
           @if (profileOpen()) {
             <div class="profile-menu" role="menu">
               <div class="profile-meta">Signed in as <strong>{{ username() }}</strong></div>
-              <div class="profile-meta">Broker profile</div>
+              <div class="profile-meta">Desk lots you are editing. Both Angel books stay logged in together.</div>
               @for (p of profiles.profiles; track p.id) {
                 <button type="button" role="menuitem" (click)="profiles.select(p.id); toggleProfile()">
-                  {{ p.label }}{{ profiles.selectedId() === p.id ? ' · selected' : '' }}
+                  {{ p.label }}{{ profiles.selectedId() === p.id ? ' · editing' : '' }}
                 </button>
               }
               @if (extraDeskItems().length) {

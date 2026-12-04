@@ -1,3 +1,26 @@
+.ac-both {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.ac-pill {
+  font-size: 0.75rem;
+  font-weight: 650;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--pg-line);
+  background: var(--pg-bg-muted);
+  color: var(--pg-muted);
+}
+
+.ac-pill.on {
+  background: var(--pg-bull-soft);
+  color: var(--pg-bull-deep);
+  border-color: var(--pg-line-strong);
+}
+
 .ac-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

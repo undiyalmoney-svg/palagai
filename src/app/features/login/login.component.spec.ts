@@ -9,6 +9,35 @@ import { LoginComponent } from './login.component';
 class StubPageComponent {}
 
 describe('LoginComponent desk resume', () => {
+  it('renders the dark desk login, not the old Material card', async () => {
+    await TestBed.configureTestingModule({
+      imports: [LoginComponent],
+      providers: [
+        provideRouter([{ path: 'login', component: LoginComponent }]),
+        {
+          provide: AuthService,
+          useValue: {
+            isAuthenticated: () => false,
+            isPublic: () => false,
+            currentUser: () => null,
+            ensureHydratedFromStorage: () => false,
+            hasModule: () => false,
+            login: async () => ({ ok: false, message: 'no' }),
+            refreshMe: async () => false,
+            logout: () => undefined,
+          },
+        },
+      ],
+    }).compileComponents();
+    const fixture: ComponentFixture<LoginComponent> = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('h1')?.textContent).toMatch(/Palagai/);
+    expect(el.querySelector('.ui-btn-primary')?.textContent).toMatch(/Sign in/);
+    expect(el.querySelector('mat-form-field')).toBeNull();
+    expect(el.querySelector('[data-testid="login-theme-toggle"]')).toBeTruthy();
+  });
+
   it('continues a signed-in owner to the desk in returnUrl', async () => {
     const user = {
       id: '1',

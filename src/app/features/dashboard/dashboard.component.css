@@ -201,9 +201,9 @@
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  border: 1px solid #bfdbfe;
-  background: #fff;
-  color: #1e40af;
+  border: 1px solid var(--pg-line);
+  background: var(--pg-bg-elevated);
+  color: var(--pg-ink);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -236,7 +236,7 @@
   height: 38px;
   border-radius: 11px;
   border: 1px solid var(--pg-line);
-  background: #fff;
+  background: var(--pg-bg-elevated);
   color: var(--pg-ink);
   display: grid;
   place-items: center;
@@ -277,7 +277,7 @@
   padding: 0.4rem 0.7rem;
   border-radius: 999px;
   border: 1px solid var(--pg-line);
-  background: #fff;
+  background: var(--pg-bg-elevated);
   color: var(--pg-muted);
   font-size: 0.75rem;
   font-weight: 600;
@@ -301,7 +301,7 @@
 
 .funds-chip.muted {
   border-color: var(--pg-line);
-  background: #fff;
+  background: var(--pg-bg-elevated);
   color: var(--pg-muted);
   font-weight: 600;
 }
@@ -315,7 +315,7 @@
   font-size: 0.72rem;
   font-weight: 650;
   border: 1px solid var(--pg-line);
-  background: #fff;
+  background: var(--pg-bg-elevated);
   color: var(--pg-muted);
 }
 
@@ -344,7 +344,7 @@
   padding: 0.25rem 0.65rem 0.25rem 0.25rem;
   border-radius: 999px;
   border: 1px solid var(--pg-line);
-  background: #fff;
+  background: var(--pg-bg-elevated);
   cursor: pointer;
   color: var(--pg-ink);
   transition: background var(--pg-ease);
@@ -381,7 +381,7 @@
   padding: 0.45rem;
   border-radius: 14px;
   border: 1px solid var(--pg-line);
-  background: #fff;
+  background: var(--pg-bg-elevated);
   box-shadow: var(--pg-shadow);
   z-index: 50;
   animation: pg-fade-in var(--pg-ease);
@@ -509,7 +509,7 @@
     z-index: 45;
     gap: 0.15rem;
     padding: 0.4rem 0.35rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
-    background: #fff;
+    background: var(--pg-bg-elevated);
     border-top: 1px solid var(--pg-line);
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;

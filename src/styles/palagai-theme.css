@@ -63,6 +63,7 @@
 }
 
 html[data-theme='dark'] {
+  color-scheme: dark;
   --pg-bg: #07111c;
   --pg-bg-elevated: #0f1a28;
   --pg-bg-muted: #132235;
@@ -82,6 +83,7 @@ html[data-theme='dark'] {
 }
 
 html {
+  color-scheme: light;
   scroll-behavior: smooth;
 }
 
@@ -296,6 +298,8 @@ body {
 
 .mat-mdc-outlined-button {
   --mdc-outlined-button-outline-color: var(--pg-line-strong);
+  --mdc-outlined-button-label-text-color: var(--pg-ink);
+  --mdc-outlined-button-container-color: var(--pg-bg-elevated);
   border-radius: 12px !important;
 }
 
