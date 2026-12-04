@@ -18,18 +18,18 @@
 
 .credentials-card {
   border-color: var(--pg-line);
-  background: #fff;
+  background: var(--pg-bg-elevated);
 }
 
 .session-card {
   margin-bottom: 1.25rem;
   border-color: #b7ebd0 !important;
-  background: #fff !important;
+  background: var(--pg-bg-elevated) !important;
 }
 
 .manual-token-card {
   border-color: #fed7aa !important;
-  background: #fff !important;
+  background: var(--pg-bg-elevated) !important;
 }
 
 .whitelist-card {

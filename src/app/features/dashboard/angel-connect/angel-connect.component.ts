@@ -1,7 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AngelConnectService } from '../../../core/angel/angel-connect.service';
-import { BrokerProfileService } from '../../../core/broker-profile/broker-profile.service';
 
 @Component({
   selector: 'app-angel-connect',
@@ -13,7 +12,6 @@ import { BrokerProfileService } from '../../../core/broker-profile/broker-profil
 export class AngelConnectComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   protected readonly angel = inject(AngelConnectService);
-  protected readonly profiles = inject(BrokerProfileService);
   protected readonly hidePin = { mine: true, wife: true } as Record<string, boolean>;
 
   protected formOf(id: string) {

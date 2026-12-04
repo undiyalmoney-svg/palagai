@@ -19,16 +19,18 @@
     max(1.25rem, env(safe-area-inset-bottom, 0px))
     max(1.25rem, env(safe-area-inset-left, 0px));
   background: var(--pg-bg);
+  color: var(--pg-ink);
 }
 
 .login-card {
+  position: relative;
   width: min(100%, 420px);
   flex: 0 0 auto;
   margin: 0;
   padding: 2rem 1.85rem;
   border-radius: 22px;
   border: 1px solid var(--pg-line);
-  background: #fff;
+  background: var(--pg-bg-elevated);
   box-shadow: var(--pg-shadow);
   animation: pg-fade-in 180ms ease;
 }
@@ -68,6 +70,22 @@
   line-height: 1.45;
 }
 
+.theme-toggle {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  min-height: 32px;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--pg-line);
+  background: var(--pg-bg-muted);
+  color: var(--pg-ink);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
 .switch-banner {
   margin: 0 0 1.25rem;
   padding: 1rem 1.05rem;
@@ -98,11 +116,28 @@
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.35rem;
 }
 
-.full-width {
-  width: 100%;
+.password-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.password-row .ui-input {
+  flex: 1;
+}
+
+.show-btn {
+  min-width: 4.4rem;
+  padding: 0 0.75rem;
+}
+
+.field-error {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  color: var(--pg-bear-deep);
 }
 
 .error-banner {
@@ -113,60 +148,16 @@
   margin: 0.15rem 0 0.85rem;
   border-radius: 12px;
   background: var(--pg-bear-soft);
-  border: 1px solid #fecdd3;
+  border: 1px solid var(--pg-line-strong);
   color: var(--pg-bear-deep);
   font-size: 0.875rem;
 }
 
-.error-banner mat-icon {
-  font-size: 1.2rem;
-  width: 1.2rem;
-  height: 1.2rem;
-}
-
 .submit-button {
   width: 100%;
-  height: 48px !important;
-  min-height: 48px !important;
-  margin-top: 1.25rem !important;
-  border-radius: 12px !important;
-  font-size: 0.95rem !important;
-  font-weight: 650 !important;
-}
-
-.submit-inner {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
+  height: 48px;
   min-height: 48px;
-}
-
-:host ::ng-deep .submit-button .mdc-button__label {
-  width: 100%;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-:host ::ng-deep .submit-button .mat-mdc-progress-spinner circle,
-:host ::ng-deep .submit-button .mdc-circular-progress__indeterminate-circle-graphic {
-  stroke: #ffffff !important;
-}
-
-.heatmap-link {
-  display: block;
-  margin-top: 1.15rem;
-  text-align: center;
-  font-size: 0.88rem;
-  font-weight: 650;
-  color: var(--pg-info);
-  text-decoration: none;
-}
-
-.heatmap-link:hover {
-  text-decoration: underline;
+  margin-top: 1.1rem;
 }
 
 @media (max-width: 480px) {

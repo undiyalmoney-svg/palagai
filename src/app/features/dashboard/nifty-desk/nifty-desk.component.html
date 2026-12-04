@@ -32,7 +32,7 @@
 
   <div class="nd-toolbar">
     <label>
-      Profile
+      Desk lots (both books stay connected)
       <select class="nd-input" [ngModel]="profiles.selectedId()" (ngModelChange)="onProfile($event)">
         @for (p of profiles.profiles; track p.id) {
           <option [value]="p.id">{{ p.label }}</option>

@@ -1,12 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <title>Palagai — Trade Desk</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Palagai — OR Swing Breakout desk for Nifty, Bank Nifty &amp; more">
-  <meta name="theme-color" content="#FAFBFC">
+  <meta name="theme-color" content="#07111c">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('palagai_theme');
+        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,8 +33,8 @@
       gap: 0.75rem;
       padding: 1.5rem;
       font-family: Inter, system-ui, sans-serif;
-      color: #0f172a;
-      background: #fafbfc;
+      color: #e8eef6;
+      background: #07111c;
     }
     .pg-boot-mark {
       width: 48px;
@@ -47,6 +55,13 @@
     }
     .pg-boot span {
       font-size: 0.85rem;
+      color: #93a4b8;
+    }
+    html[data-theme='light'] .pg-boot {
+      color: #0f172a;
+      background: #fafbfc;
+    }
+    html[data-theme='light'] .pg-boot span {
       color: #64748b;
     }
   </style>

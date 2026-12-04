@@ -75,7 +75,9 @@
   min-height: 42px;
   padding: 0.55rem 1.1rem;
   border-radius: 12px;
-  border: 1px solid transparent;
+  border: 1px solid var(--pg-line);
+  background: var(--pg-bg-muted);
+  color: var(--pg-ink);
   font-family: var(--pg-font);
   font-size: 0.875rem;
   font-weight: 600;
@@ -113,7 +115,7 @@
 }
 
 .ui-btn-secondary {
-  background: #fff;
+  background: var(--pg-bg-elevated);
   color: var(--pg-ink);
   border-color: var(--pg-line-strong);
 }
@@ -124,9 +126,9 @@
 }
 
 .ui-btn-danger {
-  background: #fff;
+  background: var(--pg-bg-elevated);
   color: var(--pg-bear-deep);
-  border-color: #fecdd3;
+  border-color: var(--pg-line-strong);
 }
 
 .ui-btn-danger:not(:disabled):hover {
@@ -152,7 +154,7 @@
   padding: 0.65rem 0.9rem;
   border-radius: 12px;
   border: 1px solid var(--pg-line);
-  background: #fff;
+  background: var(--pg-bg);
   color: var(--pg-ink);
   font-family: var(--pg-font);
   font-size: 0.9rem;
@@ -179,7 +181,7 @@
   overflow: auto;
   border: 1px solid var(--pg-line);
   border-radius: var(--pg-radius-lg);
-  background: #fff;
+  background: var(--pg-bg-elevated);
   box-shadow: var(--pg-shadow-soft);
 }
 
@@ -221,7 +223,7 @@
 }
 
 .ui-table tbody tr:hover {
-  background: #f8fafb;
+  background: var(--pg-bg-muted);
 }
 
 .ui-field-row {

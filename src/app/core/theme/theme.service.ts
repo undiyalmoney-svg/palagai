@@ -26,5 +26,7 @@ export class ThemeService {
     if (!isPlatformBrowser(this.platformId)) return;
     document.documentElement.dataset['theme'] = theme;
     localStorage.setItem(KEY, theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#07111c' : '#fafbfc');
   }
 }
