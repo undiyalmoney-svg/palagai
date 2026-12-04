@@ -13,6 +13,8 @@ import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { DashboardHomeComponent } from './features/dashboard/dashboard-home.component';
 import { OrderTestComponent } from './features/dashboard/order-test/order-test.component';
 import { GetTokenComponent } from './features/dashboard/get-token/get-token.component';
+import { AngelConnectComponent } from './features/dashboard/angel-connect/angel-connect.component';
+import { NiftyDeskComponent } from './features/dashboard/nifty-desk/nifty-desk.component';
 import { CrudeBestComponent } from './features/dashboard/crude-best/crude-best.component';
 import { CrudeOilComponent } from './features/dashboard/crude-oil/crude-oil.component';
 import { SniperComponent } from './features/dashboard/sniper/sniper.component';
@@ -126,6 +128,16 @@ export const routes: Routes = [
         path: 'get-token',
         canActivate: [moduleGuard('token')],
         component: GetTokenComponent,
+      },
+      {
+        path: 'angel',
+        canActivate: [moduleGuard('token')],
+        component: AngelConnectComponent,
+      },
+      {
+        path: 'trade',
+        canActivate: [moduleGuard('token')],
+        component: NiftyDeskComponent,
       },
       { path: 'vault', redirectTo: '/admin/vault', pathMatch: 'full' },
       {

@@ -25,6 +25,8 @@ import { SiteModule } from '../../core/auth/auth.constants';
 import { PgIconComponent } from '../../shared/ui/icon/pg-icon.component';
 import { UiDialogService } from '../../shared/ui/dialog/ui-dialog.service';
 import { KiteFundsService } from '../../core/services/kite-funds.service';
+import { ThemeService } from '../../core/theme/theme.service';
+import { BrokerProfileService } from '../../core/broker-profile/broker-profile.service';
 
 interface NavItem {
   label: string;
@@ -51,6 +53,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private readonly uiDialog   = inject(UiDialogService);
   private readonly ngZone     = inject(NgZone);
   protected readonly kiteFunds = inject(KiteFundsService);
+  protected readonly theme = inject(ThemeService);
+  protected readonly profiles = inject(BrokerProfileService);
 
   private clockTimer:    ReturnType<typeof setInterval>  | null = null;
   private navSub:        Subscription | null = null;
@@ -71,51 +75,43 @@ export class DashboardComponent implements OnInit, OnDestroy {
   protected readonly clockLabel = signal('');
   protected readonly pageTitle = signal('Palagai');
   protected readonly pageSubtitle = signal(
-    'Token, Crude Best, Arise, 5-Minute Sniper, and Test.',
+    'Kite Connection, Angel One Connection, and Trading Dashboard.',
   );
   protected readonly sidebarOpen = signal(true);
   protected readonly profileOpen = signal(false);
 
   private readonly allNav: NavItem[] = [
     {
-      label: 'Token',
-      shortLabel: 'Token',
+      label: 'Kite Connection',
+      shortLabel: 'Kite',
       route: '/dashboard/get-token',
       icon: 'key',
       module: 'token',
+      testId: 'kite',
     },
     {
-      label: 'Crude Best',
-      shortLabel: 'Best',
-      route: '/dashboard/crude-best',
-      icon: 'shield',
-      module: 'crude',
-      testId: 'crude-best',
+      label: 'Angel One Connection',
+      shortLabel: 'Angel',
+      route: '/dashboard/angel',
+      icon: 'zap',
+      module: 'token',
+      testId: 'angel',
     },
     {
-      label: 'Arise',
-      shortLabel: 'Arise',
-      route: '/dashboard/crude-oil',
-      icon: 'activity',
-      module: 'crude',
-      testId: 'crude',
+      label: 'Trading Dashboard',
+      shortLabel: 'Trade',
+      route: '/dashboard/trade',
+      icon: 'layout-dashboard',
+      module: 'token',
+      testId: 'trade',
     },
-    {
-      label: '5-Minute Sniper',
-      shortLabel: 'Sniper',
-      route: '/dashboard/sniper',
-      icon: 'candles',
-      module: 'crude',
-      testId: 'sniper',
-    },
-    {
-      label: 'Test',
-      shortLabel: 'Test',
-      route: '/dashboard/order-test',
-      icon: 'flask',
-      module: 'test',
-      testId: 'test',
-    },
+  ];
+
+  protected readonly extraDesks: NavItem[] = [
+    { label: 'Crude Best', shortLabel: 'Best', route: '/dashboard/crude-best', icon: 'shield', module: 'crude', testId: 'crude-best' },
+    { label: 'Arise', shortLabel: 'Arise', route: '/dashboard/crude-oil', icon: 'activity', module: 'crude', testId: 'crude' },
+    { label: '5-Minute Sniper', shortLabel: 'Sniper', route: '/dashboard/sniper', icon: 'candles', module: 'crude', testId: 'sniper' },
+    { label: 'Test', shortLabel: 'Test', route: '/dashboard/order-test', icon: 'flask', module: 'test', testId: 'test' },
   ];
 
   private readonly titles: Record<string, { title: string; subtitle: string }> = {
@@ -124,8 +120,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
       subtitle: 'RELIANCE IP smoke on the droplet. Not the Arise desk.',
     },
     '/dashboard/get-token': {
-      title: 'Get Token',
+      title: 'Kite Connection',
       subtitle: 'Connect Kite, copy redirect URLs, and refresh access tokens.',
+    },
+    '/dashboard/angel': {
+      title: 'Angel One Connection',
+      subtitle: 'Independent SmartAPI sessions for each Angel profile on the droplet.',
+    },
+    '/dashboard/trade': {
+      title: 'Trading Dashboard',
+      subtitle: 'NIFTY 50 options. Paper and Live share one engine — Live is not armed yet.',
     },
     '/dashboard/crude-best': {
       title: 'Crude Best',
@@ -155,7 +159,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   protected readonly hideFunds = computed(() => this.authService.isPublic());
 
-  /** Bottom tab bar on phone — Token, Crude Best, Arise, Sniper, Test. */
+  protected readonly extraDeskItems = computed(() =>
+    this.extraDesks.filter((item) => item.module == null || this.authService.hasModule(item.module)),
+  );
+
+  /** Bottom tab bar on phone — Kite, Angel, Trade. */
   protected readonly mobileTabItems = computed(() => this.navItems());
 
   protected readonly username = computed(() => {
