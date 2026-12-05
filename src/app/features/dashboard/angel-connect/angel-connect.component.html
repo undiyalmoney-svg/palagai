@@ -3,17 +3,21 @@
     <p class="pg-eyebrow">Angel One</p>
     <h1>Angel One Connection</h1>
     <p class="pg-lede">
-      One Palagai login in this browser. Husband and wife both stay connected at the same time —
-      two SmartAPI sessions on the droplet, not two Palagai users. Fill My Angel One, then Wife's Angel One.
-      PIN and TOTP stay on the server. Test Connection never places an order.
-      Whitelist <code>168.144.28.89</code>.
+      One Palagai login. Husband and wife stay connected together. After Test Connection succeeds,
+      API key, client code and PIN stay saved — only the 6-digit TOTP is needed next time.
+      Test never places an order. Whitelist <code>168.144.28.89</code>.
     </p>
   </header>
 
   <div class="ac-both" data-testid="angel-both">
     @for (acc of angel.view().accounts; track acc.id) {
       <span class="ac-pill" [class.on]="acc.connected" [attr.data-testid]="'angel-pill-' + acc.id">
-        {{ acc.label }} · {{ acc.connected ? 'Connected' : 'Not connected' }}
+        {{ acc.label }} ·
+        @if (acc.funds?.availableRs != null) {
+          ₹{{ acc.funds!.availableRs | number: '1.0-0' }}
+        } @else {
+          {{ acc.connected ? 'Connected' : acc.saved ? 'Saved · TOTP' : 'Not connected' }}
+        }
       </span>
     }
   </div>
@@ -29,24 +33,43 @@
           <h2>{{ acc.label }}</h2>
           <span class="ac-status" [class.on]="acc.connected">{{ acc.connected ? 'Connected' : 'Not connected' }}</span>
         </div>
+        <p class="ac-funds" [attr.data-testid]="'angel-funds-' + acc.id">
+          @if (acc.funds?.availableRs != null) {
+            <strong>₹{{ acc.funds!.availableRs | number: '1.2-2' }}</strong>
+            <span>available cash</span>
+            @if (acc.funds?.netRs != null) {
+              <span class="ac-net">net ₹{{ acc.funds!.netRs | number: '1.2-2' }}</span>
+            }
+          } @else if (acc.connected) {
+            Funds not loaded yet — Test Connection or Login with TOTP.
+          } @else {
+            Independent session. Funds show after a successful test.
+          }
+        </p>
         <p class="ac-meta">
           @if (acc.clientcode) {
             {{ acc.clientcode }}
-          } @else {
-            Independent session, funds, and later trades
           }
           @if (acc.loggedAt) {
             · last {{ acc.loggedAt }}
           }
         </p>
-        <label>Name <input class="ui-input" formControlName="label" /></label>
-        <label>API key <input class="ui-input" formControlName="apiKey" autocomplete="off" /></label>
-        <label>Client code <input class="ui-input" formControlName="clientcode" autocomplete="off" /></label>
-        <label>
-          PIN
-          <input class="ui-input" formControlName="pin" [type]="hidePin[acc.id] ? 'password' : 'text'" autocomplete="off" />
-        </label>
-        <label>TOTP from Angel app <input class="ui-input" formControlName="totp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" /></label>
+
+        @if (saved(acc)) {
+          <p class="ac-saved">API key, client code and PIN are saved. Enter TOTP from the Angel app.</p>
+          <label>TOTP from Angel app <input class="ui-input" formControlName="totp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" /></label>
+          <button class="ui-btn ui-btn-ghost" type="button" (click)="toggleEdit(acc.id)">Change keys</button>
+        } @else {
+          <label>Name <input class="ui-input" formControlName="label" /></label>
+          <label>API key <input class="ui-input" formControlName="apiKey" autocomplete="off" /></label>
+          <label>Client code <input class="ui-input" formControlName="clientcode" autocomplete="off" /></label>
+          <label>
+            PIN
+            <input class="ui-input" formControlName="pin" [type]="hidePin[acc.id] ? 'password' : 'text'" autocomplete="off" />
+          </label>
+          <label>TOTP from Angel app <input class="ui-input" formControlName="totp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" /></label>
+        }
+
         <div class="ac-actions">
           <button class="ui-btn ui-btn-primary" type="submit" [disabled]="angel.busy()">Login</button>
           <button class="ui-btn ui-btn-secondary" type="button" [disabled]="angel.busy()" (click)="test(acc.id)">

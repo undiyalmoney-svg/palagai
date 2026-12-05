@@ -65,10 +65,31 @@
 }
 
 .ac-meta,
-.ac-note {
+.ac-note,
+.ac-saved {
   margin: 0 0 0.75rem;
   color: var(--pg-muted);
   font-size: 0.85rem;
+}
+
+.ac-funds {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--pg-muted);
+}
+
+.ac-funds strong {
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  color: var(--pg-ink);
+}
+
+.ac-net {
+  font-size: 0.8rem;
 }
 
 .ac-card label {
