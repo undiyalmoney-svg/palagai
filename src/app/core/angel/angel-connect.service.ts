@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
@@ -9,13 +10,22 @@ export interface AngelTestRow {
   detail: string;
 }
 
+export interface AngelFunds {
+  availableRs: number | null;
+  netRs: number | null;
+}
+
 export interface AngelAccountView {
   id: string;
   label: string;
   connected: boolean;
+  saved?: boolean;
+  hasKey?: boolean;
+  hasPin?: boolean;
   clientcode: string;
   loggedAt: string | null;
   lastError: string | null;
+  funds?: AngelFunds | null;
 }
 
 export interface AngelConnectView {
@@ -23,10 +33,18 @@ export interface AngelConnectView {
   lastMessage: string | null;
 }
 
+export interface AngelLocalKeys {
+  label: string;
+  apiKey: string;
+  clientcode: string;
+}
+
+const LOCAL_KEY = 'palagai_angel_local_v1';
+
 const idle: AngelConnectView = {
   accounts: [
-    { id: 'mine', label: 'My Angel One', connected: false, clientcode: '', loggedAt: null, lastError: null },
-    { id: 'wife', label: "Wife's Angel One", connected: false, clientcode: '', loggedAt: null, lastError: null },
+    { id: 'mine', label: 'My Angel One', connected: false, clientcode: '', loggedAt: null, lastError: null, funds: null },
+    { id: 'wife', label: "Wife's Angel One", connected: false, clientcode: '', loggedAt: null, lastError: null, funds: null },
   ],
   lastMessage: null,
 };
@@ -34,6 +52,7 @@ const idle: AngelConnectView = {
 @Injectable({ providedIn: 'root' })
 export class AngelConnectService {
   private readonly http = inject(HttpClient);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly base =
     (environment as { momentumApiBaseUrl?: string }).momentumApiBaseUrl || '/api/momentum';
 
@@ -41,6 +60,23 @@ export class AngelConnectService {
   readonly busy = signal(false);
   readonly note = signal('');
   readonly tests = signal<AngelTestRow[]>([]);
+
+  loadLocal(id: string): AngelLocalKeys {
+    const empty = { label: '', apiKey: '', clientcode: '' };
+    if (!isPlatformBrowser(this.platformId)) return empty;
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}') as Record<string, AngelLocalKeys>;
+      return raw[id] || empty;
+    } catch {
+      return empty;
+    }
+  }
+
+  saveLocal(id: string, keys: AngelLocalKeys): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const next = { mine: this.loadLocal('mine'), wife: this.loadLocal('wife'), [id]: keys };
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
+  }
 
   async refresh(): Promise<void> {
     try {
@@ -55,7 +91,7 @@ export class AngelConnectService {
 
   async login(
     accountId: string,
-    body: { label?: string; apiKey: string; clientcode: string; pin: string; totp: string },
+    body: { label?: string; apiKey?: string; clientcode?: string; pin?: string; totp: string },
   ): Promise<void> {
     this.busy.set(true);
     this.note.set('');
@@ -67,7 +103,7 @@ export class AngelConnectService {
         }),
       );
       if (res?.angel) this.view.set(res.angel);
-      this.note.set('Angel session is live on the droplet.');
+      this.note.set('Keys saved. Only TOTP is needed next time. Funds below.');
     } catch (err) {
       this.note.set(this.err(err));
     } finally {
@@ -77,7 +113,7 @@ export class AngelConnectService {
 
   async test(
     accountId: string,
-    body: { apiKey: string; clientcode: string; pin: string; totp: string },
+    body: { apiKey?: string; clientcode?: string; pin?: string; totp: string; label?: string },
   ): Promise<void> {
     this.busy.set(true);
     this.note.set('');
@@ -90,12 +126,18 @@ export class AngelConnectService {
       );
       if (res?.angel) this.view.set(res.angel);
       this.tests.set(res?.tests || []);
-      this.note.set('Connection test finished. No orders were sent.');
+      const fundsOk = (res?.tests || []).some((row) => row.name === 'Funds' && row.ok === true);
+      this.note.set(
+        fundsOk
+          ? 'Connection ok. Keys saved. Funds loaded. Next time only TOTP.'
+          : 'Connection test finished. No orders were sent.',
+      );
     } catch (err) {
       this.tests.set([
         { name: 'API authentication', ok: false, detail: this.err(err) },
         { name: 'Client/profile', ok: null, detail: 'Skipped' },
         { name: 'Session', ok: null, detail: 'Skipped' },
+        { name: 'Funds', ok: null, detail: 'Skipped' },
         { name: 'Market data', ok: null, detail: 'Skipped' },
         { name: 'WebSocket', ok: null, detail: 'Skipped' },
         { name: 'Orders', ok: true, detail: 'Not tested — test never places orders' },
