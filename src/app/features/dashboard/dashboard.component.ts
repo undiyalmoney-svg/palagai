@@ -27,6 +27,7 @@ import { UiDialogService } from '../../shared/ui/dialog/ui-dialog.service';
 import { KiteFundsService } from '../../core/services/kite-funds.service';
 import { ThemeService } from '../../core/theme/theme.service';
 import { BrokerProfileService } from '../../core/broker-profile/broker-profile.service';
+import { AngelConnectService } from '../../core/angel/angel-connect.service';
 
 interface NavItem {
   label: string;
@@ -55,6 +56,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   protected readonly kiteFunds = inject(KiteFundsService);
   protected readonly theme = inject(ThemeService);
   protected readonly profiles = inject(BrokerProfileService);
+  protected readonly angel = inject(AngelConnectService);
+
+  protected readonly headerFundsRs = computed(() => {
+    const book = this.angel.book(this.profiles.selectedId());
+    return book?.funds?.availableRs ?? null;
+  });
 
   private clockTimer:    ReturnType<typeof setInterval>  | null = null;
   private navSub:        Subscription | null = null;
@@ -280,7 +287,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
       void this.router.navigateByUrl(bounced);
       return;
     }
-    if (!this.authService.isPublic()) void this.kiteFunds.refresh();
+    if (!this.authService.isPublic()) {
+      void this.kiteFunds.refresh();
+      void this.angel.refresh();
+    }
     const url = this.router.url.replace(/\?.*$/, '');
     if (url === '/dashboard' || url === '/dashboard/') {
       const { firstDashboardPath } = await import('../../core/auth/auth.guard');

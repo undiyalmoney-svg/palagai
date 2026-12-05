@@ -100,6 +100,68 @@
   letter-spacing: -0.03em;
 }
 
+.nd-funds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--pg-radius-lg);
+  border: 1px solid var(--pg-line);
+  background: var(--pg-bg-elevated);
+}
+
+.nd-funds-now {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.nd-funds-now span,
+.nd-funds-now small {
+  color: var(--pg-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.nd-funds-now strong {
+  font-size: 1.7rem;
+  letter-spacing: -0.03em;
+}
+
+.nd-funds-both {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.nd-fund-book {
+  min-width: 8.5rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--pg-line);
+  background: var(--pg-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.nd-fund-book.on {
+  border-color: var(--pg-bull);
+  background: var(--pg-bull-soft);
+}
+
+.nd-fund-book span {
+  font-size: 0.72rem;
+  color: var(--pg-muted);
+  font-weight: 650;
+}
+
+.nd-fund-book strong {
+  font-size: 1.05rem;
+}
+
 .nd-toolbar {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));

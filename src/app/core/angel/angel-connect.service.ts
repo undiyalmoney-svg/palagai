@@ -61,6 +61,10 @@ export class AngelConnectService {
   readonly note = signal('');
   readonly tests = signal<AngelTestRow[]>([]);
 
+  book(id: string): AngelAccountView | undefined {
+    return this.view().accounts.find((a) => a.id === id);
+  }
+
   loadLocal(id: string): AngelLocalKeys {
     const empty = { label: '', apiKey: '', clientcode: '' };
     if (!isPlatformBrowser(this.platformId)) return empty;

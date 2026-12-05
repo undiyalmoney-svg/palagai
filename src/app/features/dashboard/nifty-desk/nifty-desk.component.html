@@ -30,6 +30,36 @@
     </div>
   </header>
 
+  <div class="nd-funds" data-testid="nifty-funds">
+    <div class="nd-funds-now">
+      <span>Your funds · {{ profiles.selected().label }}</span>
+      @if (selectedFundsRs() != null) {
+        <strong>₹{{ selectedFundsRs() | number: '1.2-2' }}</strong>
+        <small>Angel available cash</small>
+      } @else if (selectedBook()?.connected) {
+        <strong>—</strong>
+        <small>Connected · funds not loaded. Open Angel and enter TOTP.</small>
+      } @else {
+        <strong>—</strong>
+        <small>Connect this book on Angel One, then funds show here.</small>
+      }
+    </div>
+    <div class="nd-funds-both">
+      @for (acc of angel.view().accounts; track acc.id) {
+        <div class="nd-fund-book" [class.on]="acc.id === profiles.selectedId()" [attr.data-testid]="'nifty-funds-' + acc.id">
+          <span>{{ acc.label }}</span>
+          <strong>
+            @if (acc.funds?.availableRs != null) {
+              ₹{{ acc.funds!.availableRs | number: '1.0-0' }}
+            } @else {
+              —
+            }
+          </strong>
+        </div>
+      }
+    </div>
+  </div>
+
   <div class="nd-toolbar">
     <label>
       Desk lots (both books stay connected)

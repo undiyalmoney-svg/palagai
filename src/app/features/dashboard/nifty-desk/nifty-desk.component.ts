@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AngelConnectService } from '../../../core/angel/angel-connect.service';
 import { BrokerProfileService } from '../../../core/broker-profile/broker-profile.service';
 import { KiteFundsService } from '../../../core/services/kite-funds.service';
 import { NiftyDeskService } from '../../../core/nifty-desk/nifty-desk.service';
@@ -13,11 +14,15 @@ import { UiDialogService } from '../../../shared/ui/dialog/ui-dialog.service';
   templateUrl: './nifty-desk.component.html',
   styleUrl: './nifty-desk.component.css',
 })
-export class NiftyDeskComponent {
+export class NiftyDeskComponent implements OnInit {
   protected readonly desk = inject(NiftyDeskService);
   protected readonly profiles = inject(BrokerProfileService);
   protected readonly kiteFunds = inject(KiteFundsService);
+  protected readonly angel = inject(AngelConnectService);
   private readonly dialog = inject(UiDialogService);
+
+  protected readonly selectedBook = computed(() => this.angel.book(this.profiles.selectedId()));
+  protected readonly selectedFundsRs = computed(() => this.selectedBook()?.funds?.availableRs ?? null);
 
   protected readonly kpis = computed(() => [
     { label: 'Current P&L', value: '—', hint: 'No session yet', tone: 'muted' as const },
@@ -26,9 +31,14 @@ export class NiftyDeskComponent {
     { label: 'Max drawdown', value: '—', hint: 'Planned risk ₹' + this.desk.config().maxRiskRs, tone: 'muted' as const },
   ]);
 
+  ngOnInit(): void {
+    void this.angel.refresh();
+  }
+
   protected onProfile(id: string): void {
     this.profiles.select(id);
     this.desk.reload();
+    void this.angel.refresh();
   }
 
   protected setMode(mode: 'paper' | 'live'): void {

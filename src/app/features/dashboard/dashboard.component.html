@@ -76,11 +76,15 @@
           <span>{{ clockLabel() }}</span>
         </div>
         @if (!hideFunds()) {
-          @if (kiteFunds.funds(); as f) {
+          @if (headerFundsRs() != null) {
+            <span class="funds-chip" title="Angel available cash for the selected book">
+              Funds ₹{{ headerFundsRs() | number: '1.0-0' }}
+            </span>
+          } @else if (kiteFunds.funds(); as f) {
             <span class="funds-chip" title="Kite equity available">
               Funds ₹{{ (f.equityCash || f.capitalRs || 0) | number: '1.0-0' }}
             </span>
-          } @else if (kiteFunds.busy()) {
+          } @else if (kiteFunds.busy() || angel.busy()) {
             <span class="funds-chip muted">Funds…</span>
           } @else if (kiteFunds.error()) {
             <span class="funds-chip muted" [title]="kiteFunds.error()">Funds —</span>

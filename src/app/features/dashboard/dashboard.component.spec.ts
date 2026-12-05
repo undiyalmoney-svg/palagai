@@ -5,6 +5,8 @@ import { Router, provideRouter } from '@angular/router';
 import { describe, expect, it, beforeEach } from 'vitest';
 import { AuthService } from '../../core/auth/auth.service';
 import { KiteFundsService } from '../../core/services/kite-funds.service';
+import { AngelConnectService } from '../../core/angel/angel-connect.service';
+import type { AngelConnectView } from '../../core/angel/angel-connect.service';
 import { UiDialogService } from '../../shared/ui/dialog/ui-dialog.service';
 import { DashboardComponent } from './dashboard.component';
 
@@ -75,6 +77,48 @@ describe('DashboardComponent navigation', () => {
             refresh: async () => undefined,
           },
         },
+        {
+          provide: AngelConnectService,
+          useValue: {
+            view: signal<AngelConnectView>({
+              accounts: [
+                {
+                  id: 'mine',
+                  label: 'My Angel One',
+                  connected: true,
+                  clientcode: 'M1',
+                  loggedAt: null,
+                  lastError: null,
+                  funds: { availableRs: 125000, netRs: 130000 },
+                },
+                {
+                  id: 'wife',
+                  label: "Wife's Angel One",
+                  connected: true,
+                  clientcode: 'W1',
+                  loggedAt: null,
+                  lastError: null,
+                  funds: { availableRs: 80000, netRs: 81000 },
+                },
+              ],
+              lastMessage: null,
+            }),
+            busy: signal(false),
+            book: (id: string) =>
+              id === 'mine'
+                ? {
+                    id: 'mine',
+                    label: 'My Angel One',
+                    connected: true,
+                    clientcode: 'M1',
+                    loggedAt: null,
+                    lastError: null,
+                    funds: { availableRs: 125000, netRs: 130000 },
+                  }
+                : undefined,
+            refresh: async () => undefined,
+          },
+        },
       ],
     }).compileComponents();
 
@@ -115,5 +159,10 @@ describe('DashboardComponent navigation', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid="nav-paper-14k"]')).toBeNull();
     expect(el.textContent).not.toMatch(/Paper test/i);
+  });
+
+  it('shows Angel available cash for the selected book in the header', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.funds-chip')?.textContent).toMatch(/Funds ₹125,000/);
   });
 });

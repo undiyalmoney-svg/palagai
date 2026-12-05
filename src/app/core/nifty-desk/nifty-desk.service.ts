@@ -18,7 +18,7 @@ export class NiftyDeskService {
   );
   readonly capitalLabel = computed(() => {
     const c = this.config();
-    if (c.capitalMode === 'broker') return 'Broker funds (read-only fetch)';
+    if (c.capitalMode === 'broker') return 'Angel available cash (live)';
     return `₹${c.customCapitalRs.toLocaleString('en-IN')}`;
   });
 
