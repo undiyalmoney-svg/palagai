@@ -1,5 +1,5 @@
-import { DecimalPipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { DecimalPipe, isPlatformBrowser } from '@angular/common';
+import { Component, OnDestroy, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AngelAccountView, AngelConnectService } from '../../../core/angel/angel-connect.service';
 
@@ -10,9 +10,11 @@ import { AngelAccountView, AngelConnectService } from '../../../core/angel/angel
   templateUrl: './angel-connect.component.html',
   styleUrl: './angel-connect.component.css',
 })
-export class AngelConnectComponent implements OnInit {
+export class AngelConnectComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
+  private readonly platformId = inject(PLATFORM_ID);
   protected readonly angel = inject(AngelConnectService);
+  private poll: ReturnType<typeof setInterval> | null = null;
   protected readonly hidePin = { mine: true, wife: true } as Record<string, boolean>;
   protected readonly editKeys = signal<Record<string, boolean>>({ mine: false, wife: false });
 
@@ -54,6 +56,13 @@ export class AngelConnectComponent implements OnInit {
       });
     }
     void this.angel.refresh();
+    if (isPlatformBrowser(this.platformId)) {
+      this.poll = setInterval(() => void this.angel.refresh(), 20_000);
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.poll) clearInterval(this.poll);
   }
 
   protected toggleEdit(id: string): void {

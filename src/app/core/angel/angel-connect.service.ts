@@ -83,6 +83,7 @@ export class AngelConnectService {
   }
 
   async refresh(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) return;
     this.busy.set(true);
     try {
       const res = await firstValueFrom(
@@ -91,6 +92,7 @@ export class AngelConnectService {
       if (res?.angel) this.view.set(res.angel);
       const expired = (res?.angel?.accounts || []).find((a) => a.lastError)?.lastError;
       if (expired) this.note.set(expired);
+      else if (!this.note() && res?.angel?.lastMessage) this.note.set(res.angel.lastMessage);
     } catch (err) {
       this.note.set(this.err(err));
     } finally {
