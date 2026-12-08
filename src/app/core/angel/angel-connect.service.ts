@@ -83,13 +83,18 @@ export class AngelConnectService {
   }
 
   async refresh(): Promise<void> {
+    this.busy.set(true);
     try {
       const res = await firstValueFrom(
         this.http.get<{ angel?: AngelConnectView }>(`${this.base}/angel`),
       );
       if (res?.angel) this.view.set(res.angel);
-    } catch {
-      /* droplet may not have Angel routes yet */
+      const expired = (res?.angel?.accounts || []).find((a) => a.lastError)?.lastError;
+      if (expired) this.note.set(expired);
+    } catch (err) {
+      this.note.set(this.err(err));
+    } finally {
+      this.busy.set(false);
     }
   }
 

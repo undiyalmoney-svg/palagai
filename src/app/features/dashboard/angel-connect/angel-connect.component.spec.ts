@@ -23,5 +23,6 @@ describe('AngelConnectComponent', () => {
     expect(el.querySelector('[data-testid="angel-pill-wife"]')?.textContent).toMatch(/Wife's Angel One/);
     const cards = el.querySelectorAll('.ac-card');
     expect(cards.length).toBeGreaterThanOrEqual(2);
+    expect(el.querySelector('[data-testid="angel-busy"]')?.textContent).toMatch(/Talking to Angel One/);
   });
 });

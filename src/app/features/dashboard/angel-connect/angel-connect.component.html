@@ -22,8 +22,11 @@
     }
   </div>
 
+  @if (angel.busy()) {
+    <p class="ac-note" data-testid="angel-busy">Talking to Angel One…</p>
+  }
   @if (angel.note()) {
-    <p class="ac-note">{{ angel.note() }}</p>
+    <p class="ac-note" data-testid="angel-note">{{ angel.note() }}</p>
   }
 
   <div class="ac-grid">
