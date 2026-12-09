@@ -33,6 +33,9 @@ export interface AngelLiveMoney {
   lastError?: string | null;
   lastMessage?: string | null;
   sessionOk?: boolean;
+  cashRs?: number | null;
+  buy?: string | null;
+  cashOk?: boolean | null;
 }
 
 export interface AngelLiveView {
