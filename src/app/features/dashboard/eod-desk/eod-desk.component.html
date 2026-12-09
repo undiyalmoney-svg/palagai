@@ -1,12 +1,12 @@
 <section class="ed" data-testid="eod-desk">
   <header class="ed-hero">
     <div>
-      <p class="ed-kicker">EOD · ₹10,000 and ₹20,000 · five books</p>
-      <h1>Daily profitable strategy</h1>
+      <p class="ed-kicker">Palagai book · compounds whatever it has</p>
+      <h1>Start earning, then grow the book</h1>
       <p class="ed-sub">
-        At the cash close, pick a method that is net-positive at
-        <strong>both</strong> ₹10,000 and ₹20,000. Books: NIFTY 50, BANKNIFTY, SENSEX,
-        NIFTY 50 stocks, Crude Mini. Simulated next-open → close. Not guaranteed. No live orders.
+        Starts from Angel cash when connected, otherwise ₹10,000. After each cash close the
+        next ticket is sized from the current book — 1 lot Crude Mini, up to 5 lots index,
+        95% of cash in stocks. Simulated next-open → close. Not guaranteed. No live orders.
       </p>
     </div>
     <button
@@ -16,19 +16,72 @@
       [disabled]="desk.busy()"
       (click)="find()"
     >
-      {{ desk.busy() ? 'Finding…' : 'Find EOD strategy' }}
+      {{ desk.busy() ? 'Working…' : 'Run tonight’s close' }}
     </button>
   </header>
+
+  @if (desk.report()?.earn; as earn) {
+    <article class="ed-earn" data-testid="eod-earn">
+      <p class="ed-kicker">Your Palagai book</p>
+      <div class="ed-earn-nums">
+        <div>
+          <span>Started</span>
+          <strong>₹{{ earn.startedRs | number: '1.0-0' }}</strong>
+        </div>
+        <div>
+          <span>Now</span>
+          <strong [class]="pnlClass(earn.netRs)">₹{{ earn.equityRs | number: '1.0-0' }}</strong>
+        </div>
+        <div>
+          <span>Earned</span>
+          <strong [class]="pnlClass(earn.netRs)">
+            {{ earn.netRs >= 0 ? '+' : '' }}₹{{ earn.netRs | number: '1.0-0' }}
+          </strong>
+        </div>
+        <div>
+          <span>Today</span>
+          <strong [class]="pnlClass(earn.todayRs)">
+            {{ (earn.todayRs || 0) >= 0 ? '+' : '' }}₹{{ (earn.todayRs || 0) | number: '1.0-0' }}
+          </strong>
+        </div>
+      </div>
+      @if (earn.lastMessage) {
+        <p class="ed-earn-msg">{{ earn.lastMessage }}</p>
+      }
+      @if (earn.pending; as pending) {
+        <p class="ed-next" data-testid="eod-pending">
+          Next session · {{ pending.instrument }}
+          @if (pending.qty) {
+            × {{ pending.qty }}
+          }
+          on {{ pending.bookName }}
+          <span>Stake ₹{{ pending.workingCapital | number: '1.0-0' }} · {{ pending.strategyName }}</span>
+        </p>
+      }
+      @if (earn.fills?.length) {
+        <ul class="ed-fills" data-testid="eod-fills">
+          @for (fill of earn.fills; track fill.tradeDay + (fill.instrument || '') + $index) {
+            <li>
+              <span>{{ fill.tradeDay }} · {{ fill.bookName }} · {{ fill.instrument }} × {{ fill.qty }}</span>
+              <strong [class]="pnlClass(fill.pnl)">
+                {{ fill.pnl >= 0 ? '+' : '' }}₹{{ fill.pnl | number: '1.0-0' }}
+              </strong>
+            </li>
+          }
+        </ul>
+      }
+    </article>
+  }
 
   <div class="ed-funds" data-testid="eod-funds">
     <div class="ed-funds-now">
       <span>Capital protection · {{ profiles.selected().label }}</span>
       @if (selectedFundsRs() != null) {
         <strong>₹{{ selectedFundsRs() | number: '1.0-0' }}</strong>
-        <small>Angel available cash caps the 10k / 20k size</small>
+        <small>Angel available cash is the stake when the Palagai book starts, and a hard cap after that.</small>
       } @else {
         <strong>—</strong>
-        <small>Connect Angel One so the next-day size cannot exceed real cash.</small>
+        <small>Connect Angel One so Palagai starts with the cash you actually have.</small>
       }
     </div>
     <div class="ed-funds-both">
@@ -61,12 +114,12 @@
 
     @if (report.ready && report.desk) {
       <article class="ed-headline" data-testid="eod-headline" [class.miss]="!report.desk.strategyId">
-        <p class="ed-kicker">Tonight’s desk pick</p>
+        <p class="ed-kicker">Research sample · not your Palagai book</p>
         <h2>{{ report.desk.strategyName || 'Stand down' }}</h2>
         <p>{{ report.desk.line }}</p>
         <div class="ed-caps">
-          <span>₹10,000 book</span>
-          <span>₹20,000 book</span>
+          <span>₹10,000 sample</span>
+          <span>₹20,000 sample</span>
           @if (report.angel?.usableCashRs != null) {
             <span>Angel cap ₹{{ report.angel!.usableCashRs | number: '1.0-0' }}</span>
           }
@@ -84,7 +137,7 @@
                 <small>{{ book.symbol }}</small>
               }
               <span class="ed-badge" [class.on]="book.profitableBoth">
-                {{ book.profitableBoth ? 'Profit at 10k and 20k' : 'No dual-profit method' }}
+                {{ book.profitableBoth ? 'Sample profit at 10k and 20k' : 'No dual-profit method' }}
               </span>
             </header>
             @if (book.pick) {
@@ -138,6 +191,6 @@
       </div>
     }
   } @else {
-    <p class="ed-session">Open this page after the cash close, then find the strategy. Both capital versions must profit.</p>
+    <p class="ed-session">Open this page after the cash close, then run tonight’s close. Palagai starts from Angel cash or ₹10,000 and compounds from there.</p>
   }
 </section>

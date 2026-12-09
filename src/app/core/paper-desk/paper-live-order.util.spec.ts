@@ -27,13 +27,13 @@ describe('paper live Kite tickets', () => {
   const sensex = { under: 'sensex', optionSymbol: 'SENSEX26N1982200PE', optionToken: 22, lot: 20 };
   const crude = { under: 'crude', optionSymbol: 'CRUDEOILM26NOV8050PE', optionToken: 33, lot: 10 };
 
-  it('arms a book only when Live radio is on and that book is ticked', () => {
+  it('never arms a Kite overlay — Crude Mini live is Angel One', () => {
     const none = emptyPaperLiveBooks();
     const nifty = { ...none, nifty: true };
     expect(paperLiveArmed(false, nifty)).toBe(false);
     expect(paperLiveArmed(true, none)).toBe(false);
-    expect(paperLiveArmed(true, nifty)).toBe(true);
-    expect(paperLiveArmedFor(true, nifty, 'nifty')).toBe(true);
+    expect(paperLiveArmed(true, nifty)).toBe(false);
+    expect(paperLiveArmedFor(true, nifty, 'nifty')).toBe(false);
     expect(paperLiveArmedFor(true, nifty, 'bank')).toBe(false);
     expect(paperLiveArmedFor(true, nifty, 'sensex')).toBe(false);
     expect(paperLiveArmedFor(true, nifty, 'crude')).toBe(false);

@@ -17,7 +17,7 @@ describe('CrudeOilComponent', () => {
     fixture.detectChanges();
   });
 
-  it('is the Arise desk: mom 0.8× skip range on Bank, Nifty, Sensex; Crude watch; cash skip quiet', () => {
+  it('is the Arise desk: mom 0.8× skip range on Bank, Nifty, Sensex; Crude Mini 1 lot CE/PE; cash skip quiet', () => {
     const text = fixture.nativeElement.textContent as string;
     expect(fixture.nativeElement.querySelector('[data-testid="crude-oil-page"]')).toBeTruthy();
     expect(text).toMatch(/Arise/);
@@ -26,7 +26,7 @@ describe('CrudeOilComponent', () => {
     expect(text).toMatch(/Sensex/);
     expect(text).toMatch(/Crude Mini/);
     expect(text).toMatch(/mom 0\.8× skip range/);
-    expect(text).toMatch(/watch/);
+    expect(text).toMatch(/1 lot cheap CE\/PE/);
     expect(text).not.toMatch(/algo OR retest/);
     expect(text).not.toMatch(/mix \+ MACD/);
     expect(text).not.toMatch(/algo RSI 14 bounce/);
@@ -35,8 +35,9 @@ describe('CrudeOilComponent', () => {
     expect(text).not.toMatch(/vwap stretch/);
     expect(text).toMatch(/cancels the SL and sells MARKET/);
     expect(text).toMatch(/Paper only/);
-    expect(text).toMatch(/Live Kite/);
-    expect(text).toMatch(/Place real Kite order and SL/);
+    expect(text).toMatch(/Live Angel One/);
+    expect(text).not.toMatch(/Live Kite/);
+    expect(text).toMatch(/Place real Angel One order and SL/);
     expect(text).toMatch(/Closed today/);
     expect(text).toMatch(/Copy night log/);
     expect(text).toMatch(/Not a guaranteed profit/);
@@ -44,10 +45,10 @@ describe('CrudeOilComponent', () => {
     expect(text).toMatch(/09:45 IST/);
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-kite"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-radio-on"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-bank"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-sensex"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-nifty"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-crude"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-bank"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-sensex"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-nifty"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-crude"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-hdfcbank"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-tcs"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="book-bank"]')).toBeTruthy();
@@ -68,20 +69,23 @@ describe('CrudeOilComponent', () => {
     expect(fixture.componentInstance['paper'].liveBooks().crude).toBe(false);
   });
 
-  it('arms Live Kite only after Live is on and a book is ticked', () => {
+  it('arms Live Angel One only after Live is on, Crude Mini is ticked, and confirm is ticked', () => {
     const paper = fixture.componentInstance['paper'];
     expect(paper.liveArmed()).toBe(false);
     (fixture.nativeElement.querySelector('[data-testid="paper-live-radio-on"]') as HTMLInputElement).click();
     fixture.detectChanges();
     expect(paper.liveToggle()).toBe(true);
     expect(paper.liveArmed()).toBe(false);
-    (fixture.nativeElement.querySelector('[data-testid="paper-live-book-bank"]') as HTMLInputElement).click();
+    (fixture.nativeElement.querySelector('[data-testid="paper-live-book-crude"]') as HTMLInputElement).click();
     fixture.detectChanges();
-    expect(paper.liveBooks().bank).toBe(true);
-    expect(paper.liveArmed()).toBe(true);
+    expect(paper.liveBooks().crude).toBe(true);
+    expect(paper.liveArmed()).toBe(false);
+    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-confirm"]')).toBeTruthy();
+    (fixture.nativeElement.querySelector('[data-testid="paper-live-confirm"]') as HTMLInputElement).click();
+    fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-warn"]')).toBeTruthy();
     expect((fixture.nativeElement.querySelector('[data-testid="paper-live-badge"]') as HTMLElement).textContent).toMatch(
-      /Real Kite on/,
+      /Paper only/,
     );
     (fixture.nativeElement.querySelector('[data-testid="paper-live-radio-off"]') as HTMLInputElement).click();
     fixture.detectChanges();

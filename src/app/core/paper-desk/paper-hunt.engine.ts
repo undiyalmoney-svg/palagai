@@ -28,6 +28,7 @@ export type HuntSideQuote = { bid: number | null; ask: number | null; last: numb
 export function huntMethodCfg(under: string, def: PaperHuntMethodDef): LiveAssumeBookCfg {
   const base = LIVE_PAPER_BOOKS.find((b) => underOf(b.id) === under) || LIVE_PAPER_BOOKS[0];
   const open5 = def.id.startsWith('open5-zone');
+  const huntOrS = under === 'crude' ? 9 * 60 : (base.orS ?? 9 * 60 + 15);
   return {
     ...base,
     ...def.patch,
@@ -42,7 +43,10 @@ export function huntMethodCfg(under: string, def: PaperHuntMethodDef): LiveAssum
     dayStops: def.patch.dayStops ?? false,
     minGapMin: def.patch.minGapMin ?? 1,
     backup: def.patch.backup ?? {},
-    ...(open5 ? { entryS: (base.orS ?? 9 * 60 + 15) + 5 } : {}),
+    ...(under === 'crude' && !open5
+      ? { orS: 9 * 60, orE: 9 * 60 + 15, entryS: 9 * 60 + 15 }
+      : {}),
+    ...(open5 ? { entryS: huntOrS + 5 } : {}),
   };
 }
 

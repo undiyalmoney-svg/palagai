@@ -87,6 +87,14 @@
       "^/api/crude-live": "/crude-live"
     }
   },
+  "/api/angel-live": {
+    "target": "http://127.0.0.1:3000",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api/angel-live": "/angel-live"
+    }
+  },
   "/api/pnl": {
     "target": "http://168.144.28.89:3000",
     "secure": false,

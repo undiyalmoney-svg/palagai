@@ -1,0 +1,111 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { BrokerProfileService } from '../broker-profile/broker-profile.service';
+
+export interface AngelLiveFill {
+  instrument?: string;
+  side?: string;
+  qty?: number;
+  entry?: number;
+  stop?: number;
+  target?: number;
+  orderId?: string;
+  broker?: string;
+}
+
+export interface AngelLiveMoney {
+  enabled?: boolean;
+  liveOrders?: boolean;
+  broker?: string;
+  accountId?: string;
+  date?: string;
+  weekNetPts?: number;
+  dayNetPts?: number;
+  tradesToday?: number;
+  pending?: { signalT?: string; dir?: number | string } | null;
+  fills?: AngelLiveFill[];
+  fut?: { tradingSymbol?: string } | null;
+  option?: { tradingSymbol?: string } | null;
+  lastTick?: string | null;
+  lastError?: string | null;
+  lastMessage?: string | null;
+  sessionOk?: boolean;
+}
+
+export interface AngelLiveView {
+  status?: string;
+  liveOrders?: boolean;
+  broker?: string;
+  message?: string;
+  money?: AngelLiveMoney;
+}
+
+@Injectable({ providedIn: 'root' })
+export class AngelLiveApiService {
+  private readonly http = inject(HttpClient);
+  private readonly broker = inject(BrokerProfileService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly base =
+    (environment as { angelLiveApiBaseUrl?: string }).angelLiveApiBaseUrl || '/api/angel-live';
+  private poll: ReturnType<typeof setInterval> | null = null;
+
+  readonly money = signal<AngelLiveMoney | null>(null);
+  readonly busy = signal(false);
+  readonly lastError = signal('');
+  readonly confirm = signal(false);
+  readonly enabled = computed(() => this.money()?.enabled === true || this.money()?.liveOrders === true);
+
+  constructor() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    void this.refresh();
+    this.poll = setInterval(() => void this.refresh(), 8_000);
+  }
+
+  async refresh(): Promise<void> {
+    try {
+      const res = await firstValueFrom(this.http.get<AngelLiveView>(`${this.base}/status`));
+      this.money.set(res?.money || null);
+      this.lastError.set(res?.money?.lastError || '');
+    } catch (err) {
+      this.lastError.set(err instanceof Error ? err.message : 'Angel One live status failed.');
+    }
+  }
+
+  async start(): Promise<void> {
+    this.busy.set(true);
+    this.lastError.set('');
+    try {
+      const res = await firstValueFrom(
+        this.http.post<AngelLiveView>(`${this.base}/start`, {
+          confirm: this.confirm() === true,
+          accountId: this.broker.selectedId(),
+        }),
+      );
+      this.money.set(res?.money || null);
+      if (res?.status === 'error' || res?.liveOrders === false) {
+        this.lastError.set(res?.message || 'Angel One did not arm.');
+      }
+    } catch (err) {
+      const body = (err as { error?: { message?: string } } | null)?.error;
+      this.lastError.set(body?.message || (err instanceof Error ? err.message : 'Angel One start failed.'));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async stop(): Promise<void> {
+    this.busy.set(true);
+    try {
+      const res = await firstValueFrom(this.http.post<AngelLiveView>(`${this.base}/stop`, {}));
+      this.money.set(res?.money || null);
+      this.confirm.set(false);
+    } catch (err) {
+      this.lastError.set(err instanceof Error ? err.message : 'Angel One stop failed.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}

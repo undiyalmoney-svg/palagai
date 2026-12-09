@@ -20,6 +20,35 @@ describe('EodDeskComponent', () => {
       usableCashRs: 25258,
       note: 'capped',
     },
+    earn: {
+      liveOrders: false,
+      startedRs: 25258,
+      equityRs: 26110,
+      netRs: 852,
+      todayRs: 140,
+      seeded: true,
+      lastMessage: 'Next session: BUY CE × 1 on NIFTY 50. Stake ₹25,258.',
+      pending: {
+        signalDay: '2026-12-08',
+        bookId: 'nifty',
+        bookName: 'NIFTY 50',
+        strategyName: 'Close momentum',
+        dir: 1,
+        qty: 1,
+        instrument: 'BUY CE',
+        workingCapital: 25258,
+      },
+      fills: [
+        {
+          tradeDay: '2026-12-08',
+          bookName: 'NIFTY 50',
+          instrument: 'BUY CE',
+          qty: 1,
+          pnl: 140,
+          equityRs: 26110,
+        },
+      ],
+    },
     desk: {
       strategyId: 'close_mom',
       strategyName: 'Close momentum',
@@ -114,23 +143,24 @@ describe('EodDeskComponent', () => {
     fixture.detectChanges();
   });
 
-  it('shows the EOD finder for 10k and 20k across the five books', () => {
+  it('shows the compounding Palagai book ahead of the 10k/20k research sample', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid="eod-desk"]')).toBeTruthy();
-    expect(el.textContent).toMatch(/₹10,000 and ₹20,000/);
+    expect(el.querySelector('[data-testid="eod-earn"]')?.textContent).toMatch(/25,258/);
+    expect(el.querySelector('[data-testid="eod-earn"]')?.textContent).toMatch(/26,110/);
+    expect(el.querySelector('[data-testid="eod-pending"]')?.textContent).toMatch(/BUY CE/);
     expect(el.textContent).toMatch(/NIFTY 50/);
     expect(el.textContent).toMatch(/Close momentum/);
-    expect(el.textContent).toMatch(/BUY CE/);
     expect(el.textContent).toMatch(/No live orders|Not guaranteed/);
-    expect(el.querySelector('[data-testid="eod-run"]')?.textContent).toMatch(/Find EOD strategy/);
-    expect(el.querySelector('[data-testid="eod-headline"]')?.textContent).toMatch(/Close momentum/);
-    expect(el.querySelector('[data-testid="eod-book-nifty"]')?.textContent).toMatch(/Profit at 10k and 20k/);
+    expect(el.querySelector('[data-testid="eod-run"]')?.textContent).toMatch(/Run tonight/);
+    expect(el.querySelector('[data-testid="eod-headline"]')?.textContent).toMatch(/Research sample/);
+    expect(el.querySelector('[data-testid="eod-book-nifty"]')?.textContent).toMatch(/Sample profit at 10k and 20k/);
     expect(el.querySelector('[data-testid="eod-book-crudeoilmini"]')?.textContent).toMatch(/No dual-profit method/);
   });
 
   it('shows Angel available cash as the capital-protection cap', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid="eod-funds"]')?.textContent).toMatch(/25,258/);
-    expect(el.textContent).toMatch(/Angel available cash/);
+    expect(el.textContent).toMatch(/Angel available cash is the stake/);
   });
 });

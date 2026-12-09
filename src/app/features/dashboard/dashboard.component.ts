@@ -147,8 +147,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       subtitle: 'NIFTY 50 options. Paper and Live share one engine — Live is not armed yet.',
     },
     '/dashboard/eod': {
-      title: 'EOD Strategy',
-      subtitle: 'One method that profits at both ₹10,000 and ₹20,000. Next-day plan at the cash close. Simulated. Not guaranteed.',
+      title: 'Palagai book',
+      subtitle: 'Starts from whatever cash Angel has, then compounds after each cash close. Simulated. Not guaranteed.',
     },
     '/dashboard/crude-best': {
       title: 'Crude Best',
@@ -156,7 +156,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     },
     '/dashboard/crude-oil': {
       title: 'Arise',
-      subtitle: 'mom 0.8× skip range on Bank Nifty, Nifty 50, Sensex. Crude Mini is watch. Cash skips range and quiet, qty so a 1% day is ₹370. Paper always. Live Kite is extra. 8/10 not proven.',
+      subtitle: 'mom 0.8× skip range on Bank Nifty, Nifty 50, Sensex. Crude Mini 1 lot CE/PE until 23:10 IST on Live Angel One. Cash skips range and quiet, qty so a 1% day is ₹370. Paper always. No Kite. 8/10 not proven.',
     },
     '/dashboard/sniper': {
       title: '5-Minute Sniper',
