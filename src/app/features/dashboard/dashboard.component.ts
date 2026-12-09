@@ -147,8 +147,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       subtitle: 'NIFTY 50 options. Paper and Live share one engine — Live is not armed yet.',
     },
     '/dashboard/eod': {
-      title: 'EOD Strategy',
-      subtitle: 'One method that profits at both ₹10,000 and ₹20,000. Next-day plan at the cash close. Simulated. Not guaranteed.',
+      title: 'Palagai book',
+      subtitle: 'Starts from whatever cash Angel has, then compounds after each cash close. Simulated. Not guaranteed.',
     },
     '/dashboard/crude-best': {
       title: 'Crude Best',

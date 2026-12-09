@@ -11,6 +11,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'dashboard/get-token', renderMode: RenderMode.Client },
   { path: 'dashboard/angel', renderMode: RenderMode.Client },
   { path: 'dashboard/trade', renderMode: RenderMode.Client },
+  { path: 'dashboard/eod', renderMode: RenderMode.Client },
   { path: 'dashboard/crude-best', renderMode: RenderMode.Client },
   { path: 'dashboard/crude-oil', renderMode: RenderMode.Client },
   { path: 'dashboard/sniper', renderMode: RenderMode.Client },

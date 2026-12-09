@@ -49,6 +49,8 @@ describe('dashboard desk routes', () => {
     expect(crude?.renderMode).toBe(RenderMode.Client);
     const sniper = serverRoutes.find((r) => r.path === 'dashboard/sniper');
     expect(sniper?.renderMode).toBe(RenderMode.Client);
+    const eod = serverRoutes.find((r) => r.path === 'dashboard/eod');
+    expect(eod?.renderMode).toBe(RenderMode.Client);
     expect(serverRoutes.find((r) => r.path === 'dashboard/paper-14k')).toBeUndefined();
   });
 });

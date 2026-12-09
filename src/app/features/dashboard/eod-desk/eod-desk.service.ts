@@ -54,6 +54,48 @@ export interface EodBook {
   warning?: string | null;
 }
 
+export interface EodFill {
+  tradeDay: string;
+  bookId?: string;
+  bookName?: string;
+  symbol?: string;
+  strategyName?: string;
+  instrument?: string;
+  qty?: number;
+  dir?: number;
+  pnl: number;
+  equityRs?: number;
+  seed?: boolean;
+}
+
+export interface EodPending {
+  signalDay: string;
+  bookId: string;
+  bookName: string;
+  symbol?: string;
+  strategyId?: string;
+  strategyName?: string;
+  dir: number;
+  qty: number;
+  instrument: string;
+  notional?: number;
+  workingCapital?: number;
+}
+
+export interface EodEarn {
+  liveOrders: boolean;
+  startedRs: number;
+  equityRs: number;
+  netRs: number;
+  todayRs?: number;
+  angelSeedRs?: number | null;
+  seeded?: boolean;
+  pending?: EodPending | null;
+  fills?: EodFill[];
+  lastMessage?: string;
+  lastDay?: string | null;
+}
+
 export interface EodDeskReport {
   status?: string;
   ready?: boolean;
@@ -64,6 +106,7 @@ export interface EodDeskReport {
   asOfIst?: string;
   afterCashClose?: boolean;
   sessionLabel?: string;
+  earn?: EodEarn;
   angel?: {
     accounts: Array<{
       id: string;
