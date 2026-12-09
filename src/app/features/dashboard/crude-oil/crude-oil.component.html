@@ -6,26 +6,6 @@
         <h2>Arise</h2>
       </div>
       <div class="mp-row">
-        @if (!angel.enabled()) {
-          <button
-            type="button"
-            class="ui-btn ui-btn-primary"
-            [disabled]="startOff()"
-            (click)="startDesk()"
-            data-testid="start-live-paper"
-          >
-            {{ paper.busy() && !paper.session().running ? 'Starting…' : 'Start' }}
-          </button>
-          <button
-            type="button"
-            class="ui-btn"
-            [disabled]="stopOff()"
-            (click)="stopDesk()"
-            data-testid="stop-live-paper"
-          >
-            Stop
-          </button>
-        }
         <button
           type="button"
           class="ui-btn"
@@ -41,66 +21,6 @@
     <p class="mp-sub" data-testid="crude-now-title">{{ now().title }}</p>
   </div>
 
-  <div class="mp-card" data-testid="paper-live-kite">
-    <div class="mp-card-head">
-      <div>
-        <h2>Live Angel One</h2>
-      </div>
-      <span class="mp-badge" [attr.data-tone]="angel.enabled() || liveAngelOn() ? 'down' : 'info'" data-testid="paper-live-badge">
-        {{ angel.enabled() ? 'Live' : 'Paper' }}
-      </span>
-    </div>
-    <div class="mp-live-row">
-      <label class="ui-check">
-        <input
-          type="radio"
-          name="crude-live-mode"
-          [checked]="!paper.liveToggle()"
-          (change)="paper.setLiveToggle(false)"
-          data-testid="paper-live-radio-off"
-        />
-        Paper
-      </label>
-      <label class="ui-check">
-        <input
-          type="radio"
-          name="crude-live-mode"
-          [checked]="paper.liveToggle()"
-          (change)="paper.setLiveToggle(true)"
-          data-testid="paper-live-radio-on"
-        />
-        Live
-      </label>
-    </div>
-    <div class="mp-live-row">
-      @for (row of liveBookRows; track row.under) {
-        <label class="ui-check">
-          <input
-            type="checkbox"
-            [checked]="paper.liveBooks()[row.under]"
-            (change)="onLiveBook(row.under, $event)"
-            [attr.data-testid]="'paper-live-book-' + row.under"
-          />
-          {{ row.label }}
-        </label>
-      }
-    </div>
-    @if (paper.liveToggle()) {
-      <label class="ui-check">
-        <input
-          type="checkbox"
-          [checked]="angel.confirm()"
-          (change)="onConfirm($event)"
-          data-testid="paper-live-confirm"
-        />
-        1 lot Crude Mini
-      </label>
-    }
-    @if (angel.enabled() || liveAngelOn()) {
-      <p class="mp-sub mp-down" data-testid="paper-live-warn">Live · 1 lot Crude Mini</p>
-    }
-  </div>
-
   <div data-testid="live-paper-card">
     @for (d of liveBooks(); track d.under) {
       <div class="mp-card" [attr.data-testid]="'book-' + d.under">
@@ -108,17 +28,6 @@
           <div>
             <h2>{{ d.book.label }}</h2>
             <p class="mp-sub">{{ d.method }}</p>
-            @if (isLiveTake(d.under)) {
-              <label class="ui-check">
-                <input
-                  type="checkbox"
-                  [checked]="paper.liveBooks()[d.under]"
-                  (change)="onLiveBook(d.under, $event)"
-                  [attr.data-testid]="'paper-live-card-' + d.under"
-                />
-                Live
-              </label>
-            }
           </div>
           <span class="mp-stat-value" [class.mp-up]="d.book.closedRs > 0" [class.mp-down]="d.book.closedRs < 0">
             ₹{{ d.book.closedRs | number : '1.0-0' }}
