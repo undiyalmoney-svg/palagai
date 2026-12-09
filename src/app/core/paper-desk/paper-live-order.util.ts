@@ -23,8 +23,8 @@ export const PAPER_LIVE_UNDERS = [
   'tcs',
 ] as const;
 export type PaperLiveUnder = (typeof PAPER_LIVE_UNDERS)[number];
-/** Live Kite may tick the three index books plus Crude Mini 1 lot CE/PE. Cash stays paper. */
-export const PAPER_LIVE_TAKE_UNDERS: readonly PaperLiveUnder[] = ['nifty', 'bank', 'sensex', 'crude'];
+/** Kite overlay is off. Crude Mini live fills go through Angel One. */
+export const PAPER_LIVE_TAKE_UNDERS: readonly PaperLiveUnder[] = [];
 
 export type PaperLiveBooks = Record<PaperLiveUnder, boolean>;
 

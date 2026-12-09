@@ -156,7 +156,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     },
     '/dashboard/crude-oil': {
       title: 'Arise',
-      subtitle: 'mom 0.8× skip range on Bank Nifty, Nifty 50, Sensex. Crude Mini 1 lot CE/PE until 23:10 IST. Cash skips range and quiet, qty so a 1% day is ₹370. Paper always. Live Kite is extra. 8/10 not proven.',
+      subtitle: 'mom 0.8× skip range on Bank Nifty, Nifty 50, Sensex. Crude Mini 1 lot CE/PE until 23:10 IST on Live Angel One. Cash skips range and quiet, qty so a 1% day is ₹370. Paper always. No Kite. 8/10 not proven.',
     },
     '/dashboard/sniper': {
       title: '5-Minute Sniper',

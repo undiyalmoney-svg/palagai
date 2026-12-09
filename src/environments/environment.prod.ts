@@ -14,6 +14,7 @@ export const environment = {
   dailyProfitApiBaseUrl: '/api/daily-profit',
   eodDeskApiBaseUrl: '/api/eod-desk',
   crudeLiveApiBaseUrl: '/api/crude-live',
+  angelLiveApiBaseUrl: '/api/angel-live',
   pnlApiBaseUrl: '/api/pnl',
   defaultLots: 1,
   allowLiveMoney: true,

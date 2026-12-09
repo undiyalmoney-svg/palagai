@@ -49,7 +49,8 @@ describe('Live paper desk', () => {
     expect(snap.books.every((b) => b.fund === LIVE_PAPER_CAPITAL)).toBe(true);
     expect(booksFundEnd(snap.books)).toBe(126_000);
     expect(snap.honest).toMatch(/Paper always records/);
-    expect(snap.honest).toMatch(/No Kite order/i);
+    expect(snap.honest).toMatch(/No Angel One order/i);
+    expect(snap.honest).toMatch(/No Kite/);
     expect(snap.honest).toMatch(/buy CE\/PE/);
     expect(LIVE_PAPER_BOOKS).toHaveLength(9);
     expect(LIVE_PAPER_BOOKS.filter((b) => b.buyOption)).toHaveLength(4);
@@ -66,7 +67,7 @@ describe('Live paper desk', () => {
       liveOrders: true,
     });
     expect(live.honest).toMatch(/Paper always records/);
-    expect(live.honest).toMatch(/Kite reject does not drop the paper fill/);
+    expect(live.honest).toMatch(/Angel reject does not drop the paper fill/);
     expect(live.liveOrders).toBe(true);
   });
 
@@ -775,13 +776,10 @@ describe('Live paper desk', () => {
       label: 'Crude Mini · PDHL / OR fade / trap · 1 lot',
     });
     expect(LIVE_TAKE_METHOD).toEqual({
-      bank: 'mom 0.8× skip range',
-      nifty: 'mom 0.8× skip range',
-      sensex: 'mom 0.8× skip range',
       crude: 'PDHL / OR fade / trap · 1 lot CE/PE until 23:10',
     });
     expect(PAPER_TEST_HONEST).toMatch(/Index tickets from 09:45 IST/);
-    expect(LIVE_TAKE_UNDERS).toEqual(['bank', 'nifty', 'sensex', 'crude']);
+    expect(LIVE_TAKE_UNDERS).toEqual(['crude']);
     expect(PAPER_TEST_HONEST).toMatch(/1% day is ₹370/);
     expect(PAPER_TEST_HONEST).toMatch(/Not a guaranteed profit/);
     expect(PAPER_TEST_HONEST).toMatch(/Arise tab/);
@@ -792,9 +790,10 @@ describe('Live paper desk', () => {
     expect(PAPER_TEST_HONEST).toMatch(/8\/10 not proven/);
     expect(PAPER_TEST_HONEST).toMatch(/cancels the resting SL/);
     expect(PAPER_TEST_HONEST).toMatch(/Daily bank ₹370/);
-    expect(PAPER_TEST_HONEST).toMatch(/Live Kite never sees the hunt/);
+    expect(PAPER_TEST_HONEST).toMatch(/Live Angel One never sees the hunt/);
     expect(PAPER_TEST_HONEST).toMatch(/Paper always records/);
-    expect(PAPER_TEST_HONEST).toMatch(/Kite reject does not drop the paper fill/);
+    expect(PAPER_TEST_HONEST).toMatch(/No Kite/);
+    expect(PAPER_TEST_HONEST).not.toMatch(/Live Kite on the Arise tab/);
     expect(paperTickOrder(LIVE_PAPER_BOOKS).map((b) => b.under)).toEqual([
       'bank',
       'sensex',

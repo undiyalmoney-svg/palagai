@@ -92,10 +92,10 @@ describe('LivePaperService', () => {
     expect(svc.liveArmed()).toBe(false);
     expect(svc.session().liveOrders).toBe(false);
     svc.setLiveBook('nifty', true);
-    expect(svc.liveArmed()).toBe(true);
-    expect(svc.liveArmedFor('nifty')).toBe(true);
+    expect(svc.liveArmed()).toBe(false);
+    expect(svc.liveArmedFor('nifty')).toBe(false);
     expect(svc.liveArmedFor('bank')).toBe(false);
-    expect(svc.session().liveOrders).toBe(true);
+    expect(svc.session().liveOrders).toBe(false);
     svc.setLiveToggle(false);
     expect(svc.liveArmed()).toBe(false);
     expect(svc.session().liveOrders).toBe(false);
@@ -106,7 +106,7 @@ describe('LivePaperService', () => {
     svc.setLiveToggle(true);
     svc.setLiveBook('crude', true);
     expect(readPaperLiveArm()).toMatchObject({ live: true, books: { crude: true, nifty: false } });
-    expect(svc.session().liveOrders).toBe(true);
+    expect(svc.session().liveOrders).toBe(false);
     expect(localStorage.getItem(PAPER_LIVE_ARM_KEY)).toMatch(/crude/);
     await TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -115,9 +115,9 @@ describe('LivePaperService', () => {
     const again = TestBed.inject(LivePaperService);
     expect(again.liveToggle()).toBe(true);
     expect(again.liveBooks().crude).toBe(true);
-    expect(again.liveArmed()).toBe(true);
-    expect(again.liveArmedFor('crude')).toBe(true);
-    expect(again.session().liveOrders).toBe(true);
+    expect(again.liveArmed()).toBe(false);
+    expect(again.liveArmedFor('crude')).toBe(false);
+    expect(again.session().liveOrders).toBe(false);
   });
 
   it('reads best bid and ask from quote depth and returns null when the book is empty', () => {

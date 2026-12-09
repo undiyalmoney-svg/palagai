@@ -19,7 +19,8 @@ export const authTokenInterceptor: HttpInterceptorFn = (req, next) => {
     url.includes('/api/orb-backtest') ||
     url.includes('/api/daily-profit') ||
     url.includes('/api/eod-desk') ||
-    url.includes('/api/crude-live');
+    url.includes('/api/crude-live') ||
+    url.includes('/api/angel-live');
 
   if (needsAdmin) {
     const t = auth.getAdminToken();

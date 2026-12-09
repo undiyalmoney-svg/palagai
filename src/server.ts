@@ -444,6 +444,8 @@ async function proxyOrderBackendJson(
     upstreamPath = pathOnly.replace(/^\/api\/eod-desk/, '/eod-desk');
   } else if (pathOnly.startsWith('/api/crude-live')) {
     upstreamPath = pathOnly.replace(/^\/api\/crude-live/, '/crude-live');
+  } else if (pathOnly.startsWith('/api/angel-live')) {
+    upstreamPath = pathOnly.replace(/^\/api\/angel-live/, '/angel-live');
   } else if (pathOnly.startsWith('/api/pnl')) {
     upstreamPath = pathOnly.replace(/^\/api\/pnl/, '/pnl');
   } else {
@@ -652,6 +654,13 @@ crudeLiveApiRouter.use((req, res) => {
   void proxyOrderBackendJson('/crude-live', 'crude-live', req, res);
 });
 app.use('/api/crude-live', crudeLiveApiRouter);
+
+const angelLiveApiRouter = express.Router();
+angelLiveApiRouter.use(express.json());
+angelLiveApiRouter.use((req, res) => {
+  void proxyOrderBackendJson('/angel-live', 'angel-live', req, res);
+});
+app.use('/api/angel-live', angelLiveApiRouter);
 
 const pnlApiRouter = express.Router();
 pnlApiRouter.use(express.json());

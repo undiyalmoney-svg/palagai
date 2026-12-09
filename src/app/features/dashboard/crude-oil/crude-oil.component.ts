@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { AngelLiveApiService } from '../../../core/angel/angel-live-api.service';
 import { LivePaperService } from '../../../core/paper-desk/live-paper.service';
 import { PaperLiveUnder } from '../../../core/paper-desk/paper-live-order.util';
 import {
@@ -28,6 +29,7 @@ import {
 })
 export class CrudeOilComponent implements OnDestroy {
   protected readonly paper = inject(LivePaperService);
+  protected readonly angel = inject(AngelLiveApiService);
   private readonly clockNow = signal(Date.now());
   private readonly clockTimer = setInterval(() => this.clockNow.set(Date.now()), 5_000);
 
@@ -61,8 +63,18 @@ export class CrudeOilComponent implements OnDestroy {
     return LIVE_TAKE_UNDERS.includes(under as (typeof LIVE_TAKE_UNDERS)[number]);
   }
   protected readonly copiedLeader = signal('');
-  protected readonly startOff = computed(() => this.paper.session().running || this.paper.busy());
-  protected readonly stopOff = computed(() => !this.paper.session().running);
+  protected readonly liveAngelOn = computed(
+    () => this.paper.liveToggle() && !!this.paper.liveBooks().crude && this.angel.confirm(),
+  );
+  protected readonly startOff = computed(
+    () =>
+      this.paper.busy() ||
+      this.angel.busy() ||
+      (this.paper.liveToggle() ? this.angel.enabled() : this.paper.session().running),
+  );
+  protected readonly stopOff = computed(
+    () => (this.paper.liveToggle() ? !this.angel.enabled() : !this.paper.session().running),
+  );
 
   ngOnDestroy(): void {
     clearInterval(this.clockTimer);
@@ -70,16 +82,34 @@ export class CrudeOilComponent implements OnDestroy {
 
   protected startDesk(): void {
     if (this.startOff()) return;
+    if (this.paper.liveToggle()) {
+      if (!this.angel.confirm() || !this.paper.liveBooks().crude) {
+        this.angel.lastError.set(
+          'Tick Crude Mini and the confirm box to place real Angel One MIS on 1 lot. No Kite.',
+        );
+        return;
+      }
+      void this.angel.start();
+      return;
+    }
     void this.paper.start();
   }
 
   protected stopDesk(): void {
     if (this.stopOff()) return;
-    this.paper.stop();
+    if (this.paper.liveToggle() || this.angel.enabled()) {
+      void this.angel.stop();
+    }
+    if (this.paper.session().running) this.paper.stop();
   }
 
   protected refreshDesk(): void {
     void this.paper.refresh();
+    void this.angel.refresh();
+  }
+
+  protected onConfirm(ev: Event): void {
+    this.angel.confirm.set(!!(ev.target as HTMLInputElement | null)?.checked);
   }
 
   protected onLiveBook(under: PaperLiveUnder, ev: Event): void {
@@ -120,7 +150,7 @@ export class CrudeOilComponent implements OnDestroy {
     const ageSec = s.asOf ? Math.max(0, Math.round((nowMs - Date.parse(s.asOf)) / 1000)) : null;
     const checked =
       s.asOf && ageSec != null && Number.isFinite(ageSec)
-        ? `Last Kite check ${istClock(s.asOf)} IST${ageSec >= 90 ? ` — ${Math.round(ageSec / 60)} min ago.` : '.'}`
+        ? `Last check ${istClock(s.asOf)} IST${ageSec >= 90 ? ` — ${Math.round(ageSec / 60)} min ago.` : '.'}`
         : '';
     const bank = this.liveBooks().find((d) => d.under === 'bank');
     const nifty = this.liveBooks().find((d) => d.under === 'nifty');
@@ -131,16 +161,18 @@ export class CrudeOilComponent implements OnDestroy {
       .reduce((n, d) => n + (d.book.closedRs || 0), 0);
     const today = `Today ${s.day}: Bank ₹${Math.round(bank?.book.closedRs || 0).toLocaleString('en-IN')} · Nifty ₹${Math.round(nifty?.book.closedRs || 0).toLocaleString('en-IN')} · Sensex ₹${Math.round(sensex?.book.closedRs || 0).toLocaleString('en-IN')} · Crude ₹${Math.round(crude?.book.closedRs || 0).toLocaleString('en-IN')} · Stocks ₹${Math.round(stocksRs).toLocaleString('en-IN')}.`;
     const droplet = this.paper.dropletNote();
-    const foot = `Paper always records. Arise Live Kite is ${LIVE_TAKE_LINE}. Hunt stays on Paper test. Not a guaranteed profit.`;
+    const angelLine = this.angel.money()?.lastMessage || '';
+    const foot = `Paper always records. Arise Live Angel One is ${LIVE_TAKE_LINE}. Hunt stays on Paper test. No Kite. Not a guaranteed profit.`;
+    const liveOn = this.angel.enabled() || this.liveAngelOn();
 
-    if (s.kiteError) {
+    if (!this.paper.liveToggle() && s.kiteError) {
       return { tone: 'down', badge: 'needs Token', title: s.kiteError, lines: [today, foot].filter(Boolean) };
     }
-    if (!s.running) {
+    if (!s.running && !this.angel.enabled()) {
       return {
         tone: 'info',
         badge: 'not watching',
-        title: 'Not watching. Hit Start. Paper always. Live Kite is extra on ticked books.',
+        title: 'Not watching. Hit Start. Paper always. Live Angel One is extra on Crude Mini.',
         lines: [
           LIVE_TAKE_LINE + '.',
           'Index tickets from 09:45 IST after the 09:15–09:30 opening range. Crude Mini 1 lot CE/PE from 10:30 IST until 23:10. Cash stocks from 09:45 IST, qty so a 1% day is ₹370, skip range and quiet.',
@@ -149,16 +181,16 @@ export class CrudeOilComponent implements OnDestroy {
         ].filter(Boolean),
       };
     }
-    if (busy && !s.asOf) {
-      return { tone: 'info', badge: 'checking Kite', title: 'Checking Kite…', lines: [foot] };
+    if (busy && !s.asOf && !this.angel.enabled()) {
+      return { tone: 'info', badge: 'checking Angel One', title: 'Checking Angel One…', lines: [foot] };
     }
     return {
-      tone: this.paper.liveArmed() ? 'down' : 'info',
-      badge: this.paper.liveArmed() ? 'Live Kite on' : 'watching',
-        title: this.paper.liveArmed()
-        ? 'Watching Bank Nifty, Nifty 50, Sensex and Crude Mini. Index from 09:45 IST. Crude Mini 1 lot CE/PE until 23:10 IST. Cash skips quiet. Live Kite sends a MARKET buy and a resting SL on ticked books.'
-        : 'Watching Bank Nifty, Nifty 50, Sensex and Crude Mini on paper. Index from 09:45 IST. Crude Mini 1 lot CE/PE until 23:10 IST. Cash skips quiet. Switch to Live Kite to send orders on ticked books.',
-      lines: [checked, today, droplet, foot].filter(Boolean),
+      tone: liveOn ? 'down' : 'info',
+      badge: liveOn ? 'Live Angel One on' : 'watching',
+      title: liveOn
+        ? 'Crude Mini live on Angel One. 1 lot CE/PE until 23:10 IST. PDHL / OR fade / trap. No Kite.'
+        : 'Watching Bank Nifty, Nifty 50, Sensex and Crude Mini on paper. Index from 09:45 IST. Crude Mini 1 lot CE/PE until 23:10 IST. Cash skips quiet. Switch to Live Angel One to send orders on Crude Mini.',
+      lines: [checked, today, droplet, angelLine, foot].filter(Boolean),
     };
   }
 }

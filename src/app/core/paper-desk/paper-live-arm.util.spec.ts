@@ -23,6 +23,6 @@ describe('paper live arm persist', () => {
     expect(arm.books.bank).toBe(true);
     expect(arm.books.crude).toBe(true);
     expect(arm.books.nifty).toBe(false);
-    expect(paperLiveArmArmed(arm)).toBe(true);
+    expect(paperLiveArmArmed(arm)).toBe(false);
   });
 });
