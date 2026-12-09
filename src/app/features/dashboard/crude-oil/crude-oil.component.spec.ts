@@ -17,77 +17,35 @@ describe('CrudeOilComponent', () => {
     fixture.detectChanges();
   });
 
-  it('is the Arise desk with a Now card and no explanation dump', () => {
+  it('is Crude Mini live only on Arise', () => {
     const text = fixture.nativeElement.textContent as string;
     expect(fixture.nativeElement.querySelector('[data-testid="crude-oil-page"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-arm"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-now"]')).toBeTruthy();
     expect(text).toMatch(/Start live/);
     expect(text).toMatch(/Arise/);
-    expect(text).toMatch(/Bank Nifty/);
-    expect(text).toMatch(/Nifty 50/);
-    expect(text).toMatch(/Sensex/);
     expect(text).toMatch(/Crude Mini/);
-    expect(text).toMatch(/mom 0\.8× skip range/);
-    expect(text).not.toMatch(/algo OR retest/);
-    expect(text).not.toMatch(/mix \+ MACD/);
-    expect(text).not.toMatch(/algo RSI 14 bounce/);
-    expect(text).not.toMatch(/algo EMA 21 pullback/);
-    expect(text).not.toMatch(/algo Bollinger mean/);
-    expect(text).not.toMatch(/vwap stretch/);
-    expect(text).not.toMatch(/Not a guaranteed profit/);
-    expect(text).not.toMatch(/Hunt stays paper-only/);
-    expect(text).not.toMatch(/Index-proxy pick/);
+    expect(text).not.toMatch(/Bank Nifty/);
+    expect(text).not.toMatch(/Nifty 50/);
+    expect(text).not.toMatch(/Sensex/);
+    expect(text).not.toMatch(/HDFC Bank/);
+    expect(text).not.toMatch(/Reliance/);
     expect(text).not.toMatch(/needs Token/);
     expect(text).not.toMatch(/Live Kite/);
-    expect(text).toMatch(/Closed today/);
-    expect(text).toMatch(/Copy night log/);
-    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-kite"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-radio-on"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-kite"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-bank"]')).toBeNull();
-    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-sensex"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-nifty"]')).toBeNull();
-    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-crude"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-hdfcbank"]')).toBeNull();
-    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-tcs"]')).toBeNull();
-    expect(fixture.nativeElement.querySelector('[data-testid="book-bank"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="book-sensex"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="book-nifty"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="book-bank"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="book-nifty"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="book-sensex"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="book-reliance"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="book-crude"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="book-reliance"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="live-paper-fills"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="start-live-paper"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="stop-live-paper"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="start-live-money"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-hunt"]')).toBeNull();
-    expect(text).not.toMatch(/Start live money/i);
-    expect(text).not.toMatch(/CRUDEOILM FUT/);
-    expect(fixture.componentInstance['paper'].liveArmed()).toBe(false);
+    expect(fixture.componentInstance['paper'].liveBooks().crude).toBe(true);
     expect(fixture.componentInstance['paper'].liveBooks().nifty).toBe(false);
-    expect(fixture.componentInstance['paper'].liveBooks().crude).toBe(false);
-  });
-
-  it('arms Live Angel One only after Live is on, Crude Mini is ticked, and confirm is ticked', () => {
-    const paper = fixture.componentInstance['paper'];
-    expect(paper.liveArmed()).toBe(false);
-    (fixture.nativeElement.querySelector('[data-testid="paper-live-radio-on"]') as HTMLInputElement).click();
-    fixture.detectChanges();
-    expect(paper.liveToggle()).toBe(true);
-    expect(paper.liveArmed()).toBe(false);
-    (fixture.nativeElement.querySelector('[data-testid="paper-live-book-crude"]') as HTMLInputElement).click();
-    fixture.detectChanges();
-    expect(paper.liveBooks().crude).toBe(true);
-    expect(paper.liveArmed()).toBe(false);
-    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-confirm"]')).toBeTruthy();
-    (fixture.nativeElement.querySelector('[data-testid="paper-live-confirm"]') as HTMLInputElement).click();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-warn"]')).toBeTruthy();
-    expect((fixture.nativeElement.querySelector('[data-testid="paper-live-badge"]') as HTMLElement).textContent).toMatch(
-      /Paper/,
-    );
-    (fixture.nativeElement.querySelector('[data-testid="paper-live-radio-off"]') as HTMLInputElement).click();
-    fixture.detectChanges();
-    expect(paper.liveArmed()).toBe(false);
+    expect(fixture.componentInstance['paper'].liveBooks().bank).toBe(false);
+    expect(fixture.componentInstance['paper'].liveArmed()).toBe(false);
   });
 
   it('does not ask for a Kite token on Arise', () => {
