@@ -39,12 +39,18 @@ describe('AngelLiveArmComponent', () => {
       lastTick: '2026-12-09T12:20:00.000Z',
       tradesToday: 0,
       fills: [],
+      cashRs: 13_948,
+      buy: '1 lot CE/PE',
+      cashOk: true,
     });
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid="angel-live-now-badge"]')?.textContent).toMatch(/Watching/);
     expect(el.querySelector('[data-testid="angel-live-now-action"]')?.textContent).toMatch(/Watching 17:45/);
     expect(el.querySelector('[data-testid="angel-live-now-fut"]')?.textContent).toMatch(/CRUDEOILM18DEC26FUT/);
+    expect(el.querySelector('[data-testid="angel-live-now-buy"]')?.textContent).toMatch(/1 lot CE\/PE/);
+    expect(el.querySelector('[data-testid="angel-live-now-cash"]')?.textContent).toMatch(/13,948/);
+    expect(el.querySelector('[data-testid="angel-live-now-cash"]')?.textContent).toMatch(/fits 1 lot CE\/PE/);
     expect(el.querySelector('[data-testid="angel-live-now-tick"]')?.textContent).toMatch(/17:50 IST/);
   });
 });
@@ -64,5 +70,8 @@ describe('viewNow', () => {
     });
     expect(pending.badge).toBe('Confirming');
     expect(pending.pending).toMatch(/Confirming 17:40 long/);
+    const cash = viewNow({ enabled: true, cashRs: 13_948, cashOk: true, buy: '1 lot CE/PE' });
+    expect(cash.cash).toMatch(/13,948/);
+    expect(cash.buy).toBe('1 lot CE/PE');
   });
 });

@@ -37,6 +37,8 @@ export function viewNow(
   action: string;
   fut: string;
   option: string;
+  buy: string;
+  cash: string;
   fill: string;
   pending: string;
   tick: string;
@@ -68,6 +70,8 @@ export function viewNow(
     action,
     fut: money?.fut?.tradingSymbol || '—',
     option: money?.option?.tradingSymbol || fill?.instrument || '—',
+    buy: money?.buy || '1 lot CE/PE',
+    cash: cashLine(money),
     fill: fill
       ? `${fill.instrument} ×${fill.qty || 1} @ ₹${Math.round(Number(fill.entry) || 0)} · SL ${fill.stop} · TP ${fill.target}`
       : '',
@@ -76,6 +80,14 @@ export function viewNow(
     trades: live ? `${money?.tradesToday || 0} today` : '',
     error,
   };
+}
+
+function cashLine(money: AngelLiveMoney | null): string {
+  const n = Number(money?.cashRs);
+  if (!Number.isFinite(n)) return '—';
+  const rs = `₹${Math.round(n).toLocaleString('en-IN')}`;
+  if (money?.cashOk === false) return `${rs} · too small for 1 lot CE/PE`;
+  return `${rs} · fits 1 lot CE/PE`;
 }
 
 function istClock(iso: string): string {

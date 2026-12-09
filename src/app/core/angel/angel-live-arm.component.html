@@ -16,7 +16,7 @@
       (change)="onConfirm($event)"
       data-testid="angel-live-confirm"
     />
-    1 lot Crude Mini on Angel One
+    1 lot CE/PE · not the future
   </label>
 
   <div class="ala-actions">
@@ -51,8 +51,16 @@
   </div>
   <dl class="ala-now-grid">
     <div>
-      <dt>Future</dt>
+      <dt>Scan</dt>
       <dd data-testid="angel-live-now-fut">{{ now().fut }}</dd>
+    </div>
+    <div>
+      <dt>Buy</dt>
+      <dd data-testid="angel-live-now-buy">{{ now().buy }}</dd>
+    </div>
+    <div>
+      <dt>Cash</dt>
+      <dd data-testid="angel-live-now-cash">{{ now().cash }}</dd>
     </div>
     <div>
       <dt>Option</dt>
