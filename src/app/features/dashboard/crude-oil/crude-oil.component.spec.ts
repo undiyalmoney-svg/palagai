@@ -93,4 +93,12 @@ describe('CrudeOilComponent', () => {
     fixture.detectChanges();
     expect(paper.liveArmed()).toBe(false);
   });
+
+  it('does not ask for a Kite token on Arise', () => {
+    const paper = fixture.componentInstance['paper'];
+    paper.session.set({ ...paper.session(), kiteError: 'Kite fetch failed' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent as string).not.toMatch(/needs Token/);
+    expect(fixture.nativeElement.querySelector('[data-testid="crude-now-badge"]')?.textContent).not.toMatch(/needs Token/);
+  });
 });

@@ -177,9 +177,6 @@ export class CrudeOilComponent implements OnDestroy {
         lines: [today, angelLine, foot].filter(Boolean),
       };
     }
-    if (!this.paper.liveToggle() && s.kiteError) {
-      return { tone: 'down', badge: 'needs Token', title: s.kiteError, lines: [today, foot].filter(Boolean) };
-    }
     if (!s.running && !this.angel.enabled()) {
       return {
         tone: 'info',
