@@ -2,11 +2,12 @@ import { DecimalPipe, isPlatformBrowser } from '@angular/common';
 import { Component, OnDestroy, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AngelAccountView, AngelConnectService } from '../../../core/angel/angel-connect.service';
+import { AngelLiveArmComponent } from '../../../core/angel/angel-live-arm.component';
 
 @Component({
   selector: 'app-angel-connect',
   standalone: true,
-  imports: [ReactiveFormsModule, DecimalPipe],
+  imports: [ReactiveFormsModule, DecimalPipe, AngelLiveArmComponent],
   templateUrl: './angel-connect.component.html',
   styleUrl: './angel-connect.component.css',
 })

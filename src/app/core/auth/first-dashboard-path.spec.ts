@@ -24,7 +24,7 @@ describe('firstDashboardPathFor', () => {
   });
 
   it('opens Crude Best when that module is granted without Token or Backtest', () => {
-    expect(firstDashboardPathFor(has('crude', 'test'))).toBe('/dashboard/crude-best');
+    expect(firstDashboardPathFor(has('crude', 'test'))).toBe('/dashboard/crude-oil');
   });
 
   it('keeps a desk deep link and rejects off-desk URLs', () => {

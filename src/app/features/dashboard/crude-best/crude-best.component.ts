@@ -6,13 +6,14 @@ import { OWNER_CAPITAL_RS, guardCapital } from '../../../core/paper-desk/capital
 import { INDEX_14K_HUNT } from '../../../core/paper-desk/index-14k-hunt.fixture';
 import { CRUDE_DAILY_GREEN } from '../../../core/strategy-engine/strategies/crude-daily-green/crude-daily-green.dna';
 import { CRUDE_HISTORICAL_CANDLES } from '../../../core/strategy-engine/strategies/crude-daily-green/crude-historical-candles.fixture';
+import { AngelLiveArmComponent } from '../../../core/angel/angel-live-arm.component';
 import { CrudeOilApiService } from '../crude-oil/crude-oil-api.service';
 import { CrudeLiveDna, CrudeLiveMoney } from '../crude-oil/crude-oil.models';
 
 @Component({
   selector: 'app-crude-best',
   standalone: true,
-  imports: [FormsModule, DecimalPipe, RouterLink],
+  imports: [FormsModule, DecimalPipe, RouterLink, AngelLiveArmComponent],
   templateUrl: './crude-best.component.html',
   styleUrl: '../crude-oil/crude-oil.component.css',
 })

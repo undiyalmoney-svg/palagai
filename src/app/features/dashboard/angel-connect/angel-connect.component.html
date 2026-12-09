@@ -9,6 +9,8 @@
     </p>
   </header>
 
+  <app-angel-live-arm />
+
   <div class="ac-both" data-testid="angel-both">
     @for (acc of angel.view().accounts; track acc.id) {
       <span class="ac-pill" [class.on]="acc.connected" [attr.data-testid]="'angel-pill-' + acc.id">
