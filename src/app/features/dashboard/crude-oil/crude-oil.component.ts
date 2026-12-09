@@ -166,6 +166,17 @@ export class CrudeOilComponent implements OnDestroy {
     const foot = `Paper always records. Arise Live Angel One is ${LIVE_TAKE_LINE}. Hunt stays on Paper test. No Kite. Not a guaranteed profit.`;
     const liveOn = this.angel.enabled() || this.liveAngelOn();
 
+    if (this.angel.enabled()) {
+      return {
+        tone: 'down',
+        badge: 'Live Angel One on',
+        title:
+          this.angel.money()?.lastError ||
+          this.angel.money()?.lastMessage ||
+          'Crude Mini live on Angel One. 1 lot CE/PE until 23:10 IST. No Kite.',
+        lines: [today, angelLine, foot].filter(Boolean),
+      };
+    }
     if (!this.paper.liveToggle() && s.kiteError) {
       return { tone: 'down', badge: 'needs Token', title: s.kiteError, lines: [today, foot].filter(Boolean) };
     }

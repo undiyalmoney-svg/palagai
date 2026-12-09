@@ -7,24 +7,26 @@
         <p class="mp-sub" data-testid="crude-now-title">{{ now().title }}</p>
       </div>
       <div class="mp-row">
-        <button
-          type="button"
-          class="ui-btn ui-btn-primary"
-          [disabled]="startOff()"
-          (click)="startDesk()"
-          data-testid="start-live-paper"
-        >
-          {{ paper.busy() && !paper.session().running ? 'Starting…' : 'Start' }}
-        </button>
-        <button
-          type="button"
-          class="ui-btn"
-          [disabled]="stopOff()"
-          (click)="stopDesk()"
-          data-testid="stop-live-paper"
-        >
-          Stop
-        </button>
+        @if (!angel.enabled()) {
+          <button
+            type="button"
+            class="ui-btn ui-btn-primary"
+            [disabled]="startOff()"
+            (click)="startDesk()"
+            data-testid="start-live-paper"
+          >
+            {{ paper.busy() && !paper.session().running ? 'Starting…' : 'Start' }}
+          </button>
+          <button
+            type="button"
+            class="ui-btn"
+            [disabled]="stopOff()"
+            (click)="stopDesk()"
+            data-testid="stop-live-paper"
+          >
+            Stop
+          </button>
+        }
         <button
           type="button"
           class="ui-btn"
