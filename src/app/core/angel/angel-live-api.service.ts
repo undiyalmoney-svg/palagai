@@ -36,6 +36,17 @@ export interface AngelLiveMoney {
   cashRs?: number | null;
   buy?: string | null;
   cashOk?: boolean | null;
+  debate?: {
+    scout?: { dir?: number; rule?: string | null; why?: string };
+    skeptic?: { veto?: boolean; why?: string[] };
+    judge?: { enter?: boolean; why?: string };
+  } | null;
+  learn?: {
+    skipPdhl?: boolean;
+    skipOrFade?: boolean;
+    skipTrap?: boolean;
+    skipAfter?: string | null;
+  } | null;
 }
 
 export interface AngelLiveView {

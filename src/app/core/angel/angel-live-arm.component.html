@@ -90,6 +90,18 @@
         <dd data-testid="angel-live-now-trades">{{ now().trades }}</dd>
       </div>
     }
+    <div>
+      <dt>Scout</dt>
+      <dd data-testid="angel-live-now-scout">{{ now().scout }}</dd>
+    </div>
+    <div>
+      <dt>Skeptic</dt>
+      <dd data-testid="angel-live-now-skeptic">{{ now().skeptic }}</dd>
+    </div>
+    <div>
+      <dt>Judge</dt>
+      <dd data-testid="angel-live-now-judge">{{ now().judge }}</dd>
+    </div>
   </dl>
   @if (now().error) {
     <p class="ala-err" data-testid="angel-live-error">{{ now().error }}</p>

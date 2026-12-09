@@ -43,16 +43,23 @@ export function viewNow(
   pending: string;
   tick: string;
   trades: string;
+  scout: string;
+  skeptic: string;
+  judge: string;
   error: string;
 } {
   const fill = money?.fills?.[0];
   const pending = money?.pending;
   const live = money?.enabled === true || money?.liveOrders === true;
   const dir = pending && (pending.dir === -1 || pending.dir === 'S') ? 'short' : 'long';
+  const debate = money?.debate;
   let badge = 'Idle';
   let tone = 'info';
   if (live && fill) {
     badge = 'In trade';
+    tone = 'down';
+  } else if (live && debate?.skeptic?.veto) {
+    badge = 'Avoid';
     tone = 'down';
   } else if (live && pending) {
     badge = 'Confirming';
@@ -78,6 +85,9 @@ export function viewNow(
     pending: pending?.signalT ? `Confirming ${pending.signalT} ${dir}` : '',
     tick: money?.lastTick ? istClock(money.lastTick) : '',
     trades: live ? `${money?.tradesToday || 0} today` : '',
+    scout: debate?.scout?.why || '—',
+    skeptic: Array.isArray(debate?.skeptic?.why) ? debate.skeptic.why.join(' ') : debate?.skeptic?.why || '—',
+    judge: debate?.judge?.why || '—',
     error,
   };
 }

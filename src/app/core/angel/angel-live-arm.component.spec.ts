@@ -52,6 +52,30 @@ describe('AngelLiveArmComponent', () => {
     expect(el.querySelector('[data-testid="angel-live-now-cash"]')?.textContent).toMatch(/13,948/);
     expect(el.querySelector('[data-testid="angel-live-now-cash"]')?.textContent).toMatch(/fits 1 lot CE\/PE/);
     expect(el.querySelector('[data-testid="angel-live-now-tick"]')?.textContent).toMatch(/17:50 IST/);
+    expect(el.querySelector('[data-testid="angel-live-now-scout"]')?.textContent).toMatch(/—/);
+    expect(el.querySelector('[data-testid="angel-live-now-skeptic"]')?.textContent).toMatch(/—/);
+    expect(el.querySelector('[data-testid="angel-live-now-judge"]')?.textContent).toMatch(/—/);
+  });
+
+  it('shows Scout, Skeptic, and Judge on the Now card', () => {
+    const live = fixture.componentInstance['live'];
+    live.money.set({
+      enabled: true,
+      liveOrders: true,
+      lastMessage: 'Skeptic: Trap lost last time — skip.',
+      debate: {
+        scout: { dir: -1, rule: 'trap', why: 'Take short on trap at 18:40.' },
+        skeptic: { veto: true, why: ['Trap lost last time — skip.'] },
+        judge: { enter: false, why: 'Trap lost last time — skip.' },
+      },
+      fills: [],
+    });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="angel-live-now-badge"]')?.textContent).toMatch(/Avoid/);
+    expect(el.querySelector('[data-testid="angel-live-now-scout"]')?.textContent).toMatch(/Take short on trap/);
+    expect(el.querySelector('[data-testid="angel-live-now-skeptic"]')?.textContent).toMatch(/Trap lost/);
+    expect(el.querySelector('[data-testid="angel-live-now-judge"]')?.textContent).toMatch(/Trap lost/);
   });
 });
 
@@ -73,5 +97,18 @@ describe('viewNow', () => {
     const cash = viewNow({ enabled: true, cashRs: 13_948, cashOk: true, buy: '1 lot CE/PE' });
     expect(cash.cash).toMatch(/13,948/);
     expect(cash.buy).toBe('1 lot CE/PE');
+    const fight = viewNow({
+      enabled: true,
+      debate: {
+        scout: { why: 'Take long on PDHL at 10:05.' },
+        skeptic: { veto: false, why: ['No veto.'] },
+        judge: { enter: false, why: 'Waiting next bar confirm.' },
+      },
+      pending: { signalT: '10:05', dir: 1 },
+    });
+    expect(fight.badge).toBe('Confirming');
+    expect(fight.scout).toMatch(/PDHL/);
+    expect(fight.skeptic).toBe('No veto.');
+    expect(fight.judge).toMatch(/Waiting next bar confirm/);
   });
 });
