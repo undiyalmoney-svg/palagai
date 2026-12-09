@@ -52,6 +52,9 @@ export function viewNow(
   judge: string;
   judgeBadge: string;
   judgeTone: string;
+  improve: string;
+  improveBadge: string;
+  improveTone: string;
   error: string;
 } {
   const fill = money?.fills?.[0];
@@ -102,6 +105,9 @@ export function viewNow(
     judge: debate?.judge?.why || 'No confirm. Stay flat.',
     judgeBadge: debate?.judge?.enter ? 'Buy' : live && pending ? 'Wait' : 'Flat',
     judgeTone: debate?.judge?.enter ? 'down' : 'info',
+    improve: money?.learn?.improve || 'Learning from the next 1 lot fill. Cash first.',
+    improveBadge: money?.learn?.sitToday ? 'Sit' : money?.learn?.bestRule ? 'Prefer' : 'Learn',
+    improveTone: money?.learn?.sitToday ? 'down' : 'info',
     error,
   };
 }

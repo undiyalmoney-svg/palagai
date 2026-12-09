@@ -46,6 +46,10 @@ export interface AngelLiveMoney {
     skipOrFade?: boolean;
     skipTrap?: boolean;
     skipAfter?: string | null;
+    sitToday?: boolean;
+    lastChange?: string | null;
+    bestRule?: string | null;
+    improve?: string | null;
   } | null;
 }
 

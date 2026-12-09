@@ -25,6 +25,7 @@ describe('AngelLiveArmComponent', () => {
     expect(el.querySelector('[data-testid="angel-live-scout"]')?.textContent).toMatch(/Scout/);
     expect(el.querySelector('[data-testid="angel-live-skeptic"]')?.textContent).toMatch(/Skeptic/);
     expect(el.querySelector('[data-testid="angel-live-judge"]')?.textContent).toMatch(/Judge/);
+    expect(el.querySelector('[data-testid="angel-live-improve"]')?.textContent).toMatch(/Improve/);
     expect(el.querySelector('[data-testid="angel-live-now-action"]')?.textContent).toMatch(/Idle/);
     expect(el.querySelector('[data-testid="angel-live-now-fut"]')?.textContent).toMatch(/—/);
     expect(el.textContent).not.toMatch(/Not a guaranteed profit/);
@@ -61,6 +62,7 @@ describe('AngelLiveArmComponent', () => {
     expect(el.querySelector('[data-testid="angel-live-now-scout"]')?.textContent).toMatch(/No PDHL/);
     expect(el.querySelector('[data-testid="angel-live-now-skeptic"]')?.textContent).toMatch(/No setup to block/);
     expect(el.querySelector('[data-testid="angel-live-now-judge"]')?.textContent).toMatch(/Stay flat/);
+    expect(el.querySelector('[data-testid="angel-live-improve-line"]')?.textContent).toMatch(/Learning from the next 1 lot/);
   });
 
   it('shows Scout, Skeptic, and Judge as three cards', () => {
@@ -74,6 +76,7 @@ describe('AngelLiveArmComponent', () => {
         skeptic: { veto: true, why: ['Trap lost last time — skip.'] },
         judge: { enter: false, why: 'Trap lost last time — skip.' },
       },
+      learn: { sitToday: true, improve: 'Lost already — sit the rest of today to protect cash. Skip trap.' },
       fills: [],
     });
     fixture.detectChanges();
@@ -85,6 +88,8 @@ describe('AngelLiveArmComponent', () => {
     expect(el.querySelector('[data-testid="angel-live-now-scout"]')?.textContent).toMatch(/Take short on trap/);
     expect(el.querySelector('[data-testid="angel-live-now-skeptic"]')?.textContent).toMatch(/Trap lost/);
     expect(el.querySelector('[data-testid="angel-live-now-judge"]')?.textContent).toMatch(/Trap lost/);
+    expect(el.querySelector('[data-testid="angel-live-improve-badge"]')?.textContent).toMatch(/Sit/);
+    expect(el.querySelector('[data-testid="angel-live-improve-line"]')?.textContent).toMatch(/protect cash/);
   });
 });
 
