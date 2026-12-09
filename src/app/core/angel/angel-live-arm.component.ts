@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { AngelLiveApiService } from './angel-live-api.service';
+import { Component, computed, inject } from '@angular/core';
+import { AngelLiveApiService, AngelLiveMoney } from './angel-live-api.service';
 
 @Component({
   selector: 'app-angel-live-arm',
@@ -9,6 +9,7 @@ import { AngelLiveApiService } from './angel-live-api.service';
 })
 export class AngelLiveArmComponent {
   protected readonly live = inject(AngelLiveApiService);
+  protected readonly now = computed(() => viewNow(this.live.money(), this.live.lastError()));
 
   protected onConfirm(ev: Event): void {
     this.live.confirm.set(!!(ev.target as HTMLInputElement | null)?.checked);
@@ -16,7 +17,7 @@ export class AngelLiveArmComponent {
 
   protected start(): void {
     if (!this.live.confirm()) {
-      this.live.lastError.set('Tick the box to place real Angel One MIS on 1 lot Crude Mini. No Kite.');
+      this.live.lastError.set('Tick confirm first.');
       return;
     }
     void this.live.start();
@@ -25,4 +26,61 @@ export class AngelLiveArmComponent {
   protected stop(): void {
     void this.live.stop();
   }
+}
+
+export function viewNow(
+  money: AngelLiveMoney | null,
+  lastError = '',
+): {
+  badge: string;
+  tone: string;
+  action: string;
+  fut: string;
+  option: string;
+  fill: string;
+  pending: string;
+  tick: string;
+  trades: string;
+  error: string;
+} {
+  const fill = money?.fills?.[0];
+  const pending = money?.pending;
+  const live = money?.enabled === true || money?.liveOrders === true;
+  const dir = pending && (pending.dir === -1 || pending.dir === 'S') ? 'short' : 'long';
+  let badge = 'Idle';
+  let tone = 'info';
+  if (live && fill) {
+    badge = 'In trade';
+    tone = 'down';
+  } else if (live && pending) {
+    badge = 'Confirming';
+    tone = 'down';
+  } else if (live) {
+    badge = 'Watching';
+    tone = 'down';
+  }
+  const error = String(lastError || money?.lastError || '').trim();
+  const action =
+    money?.lastMessage || (live ? 'Watching Crude Mini.' : 'Idle. Tick confirm, then Start live.');
+  return {
+    badge,
+    tone,
+    action,
+    fut: money?.fut?.tradingSymbol || '—',
+    option: money?.option?.tradingSymbol || fill?.instrument || '—',
+    fill: fill
+      ? `${fill.instrument} ×${fill.qty || 1} @ ₹${Math.round(Number(fill.entry) || 0)} · SL ${fill.stop} · TP ${fill.target}`
+      : '',
+    pending: pending?.signalT ? `Confirming ${pending.signalT} ${dir}` : '',
+    tick: money?.lastTick ? istClock(money.lastTick) : '',
+    trades: live ? `${money?.tradesToday || 0} today` : '',
+    error,
+  };
+}
+
+function istClock(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const ist = new Date(d.getTime() + 330 * 60 * 1000);
+  return `${String(ist.getUTCHours()).padStart(2, '0')}:${String(ist.getUTCMinutes()).padStart(2, '0')}`;
 }
