@@ -105,6 +105,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       testId: 'angel',
     },
     {
+      label: 'Arise',
+      shortLabel: 'Arise',
+      route: '/dashboard/crude-oil',
+      icon: 'activity',
+      module: 'token',
+      testId: 'arise',
+    },
+    {
       label: 'Trading Dashboard',
       shortLabel: 'Trade',
       route: '/dashboard/trade',
@@ -124,7 +132,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   protected readonly extraDesks: NavItem[] = [
     { label: 'Crude Best', shortLabel: 'Best', route: '/dashboard/crude-best', icon: 'shield', module: 'crude', testId: 'crude-best' },
-    { label: 'Arise', shortLabel: 'Arise', route: '/dashboard/crude-oil', icon: 'activity', module: 'crude', testId: 'crude' },
     { label: '5-Minute Sniper', shortLabel: 'Sniper', route: '/dashboard/sniper', icon: 'candles', module: 'crude', testId: 'sniper' },
     { label: 'Test', shortLabel: 'Test', route: '/dashboard/order-test', icon: 'flask', module: 'test', testId: 'test' },
   ];

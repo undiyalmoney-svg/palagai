@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -75,6 +76,7 @@ describe('CrudeBestComponent', () => {
     await TestBed.configureTestingModule({
       imports: [CrudeBestComponent],
       providers: [
+        provideHttpClient(),
         provideRouter([]),
         {
           provide: CrudeOilApiService,
@@ -94,6 +96,8 @@ describe('CrudeBestComponent', () => {
 
   it('is a Token-then-Start desk for the daily-min Crude Mini book', () => {
     const text = fixture.nativeElement.textContent as string;
+    expect(text).toMatch(/Live Crude Mini/);
+    expect(text).toMatch(/Start live/);
     expect(text).toMatch(/Your job/);
     expect(text).toMatch(/Start trading/i);
     expect(text).toMatch(/Get a Kite access token/);

@@ -20,6 +20,8 @@ describe('CrudeOilComponent', () => {
   it('is the Arise desk: mom 0.8× skip range on Bank, Nifty, Sensex; Crude Mini 1 lot CE/PE; cash skip quiet', () => {
     const text = fixture.nativeElement.textContent as string;
     expect(fixture.nativeElement.querySelector('[data-testid="crude-oil-page"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="angel-live-arm"]')).toBeTruthy();
+    expect(text).toMatch(/Start live/);
     expect(text).toMatch(/Arise/);
     expect(text).toMatch(/Bank Nifty/);
     expect(text).toMatch(/Nifty 50/);

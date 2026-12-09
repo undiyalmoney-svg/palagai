@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { AngelLiveApiService } from '../../../core/angel/angel-live-api.service';
+import { AngelLiveArmComponent } from '../../../core/angel/angel-live-arm.component';
 import { LivePaperService } from '../../../core/paper-desk/live-paper.service';
 import { PaperLiveUnder } from '../../../core/paper-desk/paper-live-order.util';
 import {
@@ -23,7 +24,7 @@ import {
 @Component({
   selector: 'app-crude-oil',
   standalone: true,
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, AngelLiveArmComponent],
   templateUrl: './crude-oil.component.html',
   styleUrl: './crude-oil.component.css',
 })

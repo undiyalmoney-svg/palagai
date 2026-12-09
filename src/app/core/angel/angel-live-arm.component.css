@@ -1,0 +1,74 @@
+.ala {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  padding: 1.15rem 1.2rem;
+  border-radius: var(--pg-radius-lg, 16px);
+  border: 1px solid var(--pg-line, #2a3344);
+  background: var(--pg-bg-elevated, #141a24);
+}
+
+.ala-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ala-eyebrow {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pg-muted, #8b97ab);
+}
+
+.ala h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.ala-sub,
+.ala-note,
+.ala-err,
+.ala-warn {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--pg-muted, #8b97ab);
+}
+
+.ala-err,
+.ala-warn {
+  color: var(--pg-bear, #f07178);
+  font-weight: 650;
+}
+
+.ala-badge {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 750;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--pg-line, #2a3344);
+}
+
+.ala-badge[data-tone='down'] {
+  background: #3a1518;
+  color: #ffb4b4;
+}
+
+.ala-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-weight: 650;
+}
+
+.ala-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
