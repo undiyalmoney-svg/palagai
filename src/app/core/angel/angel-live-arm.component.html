@@ -41,6 +41,39 @@
   </div>
 </section>
 
+<div class="ala-agents" data-testid="angel-live-agents">
+  <section class="ala ala-agent" data-testid="angel-live-scout">
+    <div class="ala-head">
+      <div>
+        <p class="ala-eyebrow">Scout</p>
+        <h2>Entry</h2>
+      </div>
+      <span class="ala-badge" [attr.data-tone]="now().scoutTone" data-testid="angel-live-scout-badge">{{ now().scoutBadge }}</span>
+    </div>
+    <p data-testid="angel-live-now-scout">{{ now().scout }}</p>
+  </section>
+  <section class="ala ala-agent" data-testid="angel-live-skeptic">
+    <div class="ala-head">
+      <div>
+        <p class="ala-eyebrow">Skeptic</p>
+        <h2>Avoid</h2>
+      </div>
+      <span class="ala-badge" [attr.data-tone]="now().skepticTone" data-testid="angel-live-skeptic-badge">{{ now().skepticBadge }}</span>
+    </div>
+    <p data-testid="angel-live-now-skeptic">{{ now().skeptic }}</p>
+  </section>
+  <section class="ala ala-agent" data-testid="angel-live-judge">
+    <div class="ala-head">
+      <div>
+        <p class="ala-eyebrow">Judge</p>
+        <h2>Confirm</h2>
+      </div>
+      <span class="ala-badge" [attr.data-tone]="now().judgeTone" data-testid="angel-live-judge-badge">{{ now().judgeBadge }}</span>
+    </div>
+    <p data-testid="angel-live-now-judge">{{ now().judge }}</p>
+  </section>
+</div>
+
 <section class="ala ala-now" data-testid="angel-live-now">
   <div class="ala-head">
     <div>
@@ -90,18 +123,6 @@
         <dd data-testid="angel-live-now-trades">{{ now().trades }}</dd>
       </div>
     }
-    <div>
-      <dt>Scout</dt>
-      <dd data-testid="angel-live-now-scout">{{ now().scout }}</dd>
-    </div>
-    <div>
-      <dt>Skeptic</dt>
-      <dd data-testid="angel-live-now-skeptic">{{ now().skeptic }}</dd>
-    </div>
-    <div>
-      <dt>Judge</dt>
-      <dd data-testid="angel-live-now-judge">{{ now().judge }}</dd>
-    </div>
   </dl>
   @if (now().error) {
     <p class="ala-err" data-testid="angel-live-error">{{ now().error }}</p>

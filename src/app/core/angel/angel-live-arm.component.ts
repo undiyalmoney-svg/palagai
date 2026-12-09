@@ -44,8 +44,14 @@ export function viewNow(
   tick: string;
   trades: string;
   scout: string;
+  scoutBadge: string;
+  scoutTone: string;
   skeptic: string;
+  skepticBadge: string;
+  skepticTone: string;
   judge: string;
+  judgeBadge: string;
+  judgeTone: string;
   error: string;
 } {
   const fill = money?.fills?.[0];
@@ -85,9 +91,17 @@ export function viewNow(
     pending: pending?.signalT ? `Confirming ${pending.signalT} ${dir}` : '',
     tick: money?.lastTick ? istClock(money.lastTick) : '',
     trades: live ? `${money?.tradesToday || 0} today` : '',
-    scout: debate?.scout?.why || '—',
-    skeptic: Array.isArray(debate?.skeptic?.why) ? debate.skeptic.why.join(' ') : debate?.skeptic?.why || '—',
-    judge: debate?.judge?.why || '—',
+    scout: debate?.scout?.why || 'No PDHL / OR fade / trap yet.',
+    scoutBadge: debate?.scout?.dir ? 'Propose' : 'Sit',
+    scoutTone: debate?.scout?.dir ? 'down' : 'info',
+    skeptic: Array.isArray(debate?.skeptic?.why)
+      ? debate.skeptic.why.join(' ')
+      : debate?.skeptic?.why || 'No setup to block.',
+    skepticBadge: debate?.skeptic?.veto ? 'Avoid' : 'Clear',
+    skepticTone: debate?.skeptic?.veto ? 'down' : 'info',
+    judge: debate?.judge?.why || 'No confirm. Stay flat.',
+    judgeBadge: debate?.judge?.enter ? 'Buy' : live && pending ? 'Wait' : 'Flat',
+    judgeTone: debate?.judge?.enter ? 'down' : 'info',
     error,
   };
 }

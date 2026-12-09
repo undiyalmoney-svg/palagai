@@ -22,6 +22,9 @@ describe('AngelLiveArmComponent', () => {
     expect(el.querySelector('[data-testid="angel-live-start"]')?.textContent).toMatch(/Start live/);
     expect(el.querySelector('[data-testid="angel-live-confirm"]')).toBeTruthy();
     expect(el.querySelector('[data-testid="angel-live-now"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="angel-live-scout"]')?.textContent).toMatch(/Scout/);
+    expect(el.querySelector('[data-testid="angel-live-skeptic"]')?.textContent).toMatch(/Skeptic/);
+    expect(el.querySelector('[data-testid="angel-live-judge"]')?.textContent).toMatch(/Judge/);
     expect(el.querySelector('[data-testid="angel-live-now-action"]')?.textContent).toMatch(/Idle/);
     expect(el.querySelector('[data-testid="angel-live-now-fut"]')?.textContent).toMatch(/—/);
     expect(el.textContent).not.toMatch(/Not a guaranteed profit/);
@@ -52,12 +55,15 @@ describe('AngelLiveArmComponent', () => {
     expect(el.querySelector('[data-testid="angel-live-now-cash"]')?.textContent).toMatch(/13,948/);
     expect(el.querySelector('[data-testid="angel-live-now-cash"]')?.textContent).toMatch(/fits 1 lot CE\/PE/);
     expect(el.querySelector('[data-testid="angel-live-now-tick"]')?.textContent).toMatch(/17:50 IST/);
-    expect(el.querySelector('[data-testid="angel-live-now-scout"]')?.textContent).toMatch(/—/);
-    expect(el.querySelector('[data-testid="angel-live-now-skeptic"]')?.textContent).toMatch(/—/);
-    expect(el.querySelector('[data-testid="angel-live-now-judge"]')?.textContent).toMatch(/—/);
+    expect(el.querySelector('[data-testid="angel-live-scout"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="angel-live-skeptic"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="angel-live-judge"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="angel-live-now-scout"]')?.textContent).toMatch(/No PDHL/);
+    expect(el.querySelector('[data-testid="angel-live-now-skeptic"]')?.textContent).toMatch(/No setup to block/);
+    expect(el.querySelector('[data-testid="angel-live-now-judge"]')?.textContent).toMatch(/Stay flat/);
   });
 
-  it('shows Scout, Skeptic, and Judge on the Now card', () => {
+  it('shows Scout, Skeptic, and Judge as three cards', () => {
     const live = fixture.componentInstance['live'];
     live.money.set({
       enabled: true,
@@ -73,6 +79,9 @@ describe('AngelLiveArmComponent', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid="angel-live-now-badge"]')?.textContent).toMatch(/Avoid/);
+    expect(el.querySelector('[data-testid="angel-live-scout-badge"]')?.textContent).toMatch(/Propose/);
+    expect(el.querySelector('[data-testid="angel-live-skeptic-badge"]')?.textContent).toMatch(/Avoid/);
+    expect(el.querySelector('[data-testid="angel-live-judge-badge"]')?.textContent).toMatch(/Flat/);
     expect(el.querySelector('[data-testid="angel-live-now-scout"]')?.textContent).toMatch(/Take short on trap/);
     expect(el.querySelector('[data-testid="angel-live-now-skeptic"]')?.textContent).toMatch(/Trap lost/);
     expect(el.querySelector('[data-testid="angel-live-now-judge"]')?.textContent).toMatch(/Trap lost/);
@@ -100,7 +109,7 @@ describe('viewNow', () => {
     const fight = viewNow({
       enabled: true,
       debate: {
-        scout: { why: 'Take long on PDHL at 10:05.' },
+        scout: { dir: 1, why: 'Take long on PDHL at 10:05.' },
         skeptic: { veto: false, why: ['No veto.'] },
         judge: { enter: false, why: 'Waiting next bar confirm.' },
       },
@@ -108,7 +117,10 @@ describe('viewNow', () => {
     });
     expect(fight.badge).toBe('Confirming');
     expect(fight.scout).toMatch(/PDHL/);
+    expect(fight.scoutBadge).toBe('Propose');
     expect(fight.skeptic).toBe('No veto.');
+    expect(fight.skepticBadge).toBe('Clear');
     expect(fight.judge).toMatch(/Waiting next bar confirm/);
+    expect(fight.judgeBadge).toBe('Wait');
   });
 });
