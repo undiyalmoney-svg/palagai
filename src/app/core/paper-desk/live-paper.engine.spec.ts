@@ -196,7 +196,14 @@ describe('Live paper desk', () => {
   });
 
   it('widens the stop to 1.5× the option 5-min range and keeps target at 2× stop', () => {
-    const cfg = { ...LIVE_PAPER_BOOKS[0], stopPct: undefined, targetPct: undefined, stopRs: undefined, targetRs: undefined };
+    const cfg = {
+      ...LIVE_PAPER_BOOKS[0],
+      stopPct: undefined,
+      targetPct: undefined,
+      stopRs: undefined,
+      targetRs: undefined,
+      maxStopRs: undefined,
+    };
     const bars = [10, 30, 20, 20, 25].map((r, k) => ({ day: '2026-11-04', min: 600 + 5 * k, open: 100, high: 100 + r, low: 100, close: 100 }));
     expect(optionRangePts(bars)).toBe(20);
     expect(optionRangePts(bars.slice(0, 2))).toBeNull();
@@ -710,7 +717,7 @@ describe('Live paper desk', () => {
   const flatBars = (day: string, n: number, startMin: number, px = 100, rng = 2) =>
     Array.from({ length: n }, (_, k) => ({ day, min: startMin + 5 * k, open: px, high: px + rng / 2, low: px - rng / 2, close: px }));
 
-  it('trades Nifty, Bank, Sensex mom 0.8× skip range; Crude is watch; cash skips quiet', () => {
+  it('trades Nifty, Bank, Sensex mom 0.8× skip range; Crude Mini 1 lot CE/PE until 23:10; cash skips quiet', () => {
     const by = (under: string) => LIVE_PAPER_BOOKS.find((b) => b.id === `${under}-momentum`)!;
     expect(LIVE_PAPER_BOOKS).toHaveLength(9);
     expect(LIVE_PAPER_BOOKS.every((b) => b.desk === 'momentum')).toBe(true);
@@ -756,20 +763,25 @@ describe('Live paper desk', () => {
     });
     expect(LIVE_PAPER_CRUDE_MOM_K).toBe(0.8);
     expect(by('crude')).toMatchObject({
-      strategy: 'watch',
-      barMinutes: 1,
-      entryS: 9 * 60 + 15,
-      orS: 9 * 60,
-      orE: 9 * 60 + 15,
-      label: 'Crude Mini · watch (no 60m mom)',
+      strategy: 'rules',
+      buyOption: true,
+      atm: false,
+      barMinutes: 5,
+      entryS: 10 * 60 + 30,
+      orS: 10 * 60,
+      orE: 10 * 60 + 30,
+      flat: 23 * 60 + 10,
+      maxTradesPerDay: 2,
+      label: 'Crude Mini · PDHL / OR fade / trap · 1 lot',
     });
     expect(LIVE_TAKE_METHOD).toEqual({
       bank: 'mom 0.8× skip range',
       nifty: 'mom 0.8× skip range',
       sensex: 'mom 0.8× skip range',
+      crude: 'PDHL / OR fade / trap · 1 lot CE/PE until 23:10',
     });
     expect(PAPER_TEST_HONEST).toMatch(/Index tickets from 09:45 IST/);
-    expect(LIVE_TAKE_UNDERS).toEqual(['bank', 'nifty', 'sensex']);
+    expect(LIVE_TAKE_UNDERS).toEqual(['bank', 'nifty', 'sensex', 'crude']);
     expect(PAPER_TEST_HONEST).toMatch(/1% day is ₹370/);
     expect(PAPER_TEST_HONEST).toMatch(/Not a guaranteed profit/);
     expect(PAPER_TEST_HONEST).toMatch(/Arise tab/);
@@ -856,17 +868,19 @@ describe('Live paper desk', () => {
     expect(next.label).toBe('Bank Nifty · mom 0.8× skip range');
   });
 
-  it('does not arm Crude Mini mom — watch only after 18–19 Nov time-exits', () => {
+  it('takes Crude Mini 1 lot CE/PE after 10:30 IST and never uses 60m mom', () => {
     const cfg = LIVE_PAPER_BOOKS.find((b) => b.id === 'crude-momentum')!;
-    expect(cfg.strategy).toBe('watch');
+    expect(cfg.strategy).toBe('rules');
+    expect(cfg.primary).toMatchObject({ trend: 'pdhl', range: 'orb_fade' });
+    expect(cfg.entryS).toBe(10 * 60 + 30);
+    expect(cfg.flat).toBe(23 * 60 + 10);
     const bars = [...flatBars('2026-11-03', 20, 13 * 60 + 35, 5400), ...flatBars('2026-11-04', 7, 9 * 60, 5400)];
     const last = bars.length - 1;
     bars[last] = { ...bars[last], close: 5420, high: 5421 };
     const book = { ...emptyBook(cfg), lastBarMin: 9 * 60 + 25 };
-    const next = tickBook(book, cfg, bars, 5420, '2026-11-04', 9 * 60 + 31, 'CRUDEOILM');
-    expect(next.side).toBe('flat');
-    expect(next.pendingDir).toBe(0);
-    expect(next.reason).toMatch(/watch only/);
+    const tooEarly = tickBook(book, cfg, bars, 5420, '2026-11-04', 9 * 60 + 31, 'CRUDEOILM');
+    expect(tooEarly.side).toBe('flat');
+    expect(tooEarly.pendingDir).toBe(0);
   });
 
   it('fires momentum only past 1.5×√6 × the 20-bar mean range, from the 7th bar of the day', () => {
@@ -954,11 +968,11 @@ describe('Live paper desk', () => {
       bars[bars.length - 1] = { ...bars[bars.length - 1], close: px + 20, high: px + 21 };
       return bars;
     };
-    for (const under of ['bank', 'crude'] as const) {
+    for (const under of ['bank'] as const) {
       const cfg = asMomentum(LIVE_PAPER_BOOKS.find((b) => b.id === `${under}-momentum`)!);
       const bars = barsFor(under);
-      const lastBarMin = under === 'crude' ? 9 * 60 + 25 : 9 * 60 + 40;
-      const nowMin = under === 'crude' ? 9 * 60 + 31 : 9 * 60 + 51;
+      const lastBarMin = 9 * 60 + 40;
+      const nowMin = 9 * 60 + 51;
       const win = {
         day: '2026-11-04',
         book: cfg.id,

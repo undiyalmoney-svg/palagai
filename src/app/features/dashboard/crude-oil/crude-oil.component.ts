@@ -143,7 +143,7 @@ export class CrudeOilComponent implements OnDestroy {
         title: 'Not watching. Hit Start. Paper always. Live Kite is extra on ticked books.',
         lines: [
           LIVE_TAKE_LINE + '.',
-          'Index tickets from 09:45 IST after the 09:15–09:30 opening range. Crude Mini is watch. Cash stocks from 09:45 IST, qty so a 1% day is ₹370, skip range and quiet.',
+          'Index tickets from 09:45 IST after the 09:15–09:30 opening range. Crude Mini 1 lot CE/PE from 10:30 IST until 23:10. Cash stocks from 09:45 IST, qty so a 1% day is ₹370, skip range and quiet.',
           today,
           foot,
         ].filter(Boolean),
@@ -156,8 +156,8 @@ export class CrudeOilComponent implements OnDestroy {
       tone: this.paper.liveArmed() ? 'down' : 'info',
       badge: this.paper.liveArmed() ? 'Live Kite on' : 'watching',
         title: this.paper.liveArmed()
-        ? 'Watching Bank Nifty, Nifty 50, Sensex. Index from 09:45 IST. Crude Mini is watch. Cash skips quiet. Live Kite sends a MARKET buy and a resting SL on ticked index books.'
-        : 'Watching Bank Nifty, Nifty 50, Sensex on paper. Index from 09:45 IST. Crude Mini is watch. Cash skips quiet. Switch to Live Kite to send orders on the three index names.',
+        ? 'Watching Bank Nifty, Nifty 50, Sensex and Crude Mini. Index from 09:45 IST. Crude Mini 1 lot CE/PE until 23:10 IST. Cash skips quiet. Live Kite sends a MARKET buy and a resting SL on ticked books.'
+        : 'Watching Bank Nifty, Nifty 50, Sensex and Crude Mini on paper. Index from 09:45 IST. Crude Mini 1 lot CE/PE until 23:10 IST. Cash skips quiet. Switch to Live Kite to send orders on ticked books.',
       lines: [checked, today, droplet, foot].filter(Boolean),
     };
   }

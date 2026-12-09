@@ -17,7 +17,7 @@ describe('CrudeOilComponent', () => {
     fixture.detectChanges();
   });
 
-  it('is the Arise desk: mom 0.8× skip range on Bank, Nifty, Sensex; Crude watch; cash skip quiet', () => {
+  it('is the Arise desk: mom 0.8× skip range on Bank, Nifty, Sensex; Crude Mini 1 lot CE/PE; cash skip quiet', () => {
     const text = fixture.nativeElement.textContent as string;
     expect(fixture.nativeElement.querySelector('[data-testid="crude-oil-page"]')).toBeTruthy();
     expect(text).toMatch(/Arise/);
@@ -26,7 +26,7 @@ describe('CrudeOilComponent', () => {
     expect(text).toMatch(/Sensex/);
     expect(text).toMatch(/Crude Mini/);
     expect(text).toMatch(/mom 0\.8× skip range/);
-    expect(text).toMatch(/watch/);
+    expect(text).toMatch(/1 lot cheap CE\/PE/);
     expect(text).not.toMatch(/algo OR retest/);
     expect(text).not.toMatch(/mix \+ MACD/);
     expect(text).not.toMatch(/algo RSI 14 bounce/);
@@ -47,7 +47,7 @@ describe('CrudeOilComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-bank"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-sensex"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-nifty"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-crude"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-crude"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-hdfcbank"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-tcs"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="book-bank"]')).toBeTruthy();

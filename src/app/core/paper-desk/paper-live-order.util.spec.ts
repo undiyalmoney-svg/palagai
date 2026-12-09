@@ -38,8 +38,8 @@ describe('paper live Kite tickets', () => {
     expect(paperLiveArmedFor(true, nifty, 'sensex')).toBe(false);
     expect(paperLiveArmedFor(true, nifty, 'crude')).toBe(false);
     const crudeOn = { ...none, crude: true, hdfcbank: true };
-    expect(paperLiveArmed(true, crudeOn)).toBe(false);
-    expect(paperLiveArmedFor(true, crudeOn, 'crude')).toBe(false);
+    expect(paperLiveArmed(true, crudeOn)).toBe(true);
+    expect(paperLiveArmedFor(true, crudeOn, 'crude')).toBe(true);
     expect(paperLiveArmedFor(true, crudeOn, 'hdfcbank')).toBe(false);
   });
 
