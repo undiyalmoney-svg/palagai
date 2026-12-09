@@ -440,6 +440,8 @@ async function proxyOrderBackendJson(
     upstreamPath = pathOnly.replace(/^\/api\/orb-backtest/, '/orb-backtest');
   } else if (pathOnly.startsWith('/api/daily-profit')) {
     upstreamPath = pathOnly.replace(/^\/api\/daily-profit/, '/daily-profit');
+  } else if (pathOnly.startsWith('/api/eod-desk')) {
+    upstreamPath = pathOnly.replace(/^\/api\/eod-desk/, '/eod-desk');
   } else if (pathOnly.startsWith('/api/crude-live')) {
     upstreamPath = pathOnly.replace(/^\/api\/crude-live/, '/crude-live');
   } else if (pathOnly.startsWith('/api/pnl')) {
@@ -472,6 +474,7 @@ async function proxyOrderBackendJson(
     pathOnly.includes('/desk/scan') ||
     pathOnly.includes('/backtests') ||
     pathOnly.includes('/api/daily-profit') ||
+    pathOnly.includes('/api/eod-desk') ||
     pathOnly.includes('/api/orb-backtest');
   const init: RequestInit = {
     method: req.method,
@@ -635,6 +638,13 @@ dailyProfitApiRouter.use((req, res) => {
   void proxyOrderBackendJson('/daily-profit', 'daily-profit', req, res);
 });
 app.use('/api/daily-profit', dailyProfitApiRouter);
+
+const eodDeskApiRouter = express.Router();
+eodDeskApiRouter.use(express.json());
+eodDeskApiRouter.use((req, res) => {
+  void proxyOrderBackendJson('/eod-desk', 'eod-desk', req, res);
+});
+app.use('/api/eod-desk', eodDeskApiRouter);
 
 const crudeLiveApiRouter = express.Router();
 crudeLiveApiRouter.use(express.json());

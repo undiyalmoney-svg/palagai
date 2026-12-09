@@ -82,7 +82,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   protected readonly clockLabel = signal('');
   protected readonly pageTitle = signal('Palagai');
   protected readonly pageSubtitle = signal(
-    'Kite Connection, Angel One Connection, and Trading Dashboard.',
+    'Kite Connection, Angel One Connection, Trading Dashboard, and EOD Strategy.',
   );
   protected readonly sidebarOpen = signal(true);
   protected readonly profileOpen = signal(false);
@@ -112,6 +112,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       module: 'token',
       testId: 'trade',
     },
+    {
+      label: 'EOD Strategy',
+      shortLabel: 'EOD',
+      route: '/dashboard/eod',
+      icon: 'sun',
+      module: 'token',
+      testId: 'eod',
+    },
   ];
 
   protected readonly extraDesks: NavItem[] = [
@@ -137,6 +145,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     '/dashboard/trade': {
       title: 'Trading Dashboard',
       subtitle: 'NIFTY 50 options. Paper and Live share one engine — Live is not armed yet.',
+    },
+    '/dashboard/eod': {
+      title: 'EOD Strategy',
+      subtitle: 'One method that profits at both ₹10,000 and ₹20,000. Next-day plan at the cash close. Simulated. Not guaranteed.',
     },
     '/dashboard/crude-best': {
       title: 'Crude Best',

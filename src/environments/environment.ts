@@ -15,6 +15,7 @@ export const environment = {
   marketDeskApiBaseUrl: '/api/market-desk',
   orbBacktestApiBaseUrl: '/api/orb-backtest',
   dailyProfitApiBaseUrl: '/api/daily-profit',
+  eodDeskApiBaseUrl: '/api/eod-desk',
   crudeLiveApiBaseUrl: '/api/crude-live',
   /** Manual daily P/L — local proxy / prod SSR → droplet /pnl. */
   pnlApiBaseUrl: '/api/pnl',

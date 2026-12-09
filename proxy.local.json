@@ -71,6 +71,14 @@
       "^/api/daily-profit": "/daily-profit"
     }
   },
+  "/api/eod-desk": {
+    "target": "http://127.0.0.1:3000",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api/eod-desk": "/eod-desk"
+    }
+  },
   "/api/crude-live": {
     "target": "http://127.0.0.1:3000",
     "secure": false,

@@ -12,6 +12,7 @@ export const environment = {
   marketDeskApiBaseUrl: '/api/market-desk',
   orbBacktestApiBaseUrl: '/api/orb-backtest',
   dailyProfitApiBaseUrl: '/api/daily-profit',
+  eodDeskApiBaseUrl: '/api/eod-desk',
   crudeLiveApiBaseUrl: '/api/crude-live',
   pnlApiBaseUrl: '/api/pnl',
   defaultLots: 1,

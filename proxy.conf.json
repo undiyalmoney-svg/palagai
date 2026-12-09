@@ -80,6 +80,15 @@
     },
     "logLevel": "debug"
   },
+  "/api/eod-desk": {
+    "target": "http://168.144.28.89:3000",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api/eod-desk": "/eod-desk"
+    },
+    "logLevel": "debug"
+  },
   "/api/crude-live": {
     "target": "http://168.144.28.89:3000",
     "secure": false,

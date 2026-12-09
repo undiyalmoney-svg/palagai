@@ -1,0 +1,143 @@
+<section class="ed" data-testid="eod-desk">
+  <header class="ed-hero">
+    <div>
+      <p class="ed-kicker">EOD · ₹10,000 and ₹20,000 · five books</p>
+      <h1>Daily profitable strategy</h1>
+      <p class="ed-sub">
+        At the cash close, pick a method that is net-positive at
+        <strong>both</strong> ₹10,000 and ₹20,000. Books: NIFTY 50, BANKNIFTY, SENSEX,
+        NIFTY 50 stocks, Crude Mini. Simulated next-open → close. Not guaranteed. No live orders.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="ed-run"
+      data-testid="eod-run"
+      [disabled]="desk.busy()"
+      (click)="find()"
+    >
+      {{ desk.busy() ? 'Finding…' : 'Find EOD strategy' }}
+    </button>
+  </header>
+
+  <div class="ed-funds" data-testid="eod-funds">
+    <div class="ed-funds-now">
+      <span>Capital protection · {{ profiles.selected().label }}</span>
+      @if (selectedFundsRs() != null) {
+        <strong>₹{{ selectedFundsRs() | number: '1.0-0' }}</strong>
+        <small>Angel available cash caps the 10k / 20k size</small>
+      } @else {
+        <strong>—</strong>
+        <small>Connect Angel One so the next-day size cannot exceed real cash.</small>
+      }
+    </div>
+    <div class="ed-funds-both">
+      @for (acc of angel.view().accounts; track acc.id) {
+        <div class="ed-fund-book" [class.on]="acc.id === profiles.selectedId()">
+          <span>{{ acc.label }}</span>
+          <strong>
+            @if (acc.funds?.availableRs != null) {
+              ₹{{ acc.funds!.availableRs | number: '1.0-0' }}
+            } @else {
+              —
+            }
+          </strong>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (desk.error()) {
+    <p class="ed-err" data-testid="eod-error">{{ desk.error() }}</p>
+  }
+
+  @if (desk.report(); as report) {
+    <p class="ed-session" data-testid="eod-session">
+      {{ report.sessionLabel || report.message || 'Run after 15:30 IST for today’s close.' }}
+      @if (report.asOfIst) {
+        <span>· {{ report.asOfIst }}</span>
+      }
+    </p>
+
+    @if (report.ready && report.desk) {
+      <article class="ed-headline" data-testid="eod-headline" [class.miss]="!report.desk.strategyId">
+        <p class="ed-kicker">Tonight’s desk pick</p>
+        <h2>{{ report.desk.strategyName || 'Stand down' }}</h2>
+        <p>{{ report.desk.line }}</p>
+        <div class="ed-caps">
+          <span>₹10,000 book</span>
+          <span>₹20,000 book</span>
+          @if (report.angel?.usableCashRs != null) {
+            <span>Angel cap ₹{{ report.angel!.usableCashRs | number: '1.0-0' }}</span>
+          }
+        </div>
+      </article>
+    }
+
+    @if (report.ready) {
+      <div class="ed-grid">
+        @for (book of report.books; track book.id) {
+          <article class="ed-card" [attr.data-testid]="'eod-book-' + book.id" [class.win]="book.profitableBoth">
+            <header>
+              <h3>{{ book.name }}</h3>
+              @if (book.symbol) {
+                <small>{{ book.symbol }}</small>
+              }
+              <span class="ed-badge" [class.on]="book.profitableBoth">
+                {{ book.profitableBoth ? 'Profit at 10k and 20k' : 'No dual-profit method' }}
+              </span>
+            </header>
+            @if (book.pick) {
+              <p class="ed-method">{{ book.pick.name }}</p>
+              <p class="ed-blurb">{{ book.pick.blurb }}</p>
+              <div class="ed-versions">
+                <div>
+                  <span>₹10,000</span>
+                  <strong [class]="pnlClass(book.pick.v10Net)">
+                    {{ book.pick.v10Net >= 0 ? '+' : '' }}₹{{ book.pick.v10Net | number: '1.0-0' }}
+                  </strong>
+                  <small>{{ book.pick.v10Trades }} trades · {{ book.pick.v10WinPct | number: '1.0-0' }}% win</small>
+                </div>
+                <div>
+                  <span>₹20,000</span>
+                  <strong [class]="pnlClass(book.pick.v20Net)">
+                    {{ book.pick.v20Net >= 0 ? '+' : '' }}₹{{ book.pick.v20Net | number: '1.0-0' }}
+                  </strong>
+                  <small>{{ book.pick.v20Trades }} trades · {{ book.pick.v20WinPct | number: '1.0-0' }}% win</small>
+                </div>
+              </div>
+              @if (book.next10k; as next) {
+                <p class="ed-next" data-testid="eod-next">
+                  Next session · {{ next.instrument }}
+                  @if (next.qty) {
+                    × {{ next.qty }}
+                  }
+                  <span>{{ next.reason }}</span>
+                </p>
+              }
+            } @else {
+              <p class="ed-empty">No method made money at both assumed capitals on this tape. Skip tomorrow.</p>
+            }
+            @if (book.note) {
+              <p class="ed-note">{{ book.note }}</p>
+            }
+            @if (book.source === 'synthetic-fallback') {
+              <p class="ed-note">Tape fallback — live Yahoo bars were not available.</p>
+            }
+          </article>
+        }
+      </div>
+    } @else if (report.strategies?.length) {
+      <div class="ed-grid">
+        @for (row of report.strategies; track row.id) {
+          <article class="ed-card">
+            <h3>{{ row.name }}</h3>
+            <p class="ed-blurb">{{ row.blurb }}</p>
+          </article>
+        }
+      </div>
+    }
+  } @else {
+    <p class="ed-session">Open this page after the cash close, then find the strategy. Both capital versions must profit.</p>
+  }
+</section>

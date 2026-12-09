@@ -43,6 +43,7 @@ describe('DashboardComponent navigation', () => {
           { path: 'dashboard/get-token', component: DashboardComponent },
           { path: 'dashboard/angel', component: DashboardComponent },
           { path: 'dashboard/trade', component: DashboardComponent },
+          { path: 'dashboard/eod', component: DashboardComponent },
           { path: 'dashboard/crude-best', component: DashboardComponent },
           { path: 'dashboard/crude-oil', component: DashboardComponent },
           { path: 'dashboard/sniper', component: DashboardComponent },
@@ -134,11 +135,12 @@ describe('DashboardComponent navigation', () => {
     expect(el.textContent).not.toMatch(/Historical Backtest/i);
   });
 
-  it('lists Kite, Angel One and Trading Dashboard as primary nav', () => {
+  it('lists Kite, Angel One, Trading Dashboard and EOD Strategy as primary nav', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid="nav-kite"]')?.textContent).toMatch(/Kite Connection/i);
     expect(el.querySelector('[data-testid="nav-angel"]')?.textContent).toMatch(/Angel One Connection/i);
     expect(el.querySelector('[data-testid="nav-trade"]')?.textContent).toMatch(/Trading Dashboard/i);
+    expect(el.querySelector('[data-testid="nav-eod"]')?.textContent).toMatch(/EOD Strategy/i);
     expect(el.querySelector('[data-testid="nav-crude"]')).toBeNull();
     expect(el.querySelector('[data-testid="nav-sniper"]')).toBeNull();
   });

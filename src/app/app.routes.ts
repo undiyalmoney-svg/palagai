@@ -15,6 +15,7 @@ import { OrderTestComponent } from './features/dashboard/order-test/order-test.c
 import { GetTokenComponent } from './features/dashboard/get-token/get-token.component';
 import { AngelConnectComponent } from './features/dashboard/angel-connect/angel-connect.component';
 import { NiftyDeskComponent } from './features/dashboard/nifty-desk/nifty-desk.component';
+import { EodDeskComponent } from './features/dashboard/eod-desk/eod-desk.component';
 import { CrudeBestComponent } from './features/dashboard/crude-best/crude-best.component';
 import { CrudeOilComponent } from './features/dashboard/crude-oil/crude-oil.component';
 import { SniperComponent } from './features/dashboard/sniper/sniper.component';
@@ -138,6 +139,11 @@ export const routes: Routes = [
         path: 'trade',
         canActivate: [moduleGuard('token')],
         component: NiftyDeskComponent,
+      },
+      {
+        path: 'eod',
+        canActivate: [moduleGuard('token')],
+        component: EodDeskComponent,
       },
       { path: 'vault', redirectTo: '/admin/vault', pathMatch: 'full' },
       {
