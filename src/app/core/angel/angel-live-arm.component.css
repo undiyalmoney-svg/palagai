@@ -72,3 +72,37 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+.ala-now h2 {
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.ala-now-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+  margin: 0.85rem 0 0;
+}
+
+.ala-now-grid dt {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pg-muted, #8b97ab);
+}
+
+.ala-now-grid dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 650;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .ala-now-grid {
+    grid-template-columns: 1fr;
+  }
+}

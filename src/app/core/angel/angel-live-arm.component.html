@@ -1,15 +1,11 @@
 <section class="ala" data-testid="angel-live-arm">
   <div class="ala-head">
     <div>
-      <p class="ala-eyebrow">Angel One · live</p>
+      <p class="ala-eyebrow">Angel One</p>
       <h2>Live Crude Mini</h2>
-      <p class="ala-sub">
-        1 lot cheap CE/PE on PDHL / OR fade / trap until 23:10 IST. No Kite. Confirm, then Start.
-        Not a guaranteed profit.
-      </p>
     </div>
     <span class="ala-badge" [attr.data-tone]="live.enabled() ? 'down' : 'info'" data-testid="angel-live-badge">
-      {{ live.enabled() ? 'Real Angel One on' : 'Idle' }}
+      {{ live.enabled() ? 'Live' : 'Idle' }}
     </span>
   </div>
 
@@ -20,7 +16,7 @@
       (change)="onConfirm($event)"
       data-testid="angel-live-confirm"
     />
-    Place real Angel One MIS on 1 lot Crude Mini. No Kite.
+    1 lot Crude Mini on Angel One
   </label>
 
   <div class="ala-actions">
@@ -43,21 +39,51 @@
       Stop
     </button>
   </div>
+</section>
 
-  @if (live.enabled()) {
-    <p class="ala-warn" data-testid="angel-live-warn">
-      REAL MONEY — Crude Mini sends a MARKET buy and an SL to Angel One.
-    </p>
-  }
-  @if (live.lastError()) {
-    <p class="ala-err" data-testid="angel-live-error">{{ live.lastError() }}</p>
-  }
-  @if (live.money()?.lastMessage) {
-    <p class="ala-note" data-testid="angel-live-note">{{ live.money()?.lastMessage }}</p>
-  }
-  @if (live.money()?.fills?.length) {
-    <p class="ala-note" data-testid="angel-live-fill">
-      Open {{ live.money()?.fills?.[0]?.instrument }} ×{{ live.money()?.fills?.[0]?.qty }} @ ₹{{ live.money()?.fills?.[0]?.entry }}
-    </p>
+<section class="ala ala-now" data-testid="angel-live-now">
+  <div class="ala-head">
+    <div>
+      <p class="ala-eyebrow">Now</p>
+      <h2 data-testid="angel-live-now-action">{{ now().action }}</h2>
+    </div>
+    <span class="ala-badge" [attr.data-tone]="now().tone" data-testid="angel-live-now-badge">{{ now().badge }}</span>
+  </div>
+  <dl class="ala-now-grid">
+    <div>
+      <dt>Future</dt>
+      <dd data-testid="angel-live-now-fut">{{ now().fut }}</dd>
+    </div>
+    <div>
+      <dt>Option</dt>
+      <dd data-testid="angel-live-now-option">{{ now().option }}</dd>
+    </div>
+    @if (now().fill) {
+      <div>
+        <dt>Open</dt>
+        <dd data-testid="angel-live-now-fill">{{ now().fill }}</dd>
+      </div>
+    }
+    @if (now().pending) {
+      <div>
+        <dt>Signal</dt>
+        <dd data-testid="angel-live-now-pending">{{ now().pending }}</dd>
+      </div>
+    }
+    @if (now().tick) {
+      <div>
+        <dt>Last tick</dt>
+        <dd data-testid="angel-live-now-tick">{{ now().tick }} IST</dd>
+      </div>
+    }
+    @if (now().trades) {
+      <div>
+        <dt>Fills</dt>
+        <dd data-testid="angel-live-now-trades">{{ now().trades }}</dd>
+      </div>
+    }
+  </dl>
+  @if (now().error) {
+    <p class="ala-err" data-testid="angel-live-error">{{ now().error }}</p>
   }
 </section>

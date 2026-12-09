@@ -17,10 +17,11 @@ describe('CrudeOilComponent', () => {
     fixture.detectChanges();
   });
 
-  it('is the Arise desk: mom 0.8× skip range on Bank, Nifty, Sensex; Crude Mini 1 lot CE/PE; cash skip quiet', () => {
+  it('is the Arise desk with a Now card and no explanation dump', () => {
     const text = fixture.nativeElement.textContent as string;
     expect(fixture.nativeElement.querySelector('[data-testid="crude-oil-page"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-arm"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="angel-live-now"]')).toBeTruthy();
     expect(text).toMatch(/Start live/);
     expect(text).toMatch(/Arise/);
     expect(text).toMatch(/Bank Nifty/);
@@ -28,23 +29,19 @@ describe('CrudeOilComponent', () => {
     expect(text).toMatch(/Sensex/);
     expect(text).toMatch(/Crude Mini/);
     expect(text).toMatch(/mom 0\.8× skip range/);
-    expect(text).toMatch(/1 lot cheap CE\/PE/);
     expect(text).not.toMatch(/algo OR retest/);
     expect(text).not.toMatch(/mix \+ MACD/);
     expect(text).not.toMatch(/algo RSI 14 bounce/);
     expect(text).not.toMatch(/algo EMA 21 pullback/);
     expect(text).not.toMatch(/algo Bollinger mean/);
     expect(text).not.toMatch(/vwap stretch/);
-    expect(text).toMatch(/cancels the SL and sells MARKET/);
-    expect(text).toMatch(/Paper only/);
-    expect(text).toMatch(/Live Angel One/);
+    expect(text).not.toMatch(/Not a guaranteed profit/);
+    expect(text).not.toMatch(/Hunt stays paper-only/);
+    expect(text).not.toMatch(/Index-proxy pick/);
+    expect(text).not.toMatch(/needs Token/);
     expect(text).not.toMatch(/Live Kite/);
-    expect(text).toMatch(/Place real Angel One order and SL/);
     expect(text).toMatch(/Closed today/);
     expect(text).toMatch(/Copy night log/);
-    expect(text).toMatch(/Not a guaranteed profit/);
-    expect(text).toMatch(/Hunt stays paper-only/);
-    expect(text).toMatch(/09:45 IST/);
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-kite"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-radio-on"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-book-bank"]')).toBeNull();
@@ -58,7 +55,6 @@ describe('CrudeOilComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="book-nifty"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="book-crude"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="book-reliance"]')).toBeTruthy();
-    expect(text).toMatch(/1% day is ₹370/);
     expect(fixture.nativeElement.querySelector('[data-testid="live-paper-fills"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="start-live-paper"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="stop-live-paper"]')).toBeTruthy();
@@ -87,7 +83,7 @@ describe('CrudeOilComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-testid="paper-live-warn"]')).toBeTruthy();
     expect((fixture.nativeElement.querySelector('[data-testid="paper-live-badge"]') as HTMLElement).textContent).toMatch(
-      /Paper only/,
+      /Paper/,
     );
     (fixture.nativeElement.querySelector('[data-testid="paper-live-radio-off"]') as HTMLInputElement).click();
     fixture.detectChanges();

@@ -3,8 +3,7 @@
   <div class="mp-card" data-testid="crude-banner">
     <div class="mp-card-head">
       <div>
-        <h2>Arise · Bank Nifty, Nifty 50, Sensex, Crude Mini and 5 stocks</h2>
-        <p class="mp-sub" data-testid="crude-now-title">{{ now().title }}</p>
+        <h2>Arise</h2>
       </div>
       <div class="mp-row">
         @if (!angel.enabled()) {
@@ -39,24 +38,16 @@
         <span class="mp-badge" [attr.data-tone]="now().tone" data-testid="crude-now-badge">{{ now().badge }}</span>
       </div>
     </div>
-    <p class="mp-sub" data-testid="crude-honest">{{ honest }}</p>
-    @for (line of now().lines; track line) {
-      <p class="mp-sub">{{ line }}</p>
-    }
+    <p class="mp-sub" data-testid="crude-now-title">{{ now().title }}</p>
   </div>
 
   <div class="mp-card" data-testid="paper-live-kite">
     <div class="mp-card-head">
       <div>
-        <h2>Live Angel One · Arise</h2>
-        <p class="mp-sub">
-          Paper always records. Live Angel One sends a MARKET buy and a resting SL only when Live is on, Crude Mini is ticked, the confirm box is ticked, and you hit Start.
-          Crude Mini takes 1 lot cheap CE/PE on PDHL / OR fade / trap until 23:10 IST — not 60m mom. No Kite. Bank Nifty, Nifty 50, Sensex and cash stay paper. 8 of 10 green days is the aim, not a claim. When the option target hits, Live cancels the SL and sells MARKET.
-          Hunt stays paper-only. Sample only — not a guaranteed profit.
-        </p>
+        <h2>Live Angel One</h2>
       </div>
       <span class="mp-badge" [attr.data-tone]="angel.enabled() || liveAngelOn() ? 'down' : 'info'" data-testid="paper-live-badge">
-        {{ angel.enabled() ? 'Real Angel One on' : 'Paper only' }}
+        {{ angel.enabled() ? 'Live' : 'Paper' }}
       </span>
     </div>
     <div class="mp-live-row">
@@ -68,7 +59,7 @@
           (change)="paper.setLiveToggle(false)"
           data-testid="paper-live-radio-off"
         />
-        Paper only
+        Paper
       </label>
       <label class="ui-check">
         <input
@@ -78,7 +69,7 @@
           (change)="paper.setLiveToggle(true)"
           data-testid="paper-live-radio-on"
         />
-        Live Angel One
+        Live
       </label>
     </div>
     <div class="mp-live-row">
@@ -90,7 +81,7 @@
             (change)="onLiveBook(row.under, $event)"
             [attr.data-testid]="'paper-live-book-' + row.under"
           />
-          {{ row.label }} · {{ row.method }}
+          {{ row.label }}
         </label>
       }
     </div>
@@ -102,19 +93,11 @@
           (change)="onConfirm($event)"
           data-testid="paper-live-confirm"
         />
-        Place real Angel One MIS on 1 lot Crude Mini. No Kite.
+        1 lot Crude Mini
       </label>
     }
     @if (angel.enabled() || liveAngelOn()) {
-      <p class="mp-sub mp-down" data-testid="paper-live-warn">
-        REAL MONEY — Crude Mini sends a MARKET buy and an SL to Angel One. Switch to Paper only or hit Stop to flatten.
-      </p>
-    }
-    @if (angel.lastError()) {
-      <p class="mp-sub mp-down" data-testid="paper-live-angel-error">{{ angel.lastError() }}</p>
-    }
-    @if (angel.money()?.lastMessage) {
-      <p class="mp-sub" data-testid="paper-live-angel-note">{{ angel.money()?.lastMessage }}</p>
+      <p class="mp-sub mp-down" data-testid="paper-live-warn">Live · 1 lot Crude Mini</p>
     }
   </div>
 
@@ -124,7 +107,7 @@
         <div class="mp-card-head">
           <div>
             <h2>{{ d.book.label }}</h2>
-            <p class="mp-sub">{{ d.method }} · paper always{{ isLiveTake(d.under) ? ' · Live Angel One when ticked' : ' · paper only' }}. Target ₹370 after charges. SL cancelled after target. Not a guaranteed profit.</p>
+            <p class="mp-sub">{{ d.method }}</p>
             @if (isLiveTake(d.under)) {
               <label class="ui-check">
                 <input
@@ -133,7 +116,7 @@
                   (change)="onLiveBook(d.under, $event)"
                   [attr.data-testid]="'paper-live-card-' + d.under"
                 />
-                Place real Angel One order and SL
+                Live
               </label>
             }
           </div>
@@ -163,9 +146,6 @@
                   } @else if (d.book.lot) {
                     <div class="mp-pick" data-testid="live-paper-pick">{{ d.book.instrument || pick(d.book) }} · {{ d.book.lot }} shares</div>
                   }
-                  @if (d.book.kiteNote) {
-                    <div class="mp-pick" data-testid="live-paper-kite-note">{{ d.book.kiteNote }}</div>
-                  }
                 </td>
                 <td>{{ d.book.side }}</td>
                 <td class="num">{{ d.book.entry != null ? (d.book.entry | number : '1.0-2') : '—' }}</td>
@@ -189,14 +169,13 @@
     <div class="mp-card-head">
       <div>
         <h2>Closed today</h2>
-        <p class="mp-sub">Arise paper fills. Live Angel One cancels SL after target. No Kite. Not a guaranteed profit.</p>
       </div>
       <button type="button" class="ui-btn" (click)="copyNightLog()" data-testid="copy-night-log">
         {{ copiedLeader() === 'log' ? 'Copied' : 'Copy night log' }}
       </button>
     </div>
     @if (!liveFills().length) {
-      <p class="mp-sub" data-testid="live-paper-fills-empty">No Arise paper fill yet.</p>
+      <p class="mp-sub" data-testid="live-paper-fills-empty">None yet.</p>
     } @else {
       <div class="mp-table-wrap">
         <table class="mp-table">
