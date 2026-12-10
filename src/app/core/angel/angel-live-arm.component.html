@@ -46,7 +46,7 @@
     <div class="ala-head">
       <div>
         <p class="ala-eyebrow">Scout</p>
-        <h2>Entry</h2>
+        <h2 data-testid="angel-live-scout-title">{{ now().scoutTitle }}</h2>
       </div>
       <span class="ala-badge" [attr.data-tone]="now().scoutTone" data-testid="angel-live-scout-badge">{{ now().scoutBadge }}</span>
     </div>
@@ -56,7 +56,7 @@
     <div class="ala-head">
       <div>
         <p class="ala-eyebrow">Skeptic</p>
-        <h2>Avoid</h2>
+        <h2 data-testid="angel-live-skeptic-title">{{ now().skepticTitle }}</h2>
       </div>
       <span class="ala-badge" [attr.data-tone]="now().skepticTone" data-testid="angel-live-skeptic-badge">{{ now().skepticBadge }}</span>
     </div>
@@ -66,7 +66,7 @@
     <div class="ala-head">
       <div>
         <p class="ala-eyebrow">Judge</p>
-        <h2>Confirm</h2>
+        <h2 data-testid="angel-live-judge-title">{{ now().judgeTitle }}</h2>
       </div>
       <span class="ala-badge" [attr.data-tone]="now().judgeTone" data-testid="angel-live-judge-badge">{{ now().judgeBadge }}</span>
     </div>

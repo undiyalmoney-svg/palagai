@@ -37,9 +37,10 @@ export interface AngelLiveMoney {
   buy?: string | null;
   cashOk?: boolean | null;
   debate?: {
-    scout?: { dir?: number; rule?: string | null; why?: string };
+    phase?: string;
+    scout?: { dir?: number; rule?: string | null; why?: string; flatten?: boolean };
     skeptic?: { veto?: boolean; why?: string[] };
-    judge?: { enter?: boolean; why?: string };
+    judge?: { enter?: boolean; flatten?: boolean; why?: string };
   } | null;
   lastExit?: {
     reason?: string | null;

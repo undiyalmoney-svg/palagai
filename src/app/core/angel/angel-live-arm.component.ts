@@ -44,12 +44,15 @@ export function viewNow(
   tick: string;
   trades: string;
   scout: string;
+  scoutTitle: string;
   scoutBadge: string;
   scoutTone: string;
   skeptic: string;
+  skepticTitle: string;
   skepticBadge: string;
   skepticTone: string;
   judge: string;
+  judgeTitle: string;
   judgeBadge: string;
   judgeTone: string;
   improve: string;
@@ -65,6 +68,7 @@ export function viewNow(
   const live = money?.enabled === true || money?.liveOrders === true;
   const dir = pending && (pending.dir === -1 || pending.dir === 'S') ? 'short' : 'long';
   const debate = money?.debate;
+  const exitPhase = debate?.phase === 'exit' || !!fill;
   const error = String(lastError || money?.lastError || '').trim();
   const sessionDead = /TOTP|session expired|Invalid Token|AG8001/i.test(error);
   let badge = 'Idle';
@@ -105,21 +109,34 @@ export function viewNow(
     scout: sessionDead
       ? debate?.scout?.why || 'Cannot scan Crude Mini — Angel session expired.'
       : debate?.scout?.why || 'No PDHL / OR fade / trap yet.',
-    scoutBadge: debate?.scout?.dir ? 'Propose' : 'Sit',
-    scoutTone: debate?.scout?.dir ? 'down' : 'info',
+    scoutTitle: exitPhase ? 'Cut' : 'Entry',
+    scoutBadge: exitPhase ? (debate?.scout?.flatten ? 'Cut' : 'Hold') : debate?.scout?.dir ? 'Propose' : 'Sit',
+    scoutTone: debate?.scout?.flatten || debate?.scout?.dir ? 'down' : 'info',
     skeptic: sessionDead
       ? (Array.isArray(debate?.skeptic?.why) ? debate.skeptic.why.join(' ') : debate?.skeptic?.why) ||
         'No live session. Stay flat.'
       : Array.isArray(debate?.skeptic?.why)
         ? debate.skeptic.why.join(' ')
         : debate?.skeptic?.why || 'No setup to block.',
-    skepticBadge: sessionDead || debate?.skeptic?.veto ? 'Avoid' : 'Clear',
+    skepticTitle: exitPhase ? 'Hold' : 'Avoid',
+    skepticBadge: sessionDead || debate?.skeptic?.veto ? (exitPhase ? 'Hold' : 'Avoid') : 'Clear',
     skepticTone: sessionDead || debate?.skeptic?.veto ? 'down' : 'info',
     judge: sessionDead
       ? debate?.judge?.why || 'Enter TOTP on Angel Connection. No confirm.'
-      : debate?.judge?.why || 'No confirm. Stay flat.',
-    judgeBadge: debate?.judge?.enter ? 'Buy' : live && pending ? 'Wait' : sessionDead ? 'TOTP' : 'Flat',
-    judgeTone: debate?.judge?.enter ? 'down' : sessionDead ? 'down' : 'info',
+      : debate?.judge?.why || (exitPhase ? 'Hold. SL / scratch / TP / 23:10 still live.' : 'No confirm. Stay flat.'),
+    judgeTitle: exitPhase ? 'Flatten' : 'Confirm',
+    judgeBadge: debate?.judge?.flatten
+      ? 'Sell'
+      : debate?.judge?.enter
+        ? 'Buy'
+        : live && pending
+          ? 'Wait'
+          : sessionDead
+            ? 'TOTP'
+            : exitPhase
+              ? 'Hold'
+              : 'Flat',
+    judgeTone: debate?.judge?.flatten || debate?.judge?.enter || sessionDead ? 'down' : 'info',
     improve: sessionDead
       ? 'Session dead. Enter TOTP so 1 lot CE/PE can scan again.'
       : money?.learn?.improve || 'Learning from the next 1 lot fill. Cash first.',

@@ -130,6 +130,35 @@ describe('viewNow', () => {
     expect(fight.skepticBadge).toBe('Clear');
     expect(fight.judge).toMatch(/Waiting next bar confirm/);
     expect(fight.judgeBadge).toBe('Wait');
+    const cut = viewNow({
+      enabled: true,
+      fills: [{ instrument: 'CRUDEOILM16DEC2610000CE', qty: 1, entry: 148, stop: 128, target: 173 }],
+      debate: {
+        phase: 'exit',
+        scout: { dir: 0, flatten: false, why: 'Hold 1 lot. −2 · 25 to TP · 18 to SL.' },
+        skeptic: { veto: false, why: ['No veto. Hold.'] },
+        judge: { enter: false, flatten: false, why: 'Hold. SL / scratch / TP / 23:10 still live.' },
+      },
+    });
+    expect(cut.scoutTitle).toBe('Cut');
+    expect(cut.skepticTitle).toBe('Hold');
+    expect(cut.judgeTitle).toBe('Flatten');
+    expect(cut.scoutBadge).toBe('Hold');
+    expect(cut.judgeBadge).toBe('Hold');
+    expect(cut.scout).toMatch(/Hold 1 lot/);
+    const sell = viewNow({
+      enabled: true,
+      fills: [{ instrument: 'CRUDEOILM16DEC2610000CE', qty: 1, entry: 148, stop: 128, target: 173 }],
+      debate: {
+        phase: 'exit',
+        scout: { dir: -1, flatten: true, why: 'Adverse −10. Scratch to protect cash.' },
+        skeptic: { veto: false, why: ['No veto. Flatten.'] },
+        judge: { enter: false, flatten: true, why: 'Confirm flatten (SCRATCH).' },
+      },
+    });
+    expect(sell.scoutBadge).toBe('Cut');
+    expect(sell.judgeBadge).toBe('Sell');
+    expect(sell.judge).toMatch(/SCRATCH/);
   });
 
   it('asks for TOTP when the Angel session is dead', () => {
