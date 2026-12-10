@@ -159,6 +159,21 @@ describe('viewNow', () => {
     expect(sell.scoutBadge).toBe('Cut');
     expect(sell.judgeBadge).toBe('Sell');
     expect(sell.judge).toMatch(/SCRATCH/);
+    const done = viewNow({
+      enabled: true,
+      lastExit: { reason: 'SCRATCH', pts: -10, rule: 'orb', signalT: '14:50' },
+      learn: { sitToday: true, improve: 'Lost already — sit the rest of today to protect cash.' },
+      debate: {
+        phase: 'exit',
+        scout: { dir: -1, flatten: true, why: 'OR fade SCRATCH −10 at 14:50. 1 lot is out.' },
+        skeptic: { veto: true, why: ['Lost already today — protect cash. No re-entry.'] },
+        judge: { enter: false, flatten: true, why: 'Flatten done (SCRATCH). Stay flat.' },
+      },
+    });
+    expect(done.scoutTitle).toBe('Cut');
+    expect(done.judgeTitle).toBe('Flatten');
+    expect(done.judgeBadge).toBe('Sell');
+    expect(done.judge).toMatch(/Flatten done/);
   });
 
   it('asks for TOTP when the Angel session is dead', () => {
