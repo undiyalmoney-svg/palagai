@@ -24,6 +24,8 @@ export interface AngelLiveMoney {
   date?: string;
   weekNetPts?: number;
   dayNetPts?: number;
+  dayRs?: number;
+  weekRs?: number;
   tradesToday?: number;
   pending?: { signalT?: string; dir?: number | string } | null;
   fills?: AngelLiveFill[];
@@ -117,11 +119,12 @@ export class AngelLiveApiService {
         }),
       );
       this.money.set(res?.money || null);
-      if (res?.status === 'error' || res?.liveOrders === false) {
-        this.lastError.set(res?.message || 'Angel One did not arm.');
+      if (res?.status === 'error' || res?.liveOrders === false || res?.money?.lastError) {
+        this.lastError.set(res?.message || res?.money?.lastError || 'Angel One did not arm.');
       }
     } catch (err) {
-      const body = (err as { error?: { message?: string } } | null)?.error;
+      const body = (err as { error?: { message?: string; money?: AngelLiveMoney } } | null)?.error;
+      if (body?.money) this.money.set(body.money);
       this.lastError.set(body?.message || (err instanceof Error ? err.message : 'Angel One start failed.'));
     } finally {
       this.busy.set(false);
@@ -134,8 +137,11 @@ export class AngelLiveApiService {
       const res = await firstValueFrom(this.http.post<AngelLiveView>(`${this.base}/stop`, {}));
       this.money.set(res?.money || null);
       this.confirm.set(false);
+      this.lastError.set(res?.money?.lastError || '');
     } catch (err) {
-      this.lastError.set(err instanceof Error ? err.message : 'Angel One stop failed.');
+      const body = (err as { error?: { message?: string; money?: AngelLiveMoney } } | null)?.error;
+      if (body?.money) this.money.set(body.money);
+      this.lastError.set(body?.message || body?.money?.lastError || (err instanceof Error ? err.message : 'Angel One stop failed.'));
     } finally {
       this.busy.set(false);
     }

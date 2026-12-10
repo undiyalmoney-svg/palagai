@@ -8,6 +8,9 @@
       {{ live.enabled() ? 'Live' : 'Idle' }}
     </span>
   </div>
+  @if (now().issue) {
+    <p class="ala-err" data-testid="angel-live-issue">{{ now().issue }}</p>
+  }
 
   <label class="ala-check">
     <input
@@ -120,6 +123,14 @@
     <div>
       <dt>Cash</dt>
       <dd data-testid="angel-live-now-cash">{{ now().cash }}</dd>
+    </div>
+    <div>
+      <dt>Day</dt>
+      <dd data-testid="angel-live-now-day">{{ now().day }}</dd>
+    </div>
+    <div>
+      <dt>Week</dt>
+      <dd data-testid="angel-live-now-week">{{ now().week }}</dd>
     </div>
     <div>
       <dt>Option</dt>

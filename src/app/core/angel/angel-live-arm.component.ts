@@ -62,6 +62,9 @@ export function viewNow(
   exitBadge: string;
   exitTone: string;
   error: string;
+  issue: string;
+  day: string;
+  week: string;
 } {
   const fill = money?.fills?.[0];
   const pending = money?.pending;
@@ -70,7 +73,10 @@ export function viewNow(
   const debate = money?.debate;
   const exitPhase = debate?.phase === 'exit' || !!fill;
   const error = String(lastError || money?.lastError || '').trim();
-  const sessionDead = /TOTP|session expired|Invalid Token|AG8001/i.test(error);
+  const sessionDead =
+    /TOTP|session expired|Invalid Token|AG8001/i.test(error) ||
+    (live && money?.sessionOk === false);
+  const closed = /MCX closed/i.test(String(money?.lastMessage || ''));
   let badge = 'Idle';
   let tone = 'info';
   if (sessionDead) {
@@ -85,13 +91,19 @@ export function viewNow(
   } else if (live && pending) {
     badge = 'Confirming';
     tone = 'down';
+  } else if (live && closed) {
+    badge = 'Closed';
+    tone = 'info';
   } else if (live) {
     badge = 'Watching';
     tone = 'down';
   }
   const action = sessionDead
-    ? money?.lastMessage || error || 'Angel One session expired. Enter TOTP.'
-    : money?.lastMessage || (live ? 'Watching Crude Mini.' : 'Idle. Tick confirm, then Start live.');
+    ? money?.lastMessage || error || 'Angel One session expired. Enter TOTP on Angel Connection.'
+    : money?.lastMessage || (live ? 'Watching Crude Mini.' : 'Idle. Tick the box, then Start live.');
+  const issue = sessionDead
+    ? error || money?.lastMessage || 'Enter TOTP on Angel Connection.'
+    : error || (live && closed ? String(money?.lastMessage || '').trim() : '');
   return {
     badge,
     tone,
@@ -105,7 +117,7 @@ export function viewNow(
       : '',
     pending: pending?.signalT ? `Confirming ${pending.signalT} ${dir}` : '',
     tick: money?.lastTick ? istClock(money.lastTick) : '',
-    trades: live ? `${money?.tradesToday || 0} today` : '',
+    trades: `${money?.tradesToday || 0} today`,
     scout: sessionDead
       ? debate?.scout?.why || 'Cannot scan Crude Mini — Angel session expired.'
       : debate?.scout?.why || 'Each 5m close hunts PDHL / OR fade / trap. Long = CE, short = PE.',
@@ -144,6 +156,9 @@ export function viewNow(
     improveTone: sessionDead || money?.learn?.sitToday ? 'down' : 'info',
     ...exitView(money, sessionDead),
     error,
+    issue,
+    day: rsLine(money?.dayRs, money?.dayNetPts, 'Day'),
+    week: rsLine(money?.weekRs, money?.weekNetPts, 'Week'),
   };
 }
 
@@ -184,6 +199,13 @@ function exitView(
     };
   }
   return { exit: line, exitBadge: 'Plan', exitTone: 'info' };
+}
+
+function rsLine(rs: number | undefined, pts: number | undefined, label: string): string {
+  const n = Number.isFinite(Number(rs)) ? Number(rs) : Number.isFinite(Number(pts)) ? Math.round(Number(pts) * 10) : NaN;
+  if (!Number.isFinite(n)) return `${label} —`;
+  const signed = n > 0 ? `+₹${n.toLocaleString('en-IN')}` : n < 0 ? `−₹${Math.abs(n).toLocaleString('en-IN')}` : '₹0';
+  return `${label} ${signed}`;
 }
 
 function cashLine(money: AngelLiveMoney | null): string {

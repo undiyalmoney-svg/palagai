@@ -58,6 +58,8 @@ describe('AngelLiveArmComponent', () => {
     expect(el.querySelector('[data-testid="angel-live-now-buy"]')?.textContent).toMatch(/1 lot CE\/PE/);
     expect(el.querySelector('[data-testid="angel-live-now-cash"]')?.textContent).toMatch(/13,948/);
     expect(el.querySelector('[data-testid="angel-live-now-cash"]')?.textContent).toMatch(/fits 1 lot CE\/PE/);
+    expect(el.querySelector('[data-testid="angel-live-now-day"]')?.textContent).toMatch(/Day/);
+    expect(el.querySelector('[data-testid="angel-live-now-week"]')?.textContent).toMatch(/Week/);
     expect(el.querySelector('[data-testid="angel-live-now-tick"]')?.textContent).toMatch(/17:50 IST/);
     expect(el.querySelector('[data-testid="angel-live-scout"]')).toBeTruthy();
     expect(el.querySelector('[data-testid="angel-live-skeptic"]')).toBeTruthy();
@@ -192,6 +194,30 @@ describe('viewNow', () => {
     expect(dead.skeptic).toMatch(/Stay flat/);
     expect(dead.judge).toMatch(/Enter TOTP/);
     expect(dead.improve).toMatch(/Enter TOTP/);
+    expect(dead.issue).toMatch(/TOTP/);
+  });
+
+  it('shows TOTP when sessionOk is false after Start', () => {
+    const dead = viewNow({ enabled: true, sessionOk: false, lastMessage: 'Angel One session missing. Open Angel Connection and enter TOTP.' });
+    expect(dead.badge).toBe('TOTP');
+    expect(dead.issue).toMatch(/TOTP/);
+  });
+
+  it('shows day and week rupee P&L on the Now card', () => {
+    const pnl = viewNow({ enabled: true, dayRs: -194, weekRs: -415, dayNetPts: -19.4, weekNetPts: -41.5, tradesToday: 1 });
+    expect(pnl.day).toMatch(/Day −₹194/);
+    expect(pnl.week).toMatch(/Week −₹415/);
+    expect(pnl.trades).toMatch(/1 today/);
+  });
+
+  it('shows Closed and the MCX message after flatten', () => {
+    const n = viewNow({
+      enabled: true,
+      sessionOk: true,
+      lastMessage: 'MCX closed 23:10 IST. Armed for 10:00 IST. Day P&L stays on the Now card.',
+    });
+    expect(n.badge).toBe('Closed');
+    expect(n.issue).toMatch(/MCX closed/);
   });
 
   it('shows the flatten plan and the last scratch', () => {
