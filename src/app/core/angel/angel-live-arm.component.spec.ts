@@ -128,4 +128,21 @@ describe('viewNow', () => {
     expect(fight.judge).toMatch(/Waiting next bar confirm/);
     expect(fight.judgeBadge).toBe('Wait');
   });
+
+  it('asks for TOTP when the Angel session is dead', () => {
+    const dead = viewNow(
+      {
+        enabled: true,
+        lastError: 'Angel One session expired. Enter TOTP.',
+        lastMessage: 'Angel One session expired. Enter TOTP on Angel Connection.',
+      },
+      'Angel One session expired. Enter TOTP.',
+    );
+    expect(dead.badge).toBe('TOTP');
+    expect(dead.action).toMatch(/Enter TOTP/);
+    expect(dead.scout).toMatch(/session expired/);
+    expect(dead.skeptic).toMatch(/Stay flat/);
+    expect(dead.judge).toMatch(/Enter TOTP/);
+    expect(dead.improve).toMatch(/Enter TOTP/);
+  });
 });

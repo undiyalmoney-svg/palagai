@@ -62,9 +62,14 @@ export function viewNow(
   const live = money?.enabled === true || money?.liveOrders === true;
   const dir = pending && (pending.dir === -1 || pending.dir === 'S') ? 'short' : 'long';
   const debate = money?.debate;
+  const error = String(lastError || money?.lastError || '').trim();
+  const sessionDead = /TOTP|session expired|Invalid Token|AG8001/i.test(error);
   let badge = 'Idle';
   let tone = 'info';
-  if (live && fill) {
+  if (sessionDead) {
+    badge = 'TOTP';
+    tone = 'down';
+  } else if (live && fill) {
     badge = 'In trade';
     tone = 'down';
   } else if (live && debate?.skeptic?.veto) {
@@ -77,9 +82,9 @@ export function viewNow(
     badge = 'Watching';
     tone = 'down';
   }
-  const error = String(lastError || money?.lastError || '').trim();
-  const action =
-    money?.lastMessage || (live ? 'Watching Crude Mini.' : 'Idle. Tick confirm, then Start live.');
+  const action = sessionDead
+    ? money?.lastMessage || error || 'Angel One session expired. Enter TOTP.'
+    : money?.lastMessage || (live ? 'Watching Crude Mini.' : 'Idle. Tick confirm, then Start live.');
   return {
     badge,
     tone,
@@ -94,20 +99,29 @@ export function viewNow(
     pending: pending?.signalT ? `Confirming ${pending.signalT} ${dir}` : '',
     tick: money?.lastTick ? istClock(money.lastTick) : '',
     trades: live ? `${money?.tradesToday || 0} today` : '',
-    scout: debate?.scout?.why || 'No PDHL / OR fade / trap yet.',
+    scout: sessionDead
+      ? debate?.scout?.why || 'Cannot scan Crude Mini — Angel session expired.'
+      : debate?.scout?.why || 'No PDHL / OR fade / trap yet.',
     scoutBadge: debate?.scout?.dir ? 'Propose' : 'Sit',
     scoutTone: debate?.scout?.dir ? 'down' : 'info',
-    skeptic: Array.isArray(debate?.skeptic?.why)
-      ? debate.skeptic.why.join(' ')
-      : debate?.skeptic?.why || 'No setup to block.',
-    skepticBadge: debate?.skeptic?.veto ? 'Avoid' : 'Clear',
-    skepticTone: debate?.skeptic?.veto ? 'down' : 'info',
-    judge: debate?.judge?.why || 'No confirm. Stay flat.',
-    judgeBadge: debate?.judge?.enter ? 'Buy' : live && pending ? 'Wait' : 'Flat',
-    judgeTone: debate?.judge?.enter ? 'down' : 'info',
-    improve: money?.learn?.improve || 'Learning from the next 1 lot fill. Cash first.',
-    improveBadge: money?.learn?.sitToday ? 'Sit' : money?.learn?.bestRule ? 'Prefer' : 'Learn',
-    improveTone: money?.learn?.sitToday ? 'down' : 'info',
+    skeptic: sessionDead
+      ? (Array.isArray(debate?.skeptic?.why) ? debate.skeptic.why.join(' ') : debate?.skeptic?.why) ||
+        'No live session. Stay flat.'
+      : Array.isArray(debate?.skeptic?.why)
+        ? debate.skeptic.why.join(' ')
+        : debate?.skeptic?.why || 'No setup to block.',
+    skepticBadge: sessionDead || debate?.skeptic?.veto ? 'Avoid' : 'Clear',
+    skepticTone: sessionDead || debate?.skeptic?.veto ? 'down' : 'info',
+    judge: sessionDead
+      ? debate?.judge?.why || 'Enter TOTP on Angel Connection. No confirm.'
+      : debate?.judge?.why || 'No confirm. Stay flat.',
+    judgeBadge: debate?.judge?.enter ? 'Buy' : live && pending ? 'Wait' : sessionDead ? 'TOTP' : 'Flat',
+    judgeTone: debate?.judge?.enter ? 'down' : sessionDead ? 'down' : 'info',
+    improve: sessionDead
+      ? 'Session dead. Enter TOTP so 1 lot CE/PE can scan again.'
+      : money?.learn?.improve || 'Learning from the next 1 lot fill. Cash first.',
+    improveBadge: sessionDead ? 'TOTP' : money?.learn?.sitToday ? 'Sit' : money?.learn?.bestRule ? 'Prefer' : 'Learn',
+    improveTone: sessionDead || money?.learn?.sitToday ? 'down' : 'info',
     error,
   };
 }
