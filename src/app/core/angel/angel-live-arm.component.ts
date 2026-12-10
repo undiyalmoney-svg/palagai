@@ -108,9 +108,9 @@ export function viewNow(
     trades: live ? `${money?.tradesToday || 0} today` : '',
     scout: sessionDead
       ? debate?.scout?.why || 'Cannot scan Crude Mini — Angel session expired.'
-      : debate?.scout?.why || 'No PDHL / OR fade / trap yet.',
+      : debate?.scout?.why || 'Each 5m close hunts PDHL / OR fade / trap. Long = CE, short = PE.',
     scoutTitle: exitPhase ? 'Cut' : 'Entry',
-    scoutBadge: exitPhase ? (debate?.scout?.flatten ? 'Cut' : 'Hold') : debate?.scout?.dir ? 'Propose' : 'Sit',
+    scoutBadge: exitPhase ? (debate?.scout?.flatten ? 'Cut' : 'Hold') : debate?.scout?.dir ? 'Propose' : 'Hunt',
     scoutTone: debate?.scout?.flatten || debate?.scout?.dir ? 'down' : 'info',
     skeptic: sessionDead
       ? (Array.isArray(debate?.skeptic?.why) ? debate.skeptic.why.join(' ') : debate?.skeptic?.why) ||
@@ -123,7 +123,7 @@ export function viewNow(
     skepticTone: sessionDead || debate?.skeptic?.veto ? 'down' : 'info',
     judge: sessionDead
       ? debate?.judge?.why || 'Enter TOTP on Angel Connection. No confirm.'
-      : debate?.judge?.why || (exitPhase ? 'Hold. SL / scratch / TP / 23:10 still live.' : 'No confirm. Stay flat.'),
+      : debate?.judge?.why || (exitPhase ? 'Hold. FUT SL / scratch / TP / 23:10 still live.' : 'No 5m setup. Hunt the next close.'),
     judgeTitle: exitPhase ? 'Flatten' : 'Confirm',
     judgeBadge: debate?.judge?.flatten
       ? 'Sell'
@@ -156,7 +156,7 @@ function exitView(
   const scratch = Number(plan?.scratchPts) || 10;
   const tp = Number(plan?.targetPts) || 25;
   const flatten = plan?.flatten || '23:10';
-  const line = `SL −${sl} · scratch −${scratch} · TP +${tp} · flatten ${flatten} IST`;
+  const line = `FUT SL −${sl} · scratch −${scratch} · TP +${tp} · flatten ${flatten} IST`;
   if (sessionDead) {
     return { exit: `No flatten until TOTP. ${line}`, exitBadge: 'TOTP', exitTone: 'down' };
   }

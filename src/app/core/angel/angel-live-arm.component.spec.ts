@@ -39,7 +39,7 @@ describe('AngelLiveArmComponent', () => {
     live.money.set({
       enabled: true,
       liveOrders: true,
-      lastMessage: 'Watching 17:45. No daily-min close.',
+      lastMessage: 'Checked 17:45. No PDHL / OR / trap. Next 5m close hunts CE or PE.',
       fut: { tradingSymbol: 'CRUDEOILM18DEC26FUT' },
       option: null,
       lastTick: '2026-12-09T12:20:00.000Z',
@@ -52,7 +52,8 @@ describe('AngelLiveArmComponent', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid="angel-live-now-badge"]')?.textContent).toMatch(/Watching/);
-    expect(el.querySelector('[data-testid="angel-live-now-action"]')?.textContent).toMatch(/Watching 17:45/);
+    expect(el.querySelector('[data-testid="angel-live-now-action"]')?.textContent).toMatch(/Checked 17:45/);
+    expect(el.querySelector('[data-testid="angel-live-hunt"]')?.textContent).toMatch(/long CE \/ short PE/);
     expect(el.querySelector('[data-testid="angel-live-now-fut"]')?.textContent).toMatch(/CRUDEOILM18DEC26FUT/);
     expect(el.querySelector('[data-testid="angel-live-now-buy"]')?.textContent).toMatch(/1 lot CE\/PE/);
     expect(el.querySelector('[data-testid="angel-live-now-cash"]')?.textContent).toMatch(/13,948/);
@@ -61,9 +62,9 @@ describe('AngelLiveArmComponent', () => {
     expect(el.querySelector('[data-testid="angel-live-scout"]')).toBeTruthy();
     expect(el.querySelector('[data-testid="angel-live-skeptic"]')).toBeTruthy();
     expect(el.querySelector('[data-testid="angel-live-judge"]')).toBeTruthy();
-    expect(el.querySelector('[data-testid="angel-live-now-scout"]')?.textContent).toMatch(/No PDHL/);
+    expect(el.querySelector('[data-testid="angel-live-now-scout"]')?.textContent).toMatch(/Each 5m close hunts/);
     expect(el.querySelector('[data-testid="angel-live-now-skeptic"]')?.textContent).toMatch(/No setup to block/);
-    expect(el.querySelector('[data-testid="angel-live-now-judge"]')?.textContent).toMatch(/Stay flat/);
+    expect(el.querySelector('[data-testid="angel-live-now-judge"]')?.textContent).toMatch(/Hunt the next close/);
     expect(el.querySelector('[data-testid="angel-live-improve-line"]')?.textContent).toMatch(/Learning from the next 1 lot/);
     expect(el.querySelector('[data-testid="angel-live-exit-line"]')?.textContent).toMatch(/scratch −10/);
   });
