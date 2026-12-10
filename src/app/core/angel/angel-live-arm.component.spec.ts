@@ -26,6 +26,8 @@ describe('AngelLiveArmComponent', () => {
     expect(el.querySelector('[data-testid="angel-live-skeptic"]')?.textContent).toMatch(/Skeptic/);
     expect(el.querySelector('[data-testid="angel-live-judge"]')?.textContent).toMatch(/Judge/);
     expect(el.querySelector('[data-testid="angel-live-improve"]')?.textContent).toMatch(/Improve/);
+    expect(el.querySelector('[data-testid="angel-live-exit"]')?.textContent).toMatch(/Exit/);
+    expect(el.querySelector('[data-testid="angel-live-exit-line"]')?.textContent).toMatch(/23:10/);
     expect(el.querySelector('[data-testid="angel-live-now-action"]')?.textContent).toMatch(/Idle/);
     expect(el.querySelector('[data-testid="angel-live-now-fut"]')?.textContent).toMatch(/—/);
     expect(el.textContent).not.toMatch(/Not a guaranteed profit/);
@@ -63,6 +65,7 @@ describe('AngelLiveArmComponent', () => {
     expect(el.querySelector('[data-testid="angel-live-now-skeptic"]')?.textContent).toMatch(/No setup to block/);
     expect(el.querySelector('[data-testid="angel-live-now-judge"]')?.textContent).toMatch(/Stay flat/);
     expect(el.querySelector('[data-testid="angel-live-improve-line"]')?.textContent).toMatch(/Learning from the next 1 lot/);
+    expect(el.querySelector('[data-testid="angel-live-exit-line"]')?.textContent).toMatch(/scratch −10/);
   });
 
   it('shows Scout, Skeptic, and Judge as three cards', () => {
@@ -144,5 +147,25 @@ describe('viewNow', () => {
     expect(dead.skeptic).toMatch(/Stay flat/);
     expect(dead.judge).toMatch(/Enter TOTP/);
     expect(dead.improve).toMatch(/Enter TOTP/);
+  });
+
+  it('shows the flatten plan and the last scratch', () => {
+    const plan = viewNow({ enabled: true });
+    expect(plan.exitBadge).toBe('Plan');
+    expect(plan.exit).toMatch(/SL −20/);
+    expect(plan.exit).toMatch(/23:10/);
+    const open = viewNow({
+      enabled: true,
+      fills: [{ instrument: 'CRUDEOILM16DEC2610000CE', qty: 1, entry: 148, stop: 128, target: 173 }],
+    });
+    expect(open.exitBadge).toBe('Hold');
+    expect(open.exit).toMatch(/SL 128/);
+    expect(open.exit).toMatch(/scratch 138/);
+    const out = viewNow({
+      enabled: true,
+      lastExit: { reason: 'SCRATCH', pts: -10, rule: 'orb', instrument: 'CRUDEOILM16DEC267750CE' },
+    });
+    expect(out.exitBadge).toBe('Scratch');
+    expect(out.exit).toMatch(/−10/);
   });
 });

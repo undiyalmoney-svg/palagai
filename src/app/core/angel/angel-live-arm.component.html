@@ -74,6 +74,17 @@
   </section>
 </div>
 
+<div class="ala-pair">
+<section class="ala ala-exit" data-testid="angel-live-exit">
+  <div class="ala-head">
+    <div>
+      <p class="ala-eyebrow">Exit</p>
+      <h2>Flatten</h2>
+    </div>
+    <span class="ala-badge" [attr.data-tone]="now().exitTone" data-testid="angel-live-exit-badge">{{ now().exitBadge }}</span>
+  </div>
+  <p data-testid="angel-live-exit-line">{{ now().exit }}</p>
+</section>
 <section class="ala ala-improve" data-testid="angel-live-improve">
   <div class="ala-head">
     <div>
@@ -84,6 +95,7 @@
   </div>
   <p data-testid="angel-live-improve-line">{{ now().improve }}</p>
 </section>
+</div>
 
 <section class="ala ala-now" data-testid="angel-live-now">
   <div class="ala-head">

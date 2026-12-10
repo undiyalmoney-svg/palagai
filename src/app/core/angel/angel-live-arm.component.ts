@@ -55,6 +55,9 @@ export function viewNow(
   improve: string;
   improveBadge: string;
   improveTone: string;
+  exit: string;
+  exitBadge: string;
+  exitTone: string;
   error: string;
 } {
   const fill = money?.fills?.[0];
@@ -122,8 +125,48 @@ export function viewNow(
       : money?.learn?.improve || 'Learning from the next 1 lot fill. Cash first.',
     improveBadge: sessionDead ? 'TOTP' : money?.learn?.sitToday ? 'Sit' : money?.learn?.bestRule ? 'Prefer' : 'Learn',
     improveTone: sessionDead || money?.learn?.sitToday ? 'down' : 'info',
+    ...exitView(money, sessionDead),
     error,
   };
+}
+
+function exitView(
+  money: AngelLiveMoney | null,
+  sessionDead: boolean,
+): { exit: string; exitBadge: string; exitTone: string } {
+  const plan = money?.exitPlan;
+  const sl = Number(plan?.slPts) || 20;
+  const scratch = Number(plan?.scratchPts) || 10;
+  const tp = Number(plan?.targetPts) || 25;
+  const flatten = plan?.flatten || '23:10';
+  const line = `SL −${sl} · scratch −${scratch} · TP +${tp} · flatten ${flatten} IST`;
+  if (sessionDead) {
+    return { exit: `No flatten until TOTP. ${line}`, exitBadge: 'TOTP', exitTone: 'down' };
+  }
+  const fill = money?.fills?.[0];
+  if (fill) {
+    const entry = Math.round(Number(fill.entry) || 0);
+    return {
+      exit: `Open ${fill.instrument} @ ₹${entry} · SL ${fill.stop} · scratch ${Math.max(1, entry - scratch)} · TP ${fill.target} · ${flatten} IST`,
+      exitBadge: 'Hold',
+      exitTone: 'down',
+    };
+  }
+  const last = money?.lastExit;
+  if (last && Number.isFinite(Number(last.pts))) {
+    const pts = Number(last.pts);
+    const signed = pts > 0 ? `+${pts}` : `${pts}`;
+    const reason = String(last.reason || 'flat');
+    const badge =
+      reason === 'SCRATCH' ? 'Scratch' : reason === 'TARGET' ? 'TP' : reason === 'EOD' ? 'EOD' : reason === 'SL' ? 'SL' : 'Out';
+    const name = last.instrument || last.rule || '1 lot';
+    return {
+      exit: `${name} ${reason} ${signed}. ${line}`,
+      exitBadge: badge,
+      exitTone: pts < 0 ? 'down' : 'info',
+    };
+  }
+  return { exit: line, exitBadge: 'Plan', exitTone: 'info' };
 }
 
 function cashLine(money: AngelLiveMoney | null): string {
