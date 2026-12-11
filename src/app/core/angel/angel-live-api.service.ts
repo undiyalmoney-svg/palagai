@@ -12,6 +12,7 @@ export interface AngelLiveFill {
   entry?: number;
   stop?: number;
   target?: number;
+  futEntry?: number | null;
   orderId?: string;
   broker?: string;
 }

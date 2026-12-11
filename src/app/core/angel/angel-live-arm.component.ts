@@ -272,12 +272,13 @@ function managerView({
   const rule = ruleName(debate?.scout?.rule || pending?.rule);
   const buy = dir === 'short' ? '1 lot PE' : '1 lot CE';
   const nextClose = money?.lastTick ? nextFiveIst(money.lastTick) : 'the next 5m close';
-  const exitLevels = `FUT TP +${tp} · scratch −${scratch} · SL −${sl} · flatten ${flatten} IST`;
+  const exitLevels = `FUT TP +${tp} · scratch −${scratch} · SL −${sl}`;
+  const exitWhenFirst = `Exit when first of: FUT +${tp} pts, scratch −${scratch} pts, SL −${sl} pts, or ${flatten} IST`;
 
   let entrySuggest = `Hunt each 5m close · long CE / short PE · ${rule === 'setup' ? 'PDHL / OR fade / trap' : rule}`;
   let entryWhen = live ? `Next 5m close ${nextClose} IST · window 10:00–23:00` : 'Tick the box, then Start live · window 10:00–23:00 IST';
-  let exitSuggest = `After a fill: ${exitLevels}`;
-  let exitWhen = `Same levels as soon as 1 lot is open · latest ${flatten} IST`;
+  let exitSuggest = `Hold after fill until ${exitWhenFirst}.`;
+  let exitWhen = `${exitWhenFirst}.`;
   let managerCall = debate?.judge?.why || (live ? 'Hunt the next close.' : 'Stopped.');
   let managerOpen = money?.fut?.tradingSymbol ? `Flat · scan ${money.fut.tradingSymbol}` : 'Flat';
 
@@ -285,7 +286,9 @@ function managerView({
     entrySuggest = 'No entry until TOTP on Angel Connection.';
     entryWhen = 'After TOTP, next 5m close · 10:00–23:00 IST';
     exitSuggest = fill ? 'Cannot flatten until TOTP.' : 'No flatten until TOTP.';
-    exitWhen = fill ? `Open fill waits · flatten ${flatten} IST after TOTP` : `Plan still ${exitLevels}`;
+    exitWhen = fill
+      ? `Open fill waits for TOTP, then ${exitWhenFirst}.`
+      : `${exitWhenFirst}.`;
     managerCall = 'Enter TOTP. No buy, no sell.';
   } else if (blocked) {
     entrySuggest = 'No new entry while Angel is rate-limited.';
@@ -294,28 +297,36 @@ function managerView({
     managerCall = action;
   } else if (fill) {
     const entry = Math.round(Number(fill.entry) || 0);
-    const scratchPx = Math.max(1, entry - scratch);
     entrySuggest = 'No new entry while this 1 lot is open.';
     entryWhen = 'After this fill is flat, hunt the next 5m close.';
     exitSuggest = debate?.judge?.flatten
       ? `Sell now. ${debate.judge.why || 'Flatten.'}`
-      : `Hold. Flatten on ${exitLevels}`;
-    exitWhen = `TP ₹${fill.target ?? entry + tp} · scratch ₹${scratchPx} · SL ₹${fill.stop ?? entry - sl} · ${flatten} IST`;
+      : `Hold. ${exitWhenFirst}.`;
+    const futEntry = Number(fill.futEntry);
+    if (futEntry > 0) {
+      const d = fill.side === 'S' || fill.side === '-1' ? -1 : 1;
+      const tpFut = Math.round(futEntry + d * tp);
+      const scratchFut = Math.round(futEntry - d * scratch);
+      const slFut = Math.round(futEntry - d * sl);
+      exitWhen = `Exit when first of: FUT ${tpFut} (TP), ${scratchFut} (scratch), ${slFut} (SL), or ${flatten} IST.`;
+    } else {
+      exitWhen = `${exitWhenFirst}.`;
+    }
     managerCall = debate?.judge?.flatten ? `Sell — ${debate.judge.why || 'flatten'}` : debate?.judge?.why || 'Hold.';
     managerOpen = `${fill.instrument} ×${fill.qty || 1} @ ₹${entry}`;
   } else if (pending?.signalT) {
     entrySuggest = `Confirming ${dir} ${rule} → ${buy}`;
     entryWhen = `Next 5m close after ${pending.signalT} IST · buy if close still ${dir}`;
-    exitSuggest = `If filled: ${exitLevels}`;
-    exitWhen = `Set on fill · latest ${flatten} IST`;
+    exitSuggest = `If filled: hold until ${exitWhenFirst}.`;
+    exitWhen = `${exitWhenFirst}.`;
     managerCall = debate?.judge?.why || 'Wait next bar confirm.';
   } else if (debate?.judge?.enter && debate?.scout?.dir) {
     const side = debate.scout.dir < 0 ? 'short' : 'long';
     const lot = debate.scout.dir < 0 ? '1 lot PE' : '1 lot CE';
     entrySuggest = `Buy ${lot} · ${ruleName(debate.scout.rule)} ${side}`;
     entryWhen = 'This 5m close — Judge confirmed.';
-    exitSuggest = `If filled: ${exitLevels}`;
-    exitWhen = `Set on fill · latest ${flatten} IST`;
+    exitSuggest = `If filled: hold until ${exitWhenFirst}.`;
+    exitWhen = `${exitWhenFirst}.`;
     managerCall = debate.judge.why || `Buy ${lot}`;
   } else if (debate?.scout?.dir && debate?.skeptic?.veto) {
     entrySuggest = `None. ${Array.isArray(debate.skeptic.why) ? debate.skeptic.why[0] : debate.skeptic.why || 'Skeptic veto.'}`;
@@ -324,8 +335,8 @@ function managerView({
   } else if (closed) {
     entrySuggest = 'No entry. MCX closed.';
     entryWhen = '10:00 IST tomorrow · 1 lot CE/PE';
-    exitSuggest = `No open fill. Next trade: ${exitLevels}`;
-    exitWhen = `After tomorrow’s entry · latest ${flatten} IST`;
+    exitSuggest = `No open fill. Next trade holds until ${exitWhenFirst}.`;
+    exitWhen = `${exitWhenFirst}.`;
     managerCall = action;
   }
 
