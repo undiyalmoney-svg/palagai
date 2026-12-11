@@ -203,6 +203,16 @@ describe('viewNow', () => {
     expect(dead.issue).toMatch(/TOTP/);
   });
 
+  it('shows Angel HTTP 403 as the issue, not TOTP', () => {
+    const blocked = viewNow(
+      { enabled: true, sessionOk: true },
+      'Angel One refused the request (HTTP 403). Waiting, then retry. If it stays, reconnect Angel One.',
+    );
+    expect(blocked.badge).toBe('Angel');
+    expect(blocked.issue).toMatch(/HTTP 403/);
+    expect(blocked.badge).not.toBe('TOTP');
+  });
+
   it('shows day and week rupee P&L on the Now card', () => {
     const pnl = viewNow({ enabled: true, dayRs: -194, weekRs: -415, dayNetPts: -19.4, weekNetPts: -41.5, tradesToday: 1 });
     expect(pnl.day).toMatch(/Day −₹194/);

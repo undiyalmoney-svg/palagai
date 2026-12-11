@@ -76,11 +76,15 @@ export function viewNow(
   const sessionDead =
     /TOTP|session expired|Invalid Token|AG8001/i.test(error) ||
     (live && money?.sessionOk === false);
+  const blocked = /HTTP 403|rate limit|Too many requests|status code 403/i.test(error);
   const closed = /MCX closed/i.test(String(money?.lastMessage || ''));
   let badge = 'Idle';
   let tone = 'info';
   if (sessionDead) {
     badge = 'TOTP';
+    tone = 'down';
+  } else if (live && blocked) {
+    badge = 'Angel';
     tone = 'down';
   } else if (live && fill) {
     badge = 'In trade';
@@ -100,7 +104,9 @@ export function viewNow(
   }
   const action = sessionDead
     ? money?.lastMessage || error || 'Angel One session expired. Enter TOTP on Angel Connection.'
-    : money?.lastMessage || (live ? 'Watching Crude Mini.' : 'Idle. Tick the box, then Start live.');
+    : blocked
+      ? error
+      : money?.lastMessage || (live ? 'Watching Crude Mini.' : 'Idle. Tick the box, then Start live.');
   const issue = sessionDead
     ? error || money?.lastMessage || 'Enter TOTP on Angel Connection.'
     : error || (live && closed ? String(money?.lastMessage || '').trim() : '');
