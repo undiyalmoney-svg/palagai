@@ -250,6 +250,18 @@ describe('viewNow', () => {
     expect(dead.issue).toMatch(/TOTP/);
   });
 
+  it('titles Improve as Prefer PDHL instead of Protect cash', () => {
+    const prefer = viewNow({
+      enabled: true,
+      learn: { bestRule: 'pdhl', sitToday: false, improve: 'Prefer PDHL (net +44).' },
+    });
+    expect(prefer.improveTitle).toBe('Prefer PDHL');
+    expect(prefer.improveBadge).toBe('Prefer');
+    expect(prefer.improve).toBe('Prefer PDHL (net +44).');
+    const sit = viewNow({ enabled: true, learn: { sitToday: true, improve: 'Lost already — protect cash.' } });
+    expect(sit.improveTitle).toBe('Protect cash');
+  });
+
   it('shows Angel HTTP 403 as the issue, not TOTP', () => {
     const blocked = viewNow(
       { enabled: true, sessionOk: true },

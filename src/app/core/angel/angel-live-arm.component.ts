@@ -65,6 +65,7 @@ export function viewNow(
   judgeBadge: string;
   judgeTone: string;
   improve: string;
+  improveTitle: string;
   improveBadge: string;
   improveTone: string;
   exit: string;
@@ -182,6 +183,17 @@ export function viewNow(
     improve: sessionDead
       ? `Session dead. Enter TOTP so ${lotPhrase(money?.lots)} can scan again.`
       : money?.learn?.improve || `Learning from the next ${lotPhrase(money?.lots)} fill. Cash first.`,
+    improveTitle: sessionDead
+      ? 'Protect cash'
+      : money?.learn?.sitToday
+        ? 'Protect cash'
+        : money?.learn?.bestRule === 'pdhl'
+          ? 'Prefer PDHL'
+          : money?.learn?.bestRule === 'orb'
+            ? 'Prefer OR fade'
+            : money?.learn?.bestRule === 'trap'
+              ? 'Prefer trap'
+              : 'Learn from fills',
     improveBadge: sessionDead ? 'TOTP' : money?.learn?.sitToday ? 'Sit' : money?.learn?.bestRule ? 'Prefer' : 'Learn',
     improveTone: sessionDead || money?.learn?.sitToday ? 'down' : 'info',
     ...exitView(money, sessionDead),
