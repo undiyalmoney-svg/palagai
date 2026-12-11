@@ -144,6 +144,16 @@
   padding-right: 0;
 }
 
+.ala-ticket-table tr + tr td {
+  border-top: 1px solid var(--pg-line, #2a3344);
+  padding-top: 0.55rem;
+}
+
+.ala-ticket-table .ala-ticket-total td {
+  font-weight: 800;
+  color: var(--pg-up, #1f8a4c);
+}
+
 .ala-manager-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

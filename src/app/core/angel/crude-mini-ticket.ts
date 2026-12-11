@@ -1,5 +1,5 @@
 import { optionChargeBreakdown } from '../paper-desk/option-charges.util';
-import { AngelLiveFill, AngelLiveMoney } from './angel-live-api.service';
+import { AngelLiveFill, AngelLiveMoney, AngelLiveTicket } from './angel-live-api.service';
 
 /** Crude Mini CE/PE. 1 lot = 10 units. Angel One ₹20 per executed order. */
 export const OPTION_LOT = 10;
@@ -27,6 +27,22 @@ export function signedRs(n: number): string {
 
 export function rupee(n: number): string {
   return `₹${Math.round(n).toLocaleString('en-IN')}`;
+}
+
+export function rupee2(n: number): string {
+  const v = Math.round(Number(n) * 100) / 100;
+  return `₹${v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export function signedRs2(n: number): string {
+  const v = Math.round(Number(n) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  if (v > 0) return `+₹${abs}`;
+  if (v < 0) return `−₹${abs}`;
+  return '₹0.00';
 }
 
 export function miniCharges(buyPrem: number, sellPrem: number, lots: number | null | undefined) {
@@ -141,4 +157,74 @@ function closedTicket(
 
 function lotWord(lots: number): string {
   return lots === 1 ? '1 lot' : `${lots} lots`;
+}
+
+export interface TicketRow {
+  key: string;
+  trade: string;
+  pnl: string;
+  charges: string;
+  total?: boolean;
+}
+
+export function prettyMini(sym: string): string {
+  const m = String(sym || '')
+    .toUpperCase()
+    .match(/^(CRUDEOILM)(\d{2})([A-Z]{3})(\d{2})(\d+)(CE|PE)$/);
+  if (!m) return String(sym || '');
+  const mon = m[3][0] + m[3].slice(1).toLowerCase();
+  return `${m[1]} ${m[2]}-${mon}-${m[4]} ${m[5]} ${m[6]}`;
+}
+
+function chargesFromTicket(t: AngelLiveTicket): string {
+  const total = Number(t.charges) || 0;
+  if (!(Number(t.brokerage) > 0)) return `total ${fee(total)}`;
+  return (
+    `Angel ₹${Math.round(Number(t.brokerage))} · GST ${fee(Number(t.gst) || 0)} · ` +
+    `CTT ${fee(Number(t.ctt) || 0)} · MCX ${fee(Number(t.mcx) || 0)} · ` +
+    `stamp ${fee(Number(t.stamp) || 0)} · total ${fee(total)}`
+  );
+}
+
+function blotterRow(t: AngelLiveTicket, i: number): TicketRow {
+  const lots = lotsOf(t.lots);
+  const qty = Number(t.qty) > 0 ? Number(t.qty) : qtyOf(lots);
+  const name = prettyMini(String(t.instrument || '')) || lotWord(lots);
+  const phrase = `${name} ×${lots} · qty ${qty}`;
+  if (t.open) {
+    return {
+      key: `${t.instrument || 'open'}-${i}`,
+      trade: `OPEN ${phrase} · buy ${rupee2(Number(t.buy) || 0)}`,
+      pnl: 'Open',
+      charges: chargesFromTicket(t),
+    };
+  }
+  return {
+    key: `${t.instrument || 'closed'}-${i}`,
+    trade: `${phrase} · buy ${rupee2(Number(t.buy) || 0)} · sell ${rupee2(Number(t.sell) || 0)}`,
+    pnl: `${signedRs2(Number(t.gross) || 0)} gross · ${signedRs2(Number(t.net) || 0)} after Angel charges`,
+    charges: chargesFromTicket(t),
+  };
+}
+
+export function ticketRows(money: AngelLiveMoney | null): TicketRow[] {
+  const tickets = money?.tickets || [];
+  if (tickets.length) {
+    const rows = tickets.map((t, i) => blotterRow(t, i));
+    const gross = tickets.reduce((s, t) => s + Number(t.gross || 0), 0);
+    const charges = tickets.reduce((s, t) => s + Number(t.charges || 0), 0);
+    const net = tickets
+      .filter((t) => !t.open)
+      .reduce((s, t) => s + Number(t.net || 0), 0);
+    rows.push({
+      key: 'total',
+      trade: `Total · ${tickets.length} Crude Mini tickets`,
+      pnl: `${signedRs2(gross)} gross · ${signedRs2(net)} after Angel charges`,
+      charges: `total ${fee(charges)}`,
+      total: true,
+    });
+    return rows;
+  }
+  const one = ticketNow(money);
+  return [{ key: 'now', trade: one.trade, pnl: one.pnl, charges: one.charges }];
 }

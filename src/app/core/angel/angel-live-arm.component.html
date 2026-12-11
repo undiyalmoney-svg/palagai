@@ -61,7 +61,7 @@
 
   <div class="ala-ticket-wrap" data-testid="angel-live-ticket">
     <div class="ala-ticket-head">
-      <p class="ala-eyebrow">This ticket</p>
+      <p class="ala-eyebrow">Today's tickets</p>
       <span class="ala-badge" [attr.data-tone]="now().ticketTone" data-testid="angel-live-ticket-badge">{{ now().ticketBadge }}</span>
     </div>
     <div class="ala-ticket-scroll">
@@ -74,11 +74,13 @@
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td data-testid="angel-live-ticket-trade">{{ now().ticketTrade }}</td>
-            <td data-testid="angel-live-ticket-pnl">{{ now().ticketPnl }}</td>
-            <td data-testid="angel-live-ticket-charges">{{ now().ticketCharges }}</td>
-          </tr>
+          @for (row of now().ticketRows; track row.key) {
+            <tr [class.ala-ticket-total]="row.total">
+              <td [attr.data-testid]="row.total ? 'angel-live-ticket-total-trade' : 'angel-live-ticket-trade'">{{ row.trade }}</td>
+              <td [attr.data-testid]="row.total ? 'angel-live-ticket-total-pnl' : 'angel-live-ticket-pnl'">{{ row.pnl }}</td>
+              <td [attr.data-testid]="row.total ? 'angel-live-ticket-total-charges' : 'angel-live-ticket-charges'">{{ row.charges }}</td>
+            </tr>
+          }
         </tbody>
       </table>
     </div>

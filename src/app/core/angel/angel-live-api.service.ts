@@ -5,6 +5,24 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { BrokerProfileService } from '../broker-profile/broker-profile.service';
 
+export interface AngelLiveTicket {
+  instrument?: string;
+  lots?: number;
+  qty?: number;
+  buy?: number;
+  sell?: number | null;
+  open?: boolean;
+  orders?: number;
+  gross?: number;
+  charges?: number;
+  net?: number | null;
+  brokerage?: number;
+  gst?: number;
+  ctt?: number;
+  mcx?: number;
+  stamp?: number;
+}
+
 export interface AngelLiveFill {
   instrument?: string;
   side?: string;
@@ -46,6 +64,7 @@ export interface AngelLiveMoney {
     skeptic?: { veto?: boolean; why?: string[] };
     judge?: { enter?: boolean; flatten?: boolean; why?: string };
   } | null;
+  tickets?: AngelLiveTicket[];
   lastExit?: {
     reason?: string | null;
     pts?: number | null;

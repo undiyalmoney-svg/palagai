@@ -326,4 +326,86 @@ describe('viewNow', () => {
     expect(two.ticketTrade).toMatch(/qty 20/);
     expect(two.ticketCharges).toMatch(/Angel ₹40/);
   });
+
+  it('lists every Angel Crude Mini ticket plus a Total row', () => {
+    const out = viewNow({
+      enabled: true,
+      tickets: [
+        {
+          instrument: 'CRUDEOILM16DEC267100PE',
+          lots: 1,
+          qty: 10,
+          buy: 133.95,
+          sell: 145.35,
+          open: false,
+          gross: 114,
+          charges: 49.2,
+          net: 64.8,
+          brokerage: 40,
+          gst: 7.2,
+          ctt: 0.73,
+          mcx: 1.17,
+          stamp: 0.04,
+        },
+        {
+          instrument: 'CRUDEOILM16DEC267150PE',
+          lots: 2,
+          qty: 20,
+          buy: 133.53,
+          sell: 146.15,
+          open: false,
+          gross: 252.4,
+          charges: 58.1,
+          net: 194.3,
+          brokerage: 40,
+        },
+        {
+          instrument: 'CRUDEOILM16DEC267200PE',
+          lots: 2,
+          qty: 20,
+          buy: 134.22,
+          sell: 144.82,
+          open: false,
+          gross: 212,
+          charges: 57.4,
+          net: 154.6,
+          brokerage: 40,
+        },
+        {
+          instrument: 'CRUDEOILM16DEC267250PE',
+          lots: 1,
+          qty: 10,
+          buy: 127.7,
+          sell: 142.5,
+          open: false,
+          gross: 148,
+          charges: 49.1,
+          net: 98.9,
+          brokerage: 40,
+        },
+        {
+          instrument: 'CRUDEOILM16DEC267300PE',
+          lots: 1,
+          qty: 10,
+          buy: 124.95,
+          sell: 140,
+          open: false,
+          gross: 150.5,
+          charges: 48.9,
+          net: 101.6,
+          brokerage: 40,
+        },
+      ],
+    });
+    expect(out.ticketBadge).toBe('5 tickets');
+    expect(out.ticketRows.length).toBe(6);
+    expect(out.ticketRows[0].trade).toMatch(/CRUDEOILM 16-Dec-26 7100 PE/);
+    expect(out.ticketRows[0].pnl).toMatch(/\+₹114\.00/);
+    expect(out.ticketRows[1].trade).toMatch(/×2/);
+    expect(out.ticketRows[4].pnl).toMatch(/\+₹150\.50/);
+    const total = out.ticketRows[5];
+    expect(total.total).toBe(true);
+    expect(total.trade).toMatch(/Total/);
+    expect(total.pnl).toMatch(/\+₹876\.90/);
+  });
 });
