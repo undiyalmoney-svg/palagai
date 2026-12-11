@@ -96,6 +96,30 @@
   </dl>
 </section>
 
+<section class="ala ala-ticket" data-testid="angel-live-ticket">
+  <div class="ala-head">
+    <div>
+      <p class="ala-eyebrow">Angel One</p>
+      <h2>Trade</h2>
+    </div>
+    <span class="ala-badge" [attr.data-tone]="now().ticketTone" data-testid="angel-live-ticket-badge">{{ now().ticketBadge }}</span>
+  </div>
+  <dl class="ala-manager-grid">
+    <div>
+      <dt>Trade</dt>
+      <dd data-testid="angel-live-ticket-trade">{{ now().ticketTrade }}</dd>
+    </div>
+    <div>
+      <dt>Profit / loss</dt>
+      <dd data-testid="angel-live-ticket-pnl">{{ now().ticketPnl }}</dd>
+    </div>
+    <div class="ala-ticket-charges">
+      <dt>Charges</dt>
+      <dd data-testid="angel-live-ticket-charges">{{ now().ticketCharges }}</dd>
+    </div>
+  </dl>
+</section>
+
 <div class="ala-agents" data-testid="angel-live-agents">
   <section class="ala ala-agent" data-testid="angel-live-scout">
     <div class="ala-head">

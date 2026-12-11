@@ -52,6 +52,9 @@ export interface AngelLiveMoney {
     rule?: string | null;
     instrument?: string | null;
     signalT?: string | null;
+    entry?: number | null;
+    exit?: number | null;
+    qty?: number | null;
   } | null;
   exitPlan?: {
     slPts?: number;

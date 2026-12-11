@@ -91,9 +91,14 @@
 }
 
 .ala-manager h2,
+.ala-ticket h2,
 .ala-now h2 {
   font-size: 1.05rem;
   line-height: 1.35;
+}
+
+.ala-ticket-charges {
+  grid-column: 1 / -1;
 }
 
 .ala-manager-grid {

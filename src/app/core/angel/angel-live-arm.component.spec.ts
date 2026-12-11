@@ -29,6 +29,10 @@ describe('AngelLiveArmComponent', () => {
     api.lotsInput.set('3');
     expect(api.resolvedLots()).toBe(3);
     expect(el.querySelector('[data-testid="angel-live-manager"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="angel-live-ticket"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="angel-live-ticket-trade"]')?.textContent).toMatch(/1 lot CE\/PE/);
+    expect(el.querySelector('[data-testid="angel-live-ticket-pnl"]')?.textContent).toMatch(/TP/);
+    expect(el.querySelector('[data-testid="angel-live-ticket-charges"]')?.textContent).toMatch(/Angel ₹40/);
     expect(el.querySelector('[data-testid="angel-live-manager-entry"]')?.textContent).toMatch(/Start live|Hunt|CE/);
     expect(el.querySelector('[data-testid="angel-live-now"]')).toBeTruthy();
     expect(el.querySelector('[data-testid="angel-live-scout"]')?.textContent).toMatch(/Scout/);
@@ -83,6 +87,8 @@ describe('AngelLiveArmComponent', () => {
     expect(el.querySelector('[data-testid="angel-live-manager-exit"]')?.textContent).toMatch(/FUT \+25|TP \+25|Exit when first/);
     expect(el.querySelector('[data-testid="angel-live-manager-exit-when"]')?.textContent).toMatch(/Exit when first of/);
     expect(el.querySelector('[data-testid="angel-live-manager-exit-when"]')?.textContent).toMatch(/23:10/);
+    expect(el.querySelector('[data-testid="angel-live-ticket-trade"]')?.textContent).toMatch(/1 lot CE\/PE/);
+    expect(el.querySelector('[data-testid="angel-live-ticket-charges"]')?.textContent).toMatch(/₹20 buy/);
   });
 
   it('shows Scout, Skeptic, and Judge as three cards', () => {
@@ -126,6 +132,9 @@ describe('viewNow', () => {
     expect(fill.exitWhen).toMatch(/Exit when first of/);
     expect(fill.exitWhen).toMatch(/23:10/);
     expect(fill.managerOpen).toMatch(/CRUDEOILM16DEC2610000CE/);
+    expect(fill.ticketTrade).toMatch(/CRUDEOILM16DEC2610000CE ×1/);
+    expect(fill.ticketPnl).toMatch(/Open/);
+    expect(fill.ticketCharges).toMatch(/Angel ₹40/);
     const pe = viewNow({
       enabled: true,
       fills: [{ instrument: 'CRUDEOILM16DEC267300PE', qty: 1, entry: 124.95, side: 'S', futEntry: 7349, stop: 105, target: 150 }],
@@ -283,5 +292,35 @@ describe('viewNow', () => {
     });
     expect(out.exitBadge).toBe('Scratch');
     expect(out.exit).toMatch(/−10/);
+  });
+
+  it('shows trade, P&L and Angel charges on the ticket card', () => {
+    const plan = viewNow({ enabled: true, lots: 1 });
+    expect(plan.ticketBadge).toBe('Plan');
+    expect(plan.ticketTrade).toMatch(/qty 10/);
+    expect(plan.ticketPnl).toMatch(/\+₹250/);
+    expect(plan.ticketPnl).toMatch(/after charges/);
+    expect(plan.ticketCharges).toMatch(/Angel ₹40/);
+    expect(plan.ticketCharges).toMatch(/total ₹/);
+    const closed = viewNow({
+      enabled: true,
+      lastExit: {
+        reason: 'TARGET',
+        pts: 14.3,
+        instrument: 'CRUDEOILM16DEC267250PE',
+        entry: 127.15,
+        exit: 141.45,
+        qty: 1,
+      },
+    });
+    expect(closed.ticketBadge).toBe('TP');
+    expect(closed.ticketTrade).toMatch(/CRUDEOILM16DEC267250PE/);
+    expect(closed.ticketPnl).toMatch(/\+₹143/);
+    expect(closed.ticketPnl).toMatch(/after Angel charges/);
+    expect(closed.ticketCharges).toMatch(/₹20 buy \+ ₹20 sell/);
+    const two = viewNow({ enabled: true, lots: 2 });
+    expect(two.ticketTrade).toMatch(/2 lots/);
+    expect(two.ticketTrade).toMatch(/qty 20/);
+    expect(two.ticketCharges).toMatch(/Angel ₹40/);
   });
 });

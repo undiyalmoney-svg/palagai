@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { AngelLiveApiService, AngelLiveFill, AngelLiveMoney } from './angel-live-api.service';
+import { ticketNow } from './crude-mini-ticket';
 
 @Component({
   selector: 'app-angel-live-arm',
@@ -82,6 +83,11 @@ export function viewNow(
   exitWhen: string;
   managerCall: string;
   managerOpen: string;
+  ticketBadge: string;
+  ticketTone: string;
+  ticketTrade: string;
+  ticketPnl: string;
+  ticketCharges: string;
 } {
   const fill = money?.fills?.[0];
   const pending = money?.pending;
@@ -195,6 +201,24 @@ export function viewNow(
       action,
       dir,
     }),
+    ...ticketView(money),
+  };
+}
+
+function ticketView(money: AngelLiveMoney | null): {
+  ticketBadge: string;
+  ticketTone: string;
+  ticketTrade: string;
+  ticketPnl: string;
+  ticketCharges: string;
+} {
+  const t = ticketNow(money);
+  return {
+    ticketBadge: t.badge,
+    ticketTone: t.tone,
+    ticketTrade: t.trade,
+    ticketPnl: t.pnl,
+    ticketCharges: t.charges,
   };
 }
 
