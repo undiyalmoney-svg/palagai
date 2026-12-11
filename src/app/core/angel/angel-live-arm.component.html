@@ -58,6 +58,31 @@
       Stop
     </button>
   </div>
+
+  <div class="ala-ticket-wrap" data-testid="angel-live-ticket">
+    <div class="ala-ticket-head">
+      <p class="ala-eyebrow">This ticket</p>
+      <span class="ala-badge" [attr.data-tone]="now().ticketTone" data-testid="angel-live-ticket-badge">{{ now().ticketBadge }}</span>
+    </div>
+    <div class="ala-ticket-scroll">
+      <table class="ala-ticket-table">
+        <thead>
+          <tr>
+            <th>Trade</th>
+            <th>Profit / loss</th>
+            <th>Charges</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-testid="angel-live-ticket-trade">{{ now().ticketTrade }}</td>
+            <td data-testid="angel-live-ticket-pnl">{{ now().ticketPnl }}</td>
+            <td data-testid="angel-live-ticket-charges">{{ now().ticketCharges }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </section>
 
 <section class="ala ala-manager" data-testid="angel-live-manager">
@@ -92,30 +117,6 @@
     <div>
       <dt>Open</dt>
       <dd data-testid="angel-live-manager-open">{{ now().managerOpen }}</dd>
-    </div>
-  </dl>
-</section>
-
-<section class="ala ala-ticket" data-testid="angel-live-ticket">
-  <div class="ala-head">
-    <div>
-      <p class="ala-eyebrow">Angel One</p>
-      <h2>Trade</h2>
-    </div>
-    <span class="ala-badge" [attr.data-tone]="now().ticketTone" data-testid="angel-live-ticket-badge">{{ now().ticketBadge }}</span>
-  </div>
-  <dl class="ala-manager-grid">
-    <div>
-      <dt>Trade</dt>
-      <dd data-testid="angel-live-ticket-trade">{{ now().ticketTrade }}</dd>
-    </div>
-    <div>
-      <dt>Profit / loss</dt>
-      <dd data-testid="angel-live-ticket-pnl">{{ now().ticketPnl }}</dd>
-    </div>
-    <div class="ala-ticket-charges">
-      <dt>Charges</dt>
-      <dd data-testid="angel-live-ticket-charges">{{ now().ticketCharges }}</dd>
     </div>
   </dl>
 </section>

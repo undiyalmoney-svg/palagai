@@ -30,6 +30,9 @@ describe('AngelLiveArmComponent', () => {
     expect(api.resolvedLots()).toBe(3);
     expect(el.querySelector('[data-testid="angel-live-manager"]')).toBeTruthy();
     expect(el.querySelector('[data-testid="angel-live-ticket"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="angel-live-ticket"] table')?.textContent).toMatch(/Trade/);
+    expect(el.querySelector('[data-testid="angel-live-ticket"] table')?.textContent).toMatch(/Profit \/ loss/);
+    expect(el.querySelector('[data-testid="angel-live-ticket"] table')?.textContent).toMatch(/Charges/);
     expect(el.querySelector('[data-testid="angel-live-ticket-trade"]')?.textContent).toMatch(/1 lot CE\/PE/);
     expect(el.querySelector('[data-testid="angel-live-ticket-pnl"]')?.textContent).toMatch(/TP/);
     expect(el.querySelector('[data-testid="angel-live-ticket-charges"]')?.textContent).toMatch(/Angel ₹40/);

@@ -24,6 +24,7 @@ describe('CrudeOilComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-now"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-manager"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-ticket"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="angel-live-ticket"] table')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-ticket-charges"]')?.textContent).toMatch(
       /Angel ₹40/,
     );
