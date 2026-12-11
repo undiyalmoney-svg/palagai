@@ -20,6 +20,7 @@ export interface AngelLiveTicket {
   gst?: number;
   ctt?: number;
   mcx?: number;
+  sebi?: number;
   stamp?: number;
 }
 

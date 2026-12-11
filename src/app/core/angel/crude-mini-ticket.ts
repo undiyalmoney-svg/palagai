@@ -178,9 +178,10 @@ export function prettyMini(sym: string): string {
 
 function chargesFromTicket(t: AngelLiveTicket): string {
   const total = Number(t.charges) || 0;
-  if (!(Number(t.brokerage) > 0)) return `total ${fee(total)}`;
+  const nOrd = Math.max(1, Number(t.orders) || (t.open ? 1 : 2));
+  const brokerage = Number(t.brokerage) > 0 ? Number(t.brokerage) : 20 * nOrd;
   return (
-    `Angel ₹${Math.round(Number(t.brokerage))} · GST ${fee(Number(t.gst) || 0)} · ` +
+    `Angel ₹20 × ${nOrd} orders = ${fee(brokerage)} · GST ${fee(Number(t.gst) || 0)} · ` +
     `CTT ${fee(Number(t.ctt) || 0)} · MCX ${fee(Number(t.mcx) || 0)} · ` +
     `stamp ${fee(Number(t.stamp) || 0)} · total ${fee(total)}`
   );
@@ -195,14 +196,14 @@ function blotterRow(t: AngelLiveTicket, i: number): TicketRow {
     return {
       key: `${t.instrument || 'open'}-${i}`,
       trade: `OPEN ${phrase} · buy ${rupee2(Number(t.buy) || 0)}`,
-      pnl: 'Open',
+      pnl: 'Open · fees already on the buy',
       charges: chargesFromTicket(t),
     };
   }
   return {
     key: `${t.instrument || 'closed'}-${i}`,
     trade: `${phrase} · buy ${rupee2(Number(t.buy) || 0)} · sell ${rupee2(Number(t.sell) || 0)}`,
-    pnl: `${signedRs2(Number(t.gross) || 0)} gross · ${signedRs2(Number(t.net) || 0)} after Angel charges`,
+    pnl: `${signedRs2(Number(t.net) || 0)} after Angel One · gross ${signedRs2(Number(t.gross) || 0)}`,
     charges: chargesFromTicket(t),
   };
 }
@@ -211,15 +212,14 @@ export function ticketRows(money: AngelLiveMoney | null): TicketRow[] {
   const tickets = money?.tickets || [];
   if (tickets.length) {
     const rows = tickets.map((t, i) => blotterRow(t, i));
-    const gross = tickets.reduce((s, t) => s + Number(t.gross || 0), 0);
+    const closed = tickets.filter((t) => !t.open);
+    const gross = closed.reduce((s, t) => s + Number(t.gross || 0), 0);
     const charges = tickets.reduce((s, t) => s + Number(t.charges || 0), 0);
-    const net = tickets
-      .filter((t) => !t.open)
-      .reduce((s, t) => s + Number(t.net || 0), 0);
+    const net = closed.reduce((s, t) => s + Number(t.net || 0), 0);
     rows.push({
       key: 'total',
-      trade: `Total · ${tickets.length} Crude Mini tickets`,
-      pnl: `${signedRs2(gross)} gross · ${signedRs2(net)} after Angel charges`,
+      trade: `Total · ${closed.length} closed Crude Mini tickets`,
+      pnl: `${signedRs2(net)} after Angel One · gross ${signedRs2(gross)}`,
       charges: `total ${fee(charges)}`,
       total: true,
     });
