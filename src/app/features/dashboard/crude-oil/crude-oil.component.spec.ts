@@ -22,6 +22,10 @@ describe('CrudeOilComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="crude-oil-page"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-arm"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-now"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="angel-live-manager"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="angel-live-manager-entry"]')?.textContent).toMatch(
+      /Entry suggest|Hunt|Start live|CE/,
+    );
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-scout"]')?.textContent).toMatch(/Scout/);
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-skeptic"]')?.textContent).toMatch(/Skeptic/);
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-judge"]')?.textContent).toMatch(/Judge/);

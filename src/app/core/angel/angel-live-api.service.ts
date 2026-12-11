@@ -27,7 +27,7 @@ export interface AngelLiveMoney {
   dayRs?: number;
   weekRs?: number;
   tradesToday?: number;
-  pending?: { signalT?: string; dir?: number | string } | null;
+  pending?: { signalT?: string; dir?: number | string; rule?: string | null } | null;
   fills?: AngelLiveFill[];
   fut?: { tradingSymbol?: string } | null;
   option?: { tradingSymbol?: string } | null;

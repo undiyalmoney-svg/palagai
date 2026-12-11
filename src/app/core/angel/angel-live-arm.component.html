@@ -44,6 +44,42 @@
   </div>
 </section>
 
+<section class="ala ala-manager" data-testid="angel-live-manager">
+  <div class="ala-head">
+    <div>
+      <p class="ala-eyebrow">Manager</p>
+      <h2 data-testid="angel-live-manager-now">{{ now().managerNow }}</h2>
+    </div>
+    <span class="ala-badge" [attr.data-tone]="now().managerTone" data-testid="angel-live-manager-badge">{{ now().managerBadge }}</span>
+  </div>
+  <dl class="ala-manager-grid">
+    <div>
+      <dt>Entry suggest</dt>
+      <dd data-testid="angel-live-manager-entry">{{ now().entrySuggest }}</dd>
+    </div>
+    <div>
+      <dt>Plan to enter</dt>
+      <dd data-testid="angel-live-manager-enter-when">{{ now().entryWhen }}</dd>
+    </div>
+    <div>
+      <dt>Exit suggest</dt>
+      <dd data-testid="angel-live-manager-exit">{{ now().exitSuggest }}</dd>
+    </div>
+    <div>
+      <dt>Plan to exit</dt>
+      <dd data-testid="angel-live-manager-exit-when">{{ now().exitWhen }}</dd>
+    </div>
+    <div>
+      <dt>Call</dt>
+      <dd data-testid="angel-live-manager-call">{{ now().managerCall }}</dd>
+    </div>
+    <div>
+      <dt>Open</dt>
+      <dd data-testid="angel-live-manager-open">{{ now().managerOpen }}</dd>
+    </div>
+  </dl>
+</section>
+
 <div class="ala-agents" data-testid="angel-live-agents">
   <section class="ala ala-agent" data-testid="angel-live-scout">
     <div class="ala-head">

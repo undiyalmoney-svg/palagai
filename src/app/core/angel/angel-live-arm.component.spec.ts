@@ -21,6 +21,8 @@ describe('AngelLiveArmComponent', () => {
     expect(el.textContent).toMatch(/Live Crude Mini/);
     expect(el.querySelector('[data-testid="angel-live-start"]')?.textContent).toMatch(/Start live/);
     expect(el.querySelector('[data-testid="angel-live-confirm"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="angel-live-manager"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="angel-live-manager-entry"]')?.textContent).toMatch(/Start live|Hunt|CE/);
     expect(el.querySelector('[data-testid="angel-live-now"]')).toBeTruthy();
     expect(el.querySelector('[data-testid="angel-live-scout"]')?.textContent).toMatch(/Scout/);
     expect(el.querySelector('[data-testid="angel-live-skeptic"]')?.textContent).toMatch(/Skeptic/);
@@ -69,6 +71,10 @@ describe('AngelLiveArmComponent', () => {
     expect(el.querySelector('[data-testid="angel-live-now-judge"]')?.textContent).toMatch(/Hunt the next close/);
     expect(el.querySelector('[data-testid="angel-live-improve-line"]')?.textContent).toMatch(/Learning from the next 1 lot/);
     expect(el.querySelector('[data-testid="angel-live-exit-line"]')?.textContent).toMatch(/scratch −10/);
+    expect(el.querySelector('[data-testid="angel-live-manager-entry"]')?.textContent).toMatch(/Hunt/);
+    expect(el.querySelector('[data-testid="angel-live-manager-enter-when"]')?.textContent).toMatch(/17:55/);
+    expect(el.querySelector('[data-testid="angel-live-manager-exit"]')?.textContent).toMatch(/TP \+25/);
+    expect(el.querySelector('[data-testid="angel-live-manager-exit-when"]')?.textContent).toMatch(/23:10/);
   });
 
   it('shows Scout, Skeptic, and Judge as three cards', () => {
@@ -107,6 +113,10 @@ describe('viewNow', () => {
     });
     expect(fill.badge).toBe('In trade');
     expect(fill.fill).toMatch(/CRUDEOILM16DEC2610000CE ×1/);
+    expect(fill.entrySuggest).toMatch(/No new entry/);
+    expect(fill.exitSuggest).toMatch(/Hold/);
+    expect(fill.exitWhen).toMatch(/TP ₹173/);
+    expect(fill.managerOpen).toMatch(/CRUDEOILM16DEC2610000CE/);
     const pending = viewNow({
       enabled: true,
       pending: { signalT: '17:40', dir: 1 },
@@ -114,6 +124,9 @@ describe('viewNow', () => {
     });
     expect(pending.badge).toBe('Confirming');
     expect(pending.pending).toMatch(/Confirming 17:40 long/);
+    expect(pending.entrySuggest).toMatch(/Confirming long/);
+    expect(pending.entryWhen).toMatch(/17:40/);
+    expect(pending.exitSuggest).toMatch(/If filled/);
     const cash = viewNow({ enabled: true, cashRs: 13_948, cashOk: true, buy: '1 lot CE/PE' });
     expect(cash.cash).toMatch(/13,948/);
     expect(cash.buy).toBe('1 lot CE/PE');

@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { AngelLiveApiService, AngelLiveMoney } from './angel-live-api.service';
+import { AngelLiveApiService, AngelLiveFill, AngelLiveMoney } from './angel-live-api.service';
 
 @Component({
   selector: 'app-angel-live-arm',
@@ -65,6 +65,15 @@ export function viewNow(
   issue: string;
   day: string;
   week: string;
+  managerBadge: string;
+  managerTone: string;
+  managerNow: string;
+  entrySuggest: string;
+  entryWhen: string;
+  exitSuggest: string;
+  exitWhen: string;
+  managerCall: string;
+  managerOpen: string;
 } {
   const fill = money?.fills?.[0];
   const pending = money?.pending;
@@ -165,6 +174,19 @@ export function viewNow(
     issue,
     day: rsLine(money?.dayRs, money?.dayNetPts, 'Day'),
     week: rsLine(money?.weekRs, money?.weekNetPts, 'Week'),
+    ...managerView({
+      money,
+      live,
+      fill,
+      pending,
+      debate,
+      sessionDead,
+      blocked,
+      closed,
+      badge,
+      action,
+      dir,
+    }),
   };
 }
 
@@ -205,6 +227,136 @@ function exitView(
     };
   }
   return { exit: line, exitBadge: 'Plan', exitTone: 'info' };
+}
+
+function managerView({
+  money,
+  live,
+  fill,
+  pending,
+  debate,
+  sessionDead,
+  blocked,
+  closed,
+  badge,
+  action,
+  dir,
+}: {
+  money: AngelLiveMoney | null;
+  live: boolean;
+  fill: AngelLiveFill | undefined;
+  pending: AngelLiveMoney['pending'];
+  debate: AngelLiveMoney['debate'];
+  sessionDead: boolean;
+  blocked: boolean;
+  closed: boolean;
+  badge: string;
+  action: string;
+  dir: string;
+}): {
+  managerBadge: string;
+  managerTone: string;
+  managerNow: string;
+  entrySuggest: string;
+  entryWhen: string;
+  exitSuggest: string;
+  exitWhen: string;
+  managerCall: string;
+  managerOpen: string;
+} {
+  const plan = money?.exitPlan;
+  const sl = Number(plan?.slPts) || 20;
+  const scratch = Number(plan?.scratchPts) || 10;
+  const tp = Number(plan?.targetPts) || 25;
+  const flatten = plan?.flatten || '23:10';
+  const rule = ruleName(debate?.scout?.rule || pending?.rule);
+  const buy = dir === 'short' ? '1 lot PE' : '1 lot CE';
+  const nextClose = money?.lastTick ? nextFiveIst(money.lastTick) : 'the next 5m close';
+  const exitLevels = `FUT TP +${tp} · scratch −${scratch} · SL −${sl} · flatten ${flatten} IST`;
+
+  let entrySuggest = `Hunt each 5m close · long CE / short PE · ${rule === 'setup' ? 'PDHL / OR fade / trap' : rule}`;
+  let entryWhen = live ? `Next 5m close ${nextClose} IST · window 10:00–23:00` : 'Tick the box, then Start live · window 10:00–23:00 IST';
+  let exitSuggest = `After a fill: ${exitLevels}`;
+  let exitWhen = `Same levels as soon as 1 lot is open · latest ${flatten} IST`;
+  let managerCall = debate?.judge?.why || (live ? 'Hunt the next close.' : 'Stopped.');
+  let managerOpen = money?.fut?.tradingSymbol ? `Flat · scan ${money.fut.tradingSymbol}` : 'Flat';
+
+  if (sessionDead) {
+    entrySuggest = 'No entry until TOTP on Angel Connection.';
+    entryWhen = 'After TOTP, next 5m close · 10:00–23:00 IST';
+    exitSuggest = fill ? 'Cannot flatten until TOTP.' : 'No flatten until TOTP.';
+    exitWhen = fill ? `Open fill waits · flatten ${flatten} IST after TOTP` : `Plan still ${exitLevels}`;
+    managerCall = 'Enter TOTP. No buy, no sell.';
+  } else if (blocked) {
+    entrySuggest = 'No new entry while Angel is rate-limited.';
+    entryWhen = 'Retry after the wait, then next 5m close.';
+    exitSuggest = fill ? `Still in trade. ${exitLevels}` : exitSuggest;
+    managerCall = action;
+  } else if (fill) {
+    const entry = Math.round(Number(fill.entry) || 0);
+    const scratchPx = Math.max(1, entry - scratch);
+    entrySuggest = 'No new entry while this 1 lot is open.';
+    entryWhen = 'After this fill is flat, hunt the next 5m close.';
+    exitSuggest = debate?.judge?.flatten
+      ? `Sell now. ${debate.judge.why || 'Flatten.'}`
+      : `Hold. Flatten on ${exitLevels}`;
+    exitWhen = `TP ₹${fill.target ?? entry + tp} · scratch ₹${scratchPx} · SL ₹${fill.stop ?? entry - sl} · ${flatten} IST`;
+    managerCall = debate?.judge?.flatten ? `Sell — ${debate.judge.why || 'flatten'}` : debate?.judge?.why || 'Hold.';
+    managerOpen = `${fill.instrument} ×${fill.qty || 1} @ ₹${entry}`;
+  } else if (pending?.signalT) {
+    entrySuggest = `Confirming ${dir} ${rule} → ${buy}`;
+    entryWhen = `Next 5m close after ${pending.signalT} IST · buy if close still ${dir}`;
+    exitSuggest = `If filled: ${exitLevels}`;
+    exitWhen = `Set on fill · latest ${flatten} IST`;
+    managerCall = debate?.judge?.why || 'Wait next bar confirm.';
+  } else if (debate?.judge?.enter && debate?.scout?.dir) {
+    const side = debate.scout.dir < 0 ? 'short' : 'long';
+    const lot = debate.scout.dir < 0 ? '1 lot PE' : '1 lot CE';
+    entrySuggest = `Buy ${lot} · ${ruleName(debate.scout.rule)} ${side}`;
+    entryWhen = 'This 5m close — Judge confirmed.';
+    exitSuggest = `If filled: ${exitLevels}`;
+    exitWhen = `Set on fill · latest ${flatten} IST`;
+    managerCall = debate.judge.why || `Buy ${lot}`;
+  } else if (debate?.scout?.dir && debate?.skeptic?.veto) {
+    entrySuggest = `None. ${Array.isArray(debate.skeptic.why) ? debate.skeptic.why[0] : debate.skeptic.why || 'Skeptic veto.'}`;
+    entryWhen = `Skip this bar · hunt ${nextClose} IST`;
+    managerCall = debate.judge?.why || 'Stay flat.';
+  } else if (closed) {
+    entrySuggest = 'No entry. MCX closed.';
+    entryWhen = '10:00 IST tomorrow · 1 lot CE/PE';
+    exitSuggest = `No open fill. Next trade: ${exitLevels}`;
+    exitWhen = `After tomorrow’s entry · latest ${flatten} IST`;
+    managerCall = action;
+  }
+
+  return {
+    managerBadge: badge,
+    managerTone: sessionDead || blocked || !!fill || debate?.judge?.flatten || debate?.judge?.enter ? 'down' : 'info',
+    managerNow: action,
+    entrySuggest,
+    entryWhen,
+    exitSuggest,
+    exitWhen,
+    managerCall,
+    managerOpen,
+  };
+}
+
+function ruleName(rule: string | null | undefined): string {
+  const r = String(rule || '').toLowerCase();
+  if (r === 'pdhl') return 'PDHL';
+  if (r === 'orb' || r === 'orfade' || r === 'or fade') return 'OR fade';
+  if (r === 'trap') return 'trap';
+  return r || 'setup';
+}
+
+function nextFiveIst(iso: string): string {
+  const clock = istClock(iso);
+  if (!clock) return 'the next 5m close';
+  const [h, m] = clock.split(':').map(Number);
+  const next = Math.ceil(((h || 0) * 60 + (m || 0) + 1) / 5) * 5;
+  if (next >= 24 * 60) return '00:00';
+  return `${String(Math.floor(next / 60)).padStart(2, '0')}:${String(next % 60).padStart(2, '0')}`;
 }
 
 function rsLine(rs: number | undefined, pts: number | undefined, label: string): string {
