@@ -273,7 +273,7 @@ function managerView({
   const buy = dir === 'short' ? '1 lot PE' : '1 lot CE';
   const nextClose = money?.lastTick ? nextFiveIst(money.lastTick) : 'the next 5m close';
   const exitLevels = `FUT TP +${tp} · scratch −${scratch} · SL −${sl}`;
-  const exitWhenFirst = `Exit when first of: FUT +${tp} pts, scratch −${scratch} pts, SL −${sl} pts, or ${flatten} IST`;
+  const exitWhenFirst = `Exit when first of: option +${tp} pts, FUT +${tp} pts, scratch −${scratch} pts, SL −${sl} pts, or ${flatten} IST`;
 
   let entrySuggest = `Hunt each 5m close · long CE / short PE · ${rule === 'setup' ? 'PDHL / OR fade / trap' : rule}`;
   let entryWhen = live ? `Next 5m close ${nextClose} IST · window 10:00–23:00` : 'Tick the box, then Start live · window 10:00–23:00 IST';
@@ -308,7 +308,8 @@ function managerView({
       const tpFut = Math.round(futEntry + d * tp);
       const scratchFut = Math.round(futEntry - d * scratch);
       const slFut = Math.round(futEntry - d * sl);
-      exitWhen = `Exit when first of: FUT ${tpFut} (TP), ${scratchFut} (scratch), ${slFut} (SL), or ${flatten} IST.`;
+      const optTp = Math.round(Number(fill.target) || Number(fill.entry) + tp);
+      exitWhen = `Exit when first of: option ₹${optTp} (TP), FUT ${tpFut} (TP), ${scratchFut} (scratch), ${slFut} (SL), or ${flatten} IST.`;
     } else {
       exitWhen = `${exitWhenFirst}.`;
     }

@@ -123,6 +123,7 @@ describe('viewNow', () => {
       enabled: true,
       fills: [{ instrument: 'CRUDEOILM16DEC267300PE', qty: 1, entry: 124.95, side: 'S', futEntry: 7349, stop: 105, target: 150 }],
     });
+    expect(pe.exitWhen).toMatch(/option ₹150/);
     expect(pe.exitWhen).toMatch(/FUT 7324/);
     expect(pe.exitWhen).toMatch(/23:10/);
     expect(pe.exitWhen).not.toMatch(/Set on fill/);
