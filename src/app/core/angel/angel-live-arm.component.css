@@ -67,6 +67,23 @@
   font-weight: 650;
 }
 
+.ala-lots {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 650;
+}
+
+.ala-lots input {
+  width: 4.5rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--pg-line, #2a3344);
+  background: var(--pg-bg, #0f141c);
+  color: inherit;
+  font: inherit;
+}
+
 .ala-actions {
   display: flex;
   flex-wrap: wrap;

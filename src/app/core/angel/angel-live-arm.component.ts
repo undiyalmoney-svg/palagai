@@ -15,6 +15,14 @@ export class AngelLiveArmComponent {
     this.live.confirm.set(!!(ev.target as HTMLInputElement | null)?.checked);
   }
 
+  protected onLots(ev: Event): void {
+    this.live.lotsInput.set((ev.target as HTMLInputElement | null)?.value ?? '');
+  }
+
+  protected saveLots(): void {
+    void this.live.saveLots();
+  }
+
   protected start(): void {
     if (!this.live.confirm()) {
       this.live.lastError.set('Tick confirm first.');
@@ -125,10 +133,10 @@ export function viewNow(
     action,
     fut: money?.fut?.tradingSymbol || '—',
     option: money?.option?.tradingSymbol || fill?.instrument || '—',
-    buy: money?.buy || '1 lot CE/PE',
+    buy: money?.buy || lotPhrase(money?.lots),
     cash: cashLine(money),
     fill: fill
-      ? `${fill.instrument} ×${fill.qty || 1} @ ₹${Math.round(Number(fill.entry) || 0)} · SL ${fill.stop} · TP ${fill.target}`
+      ? `${fill.instrument} ×${fill.qty || lotsOf(money?.lots)} @ ₹${Math.round(Number(fill.entry) || 0)} · SL ${fill.stop} · TP ${fill.target}`
       : '',
     pending: pending?.signalT ? `Confirming ${pending.signalT} ${dir}` : '',
     tick: money?.lastTick ? istClock(money.lastTick) : '',
@@ -165,8 +173,8 @@ export function viewNow(
               : 'Flat',
     judgeTone: debate?.judge?.flatten || debate?.judge?.enter || sessionDead ? 'down' : 'info',
     improve: sessionDead
-      ? 'Session dead. Enter TOTP so 1 lot CE/PE can scan again.'
-      : money?.learn?.improve || 'Learning from the next 1 lot fill. Cash first.',
+      ? `Session dead. Enter TOTP so ${lotPhrase(money?.lots)} can scan again.`
+      : money?.learn?.improve || `Learning from the next ${lotPhrase(money?.lots)} fill. Cash first.`,
     improveBadge: sessionDead ? 'TOTP' : money?.learn?.sitToday ? 'Sit' : money?.learn?.bestRule ? 'Prefer' : 'Learn',
     improveTone: sessionDead || money?.learn?.sitToday ? 'down' : 'info',
     ...exitView(money, sessionDead),
@@ -270,7 +278,7 @@ function managerView({
   const tp = Number(plan?.targetPts) || 25;
   const flatten = plan?.flatten || '23:10';
   const rule = ruleName(debate?.scout?.rule || pending?.rule);
-  const buy = dir === 'short' ? '1 lot PE' : '1 lot CE';
+  const buy = dir === 'short' ? `${lotWord(money?.lots)} PE` : `${lotWord(money?.lots)} CE`;
   const nextClose = money?.lastTick ? nextFiveIst(money.lastTick) : 'the next 5m close';
   const exitLevels = `FUT TP +${tp} · scratch −${scratch} · SL −${sl}`;
   const exitWhenFirst = `Exit when first of: option +${tp} pts, FUT +${tp} pts, scratch −${scratch} pts, SL −${sl} pts, or ${flatten} IST`;
@@ -297,7 +305,7 @@ function managerView({
     managerCall = action;
   } else if (fill) {
     const entry = Math.round(Number(fill.entry) || 0);
-    entrySuggest = 'No new entry while this 1 lot is open.';
+    entrySuggest = `No new entry while this ${lotWord(fill.qty || money?.lots)} is open.`;
     entryWhen = 'After this fill is flat, hunt the next 5m close.';
     exitSuggest = debate?.judge?.flatten
       ? `Sell now. ${debate.judge.why || 'Flatten.'}`
@@ -323,7 +331,7 @@ function managerView({
     managerCall = debate?.judge?.why || 'Wait next bar confirm.';
   } else if (debate?.judge?.enter && debate?.scout?.dir) {
     const side = debate.scout.dir < 0 ? 'short' : 'long';
-    const lot = debate.scout.dir < 0 ? '1 lot PE' : '1 lot CE';
+    const lot = debate.scout.dir < 0 ? `${lotWord(money?.lots)} PE` : `${lotWord(money?.lots)} CE`;
     entrySuggest = `Buy ${lot} · ${ruleName(debate.scout.rule)} ${side}`;
     entryWhen = 'This 5m close — Judge confirmed.';
     exitSuggest = `If filled: hold until ${exitWhenFirst}.`;
@@ -335,7 +343,7 @@ function managerView({
     managerCall = debate.judge?.why || 'Stay flat.';
   } else if (closed) {
     entrySuggest = 'No entry. MCX closed.';
-    entryWhen = '10:00 IST tomorrow · 1 lot CE/PE';
+    entryWhen = `10:00 IST tomorrow · ${lotPhrase(money?.lots)}`;
     exitSuggest = `No open fill. Next trade holds until ${exitWhenFirst}.`;
     exitWhen = `${exitWhenFirst}.`;
     managerCall = action;
@@ -382,8 +390,24 @@ function cashLine(money: AngelLiveMoney | null): string {
   const n = Number(money?.cashRs);
   if (!Number.isFinite(n)) return '—';
   const rs = `₹${Math.round(n).toLocaleString('en-IN')}`;
-  if (money?.cashOk === false) return `${rs} · too small for 1 lot CE/PE`;
-  return `${rs} · fits 1 lot CE/PE`;
+  const lots = lotPhrase(money?.lots);
+  if (money?.cashOk === false) return `${rs} · too small for ${lots}`;
+  return `${rs} · fits ${lots}`;
+}
+
+function lotsOf(raw: number | null | undefined): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 1) return 1;
+  return Math.min(20, Math.floor(n));
+}
+
+function lotWord(raw: number | null | undefined): string {
+  const n = lotsOf(raw);
+  return n === 1 ? '1 lot' : `${n} lots`;
+}
+
+function lotPhrase(raw: number | null | undefined): string {
+  return `${lotWord(raw)} CE/PE`;
 }
 
 function istClock(iso: string): string {

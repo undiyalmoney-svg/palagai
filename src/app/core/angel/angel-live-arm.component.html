@@ -19,7 +19,23 @@
       (change)="onConfirm($event)"
       data-testid="angel-live-confirm"
     />
-    1 lot CE/PE every 5m close · not the future
+    Custom lots CE/PE every 5m close · empty = 1 lot · not the future
+  </label>
+
+  <label class="ala-lots">
+    Lots
+    <input
+      type="number"
+      min="1"
+      max="20"
+      step="1"
+      inputmode="numeric"
+      placeholder="1"
+      [value]="live.lotsInput()"
+      (input)="onLots($event)"
+      (change)="saveLots()"
+      data-testid="angel-live-lots"
+    />
   </label>
 
   <div class="ala-actions">

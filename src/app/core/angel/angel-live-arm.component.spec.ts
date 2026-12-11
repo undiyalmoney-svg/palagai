@@ -21,6 +21,13 @@ describe('AngelLiveArmComponent', () => {
     expect(el.textContent).toMatch(/Live Crude Mini/);
     expect(el.querySelector('[data-testid="angel-live-start"]')?.textContent).toMatch(/Start live/);
     expect(el.querySelector('[data-testid="angel-live-confirm"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="angel-live-lots"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="angel-live-lots"]')?.getAttribute('placeholder')).toBe('1');
+    const api = fixture.componentInstance['live'];
+    api.lotsInput.set('');
+    expect(api.resolvedLots()).toBe(1);
+    api.lotsInput.set('3');
+    expect(api.resolvedLots()).toBe(3);
     expect(el.querySelector('[data-testid="angel-live-manager"]')).toBeTruthy();
     expect(el.querySelector('[data-testid="angel-live-manager-entry"]')?.textContent).toMatch(/Start live|Hunt|CE/);
     expect(el.querySelector('[data-testid="angel-live-now"]')).toBeTruthy();
@@ -142,6 +149,9 @@ describe('viewNow', () => {
     const cash = viewNow({ enabled: true, cashRs: 13_948, cashOk: true, buy: '1 lot CE/PE' });
     expect(cash.cash).toMatch(/13,948/);
     expect(cash.buy).toBe('1 lot CE/PE');
+    const twoLots = viewNow({ enabled: true, lots: 2, buy: '2 lots CE/PE', cashRs: 13_948, cashOk: true });
+    expect(twoLots.buy).toBe('2 lots CE/PE');
+    expect(twoLots.cash).toMatch(/2 lots CE\/PE/);
     const fight = viewNow({
       enabled: true,
       debate: {

@@ -37,6 +37,7 @@ export interface AngelLiveMoney {
   lastMessage?: string | null;
   sessionOk?: boolean;
   cashRs?: number | null;
+  lots?: number | null;
   buy?: string | null;
   cashOk?: boolean | null;
   debate?: {
@@ -91,7 +92,14 @@ export class AngelLiveApiService {
   readonly busy = signal(false);
   readonly lastError = signal('');
   readonly confirm = signal(false);
+  readonly lotsInput = signal('');
   readonly enabled = computed(() => this.money()?.enabled === true || this.money()?.liveOrders === true);
+
+  resolvedLots(): number {
+    const n = Number(String(this.lotsInput() || '').trim());
+    if (!Number.isFinite(n) || n < 1) return 1;
+    return Math.min(20, Math.floor(n));
+  }
 
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -104,6 +112,10 @@ export class AngelLiveApiService {
       const res = await firstValueFrom(this.http.get<AngelLiveView>(`${this.base}/status`));
       this.money.set(res?.money || null);
       this.lastError.set(res?.money?.lastError || '');
+      const serverLots = Number(res?.money?.lots);
+      if (!String(this.lotsInput() || '').trim() && Number.isFinite(serverLots) && serverLots > 1) {
+        this.lotsInput.set(String(serverLots));
+      }
     } catch (err) {
       this.lastError.set(err instanceof Error ? err.message : 'Angel One live status failed.');
     }
@@ -117,6 +129,7 @@ export class AngelLiveApiService {
         this.http.post<AngelLiveView>(`${this.base}/start`, {
           confirm: this.confirm() === true,
           accountId: this.broker.selectedId(),
+          lots: this.resolvedLots(),
         }),
       );
       this.money.set(res?.money || null);
@@ -139,12 +152,23 @@ export class AngelLiveApiService {
       this.money.set(res?.money || null);
       this.confirm.set(false);
       this.lastError.set(res?.money?.lastError || '');
+      if (!String(this.lotsInput() || '').trim()) this.lotsInput.set('');
     } catch (err) {
       const body = (err as { error?: { message?: string; money?: AngelLiveMoney } } | null)?.error;
       if (body?.money) this.money.set(body.money);
       this.lastError.set(body?.message || body?.money?.lastError || (err instanceof Error ? err.message : 'Angel One stop failed.'));
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  async saveLots(): Promise<void> {
+    const lots = this.resolvedLots();
+    try {
+      const res = await firstValueFrom(this.http.post<AngelLiveView>(`${this.base}/lots`, { lots }));
+      this.money.set(res?.money || null);
+    } catch (err) {
+      this.lastError.set(err instanceof Error ? err.message : 'Could not save lots.');
     }
   }
 }
