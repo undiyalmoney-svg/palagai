@@ -215,7 +215,7 @@
 
 .ala-agents {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.85rem;
   margin: 0 0 1.25rem;
 }
@@ -237,7 +237,13 @@
   word-break: break-word;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
+  .ala-agents {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
   .ala-agents {
     grid-template-columns: 1fr;
   }

@@ -124,6 +124,16 @@
 </section>
 
 <div class="ala-agents" data-testid="angel-live-agents">
+  <section class="ala ala-agent" data-testid="angel-live-path">
+    <div class="ala-head">
+      <div>
+        <p class="ala-eyebrow">Path</p>
+        <h2 data-testid="angel-live-path-title">{{ now().pathTitle }}</h2>
+      </div>
+      <span class="ala-badge" [attr.data-tone]="now().pathTone" data-testid="angel-live-path-badge">{{ now().pathBadge }}</span>
+    </div>
+    <p data-testid="angel-live-now-path">{{ now().path }}</p>
+  </section>
   <section class="ala ala-agent" data-testid="angel-live-scout">
     <div class="ala-head">
       <div>
@@ -143,6 +153,16 @@
       <span class="ala-badge" [attr.data-tone]="now().skepticTone" data-testid="angel-live-skeptic-badge">{{ now().skepticBadge }}</span>
     </div>
     <p data-testid="angel-live-now-skeptic">{{ now().skeptic }}</p>
+  </section>
+  <section class="ala ala-agent" data-testid="angel-live-pay">
+    <div class="ala-head">
+      <div>
+        <p class="ala-eyebrow">Pay</p>
+        <h2 data-testid="angel-live-pay-title">{{ now().payTitle }}</h2>
+      </div>
+      <span class="ala-badge" [attr.data-tone]="now().payTone" data-testid="angel-live-pay-badge">{{ now().payBadge }}</span>
+    </div>
+    <p data-testid="angel-live-now-pay">{{ now().pay }}</p>
   </section>
   <section class="ala ala-agent" data-testid="angel-live-judge">
     <div class="ala-head">

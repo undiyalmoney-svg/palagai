@@ -52,6 +52,10 @@ export function viewNow(
   pending: string;
   tick: string;
   trades: string;
+  path: string;
+  pathTitle: string;
+  pathBadge: string;
+  pathTone: string;
   scout: string;
   scoutTitle: string;
   scoutBadge: string;
@@ -60,6 +64,10 @@ export function viewNow(
   skepticTitle: string;
   skepticBadge: string;
   skepticTone: string;
+  pay: string;
+  payTitle: string;
+  payBadge: string;
+  payTone: string;
   judge: string;
   judgeTitle: string;
   judgeBadge: string;
@@ -149,9 +157,23 @@ export function viewNow(
     pending: pending?.signalT ? `Confirming ${pending.signalT} ${dir}` : '',
     tick: money?.lastTick ? istClock(money.lastTick) : '',
     trades: `${money?.tradesToday || 0} today`,
+    path: sessionDead
+      ? debate?.path?.why || 'No tape until TOTP. Cannot pick CE or PE.'
+      : debate?.path?.why || 'Read last 5m bars. CE if tape pays up, PE if tape pays down.',
+    pathTitle: exitPhase ? 'Hold path' : 'CE / PE',
+    pathBadge: sessionDead
+      ? 'TOTP'
+      : debate?.path?.dir === -1
+        ? 'PE'
+        : debate?.path?.dir === 1
+          ? 'CE'
+          : debate?.path?.mode === 'chop'
+            ? 'Chop'
+            : 'Hunt',
+    pathTone: debate?.path?.dir || debate?.path?.mode === 'chop' ? 'down' : 'info',
     scout: sessionDead
       ? debate?.scout?.why || 'Cannot scan Crude Mini — Angel session expired.'
-      : debate?.scout?.why || 'Each 5m close hunts PDHL / OR fade / trap. Long = CE, short = PE.',
+      : debate?.scout?.why || 'Each 5m close hunts a setup that matches the path. Long = CE, short = PE.',
     scoutTitle: exitPhase ? 'Cut' : 'Entry',
     scoutBadge: exitPhase ? (debate?.scout?.flatten ? 'Cut' : 'Hold') : debate?.scout?.dir ? 'Propose' : 'Hunt',
     scoutTone: debate?.scout?.flatten || debate?.scout?.dir ? 'down' : 'info',
@@ -164,6 +186,12 @@ export function viewNow(
     skepticTitle: exitPhase ? 'Hold' : 'Avoid',
     skepticBadge: sessionDead || debate?.skeptic?.veto ? (exitPhase ? 'Hold' : 'Avoid') : 'Clear',
     skepticTone: sessionDead || debate?.skeptic?.veto ? 'down' : 'info',
+    pay: sessionDead
+      ? debate?.pay?.why || 'No session. Do not spend cash.'
+      : debate?.pay?.why || 'Only buy when the path can cover Angel One fees.',
+    payTitle: exitPhase ? 'Protect' : 'Pay',
+    payBadge: sessionDead ? 'TOTP' : debate?.pay?.ok ? 'Pay' : 'Wait',
+    payTone: sessionDead || debate?.pay?.ok === false ? 'down' : 'info',
     judge: sessionDead
       ? debate?.judge?.why || 'Enter TOTP on Angel Connection. No confirm.'
       : debate?.judge?.why || (exitPhase ? 'Hold. FUT SL / scratch / TP / 23:10 still live.' : 'No 5m setup. Hunt the next close.'),
@@ -325,7 +353,7 @@ function managerView({
   const exitLevels = `FUT TP +${tp} · scratch −${scratch} · SL −${sl}`;
   const exitWhenFirst = `Exit when first of: option +${tp} pts, FUT +${tp} pts, scratch −${scratch} pts, SL −${sl} pts, or ${flatten} IST`;
 
-  let entrySuggest = `Hunt each 5m close · long CE / short PE · ${rule === 'setup' ? 'PDHL / OR fade / trap' : rule}`;
+  let entrySuggest = `Hunt the paying path · long CE / short PE · ${rule === 'setup' ? 'PDHL / OR fade / trap' : rule}`;
   let entryWhen = live ? `Next 5m close ${nextClose} IST · window 10:00–23:00` : 'Tick the box, then Start live · window 10:00–23:00 IST';
   let exitSuggest = `Hold after fill until ${exitWhenFirst}.`;
   let exitWhen = `${exitWhenFirst}.`;
