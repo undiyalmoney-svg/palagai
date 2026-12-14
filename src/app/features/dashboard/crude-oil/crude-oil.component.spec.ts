@@ -31,8 +31,10 @@ describe('CrudeOilComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-manager-entry"]')?.textContent).toMatch(
       /Entry suggest|Hunt|Start live|CE/,
     );
+    expect(fixture.nativeElement.querySelector('[data-testid="angel-live-path"]')?.textContent).toMatch(/Path/);
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-scout"]')?.textContent).toMatch(/Scout/);
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-skeptic"]')?.textContent).toMatch(/Skeptic/);
+    expect(fixture.nativeElement.querySelector('[data-testid="angel-live-pay"]')?.textContent).toMatch(/Pay/);
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-judge"]')?.textContent).toMatch(/Judge/);
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-improve"]')?.textContent).toMatch(/Improve/);
     expect(fixture.nativeElement.querySelector('[data-testid="angel-live-exit"]')?.textContent).toMatch(/Exit/);
