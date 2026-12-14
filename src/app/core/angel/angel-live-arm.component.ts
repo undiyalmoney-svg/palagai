@@ -173,7 +173,7 @@ export function viewNow(
     pathTone: debate?.path?.dir || debate?.path?.mode === 'chop' ? 'down' : 'info',
     scout: sessionDead
       ? debate?.scout?.why || 'Cannot scan Crude Mini — Angel session expired.'
-      : debate?.scout?.why || 'Each 5m close hunts a setup that matches the path. Long = CE, short = PE.',
+      : debate?.scout?.why || 'Path names CE or PE. Next impulse bar in that direction buys it.',
     scoutTitle: exitPhase ? 'Cut' : 'Entry',
     scoutBadge: exitPhase ? (debate?.scout?.flatten ? 'Cut' : 'Hold') : debate?.scout?.dir ? 'Propose' : 'Hunt',
     scoutTone: debate?.scout?.flatten || debate?.scout?.dir ? 'down' : 'info',
@@ -437,6 +437,7 @@ function ruleName(rule: string | null | undefined): string {
   if (r === 'pdhl') return 'PDHL';
   if (r === 'orb' || r === 'orfade' || r === 'or fade') return 'OR fade';
   if (r === 'trap') return 'trap';
+  if (r === 'path') return 'path';
   return r || 'setup';
 }
 
