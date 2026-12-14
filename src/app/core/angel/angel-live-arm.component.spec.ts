@@ -262,20 +262,21 @@ describe('viewNow', () => {
     expect(sit.improveTitle).toBe('Protect cash');
   });
 
-  it('sits the rest of today after Angel net is too red', () => {
+  it('hunts PE after CE longs lost instead of sitting', () => {
     const n = viewNow({
       enabled: true,
       dayRs: -514,
       tradesToday: 10,
-      learn: { sitToday: true, improve: 'Sitting the rest of today. Cash first.' },
+      learn: { sitToday: false, skipLong: true, improve: 'CE longs lost — hunt PE.' },
       debate: {
-        skeptic: { veto: true, why: ['After Angel One fees −₹514. Sit.'] },
-        judge: { enter: false, why: 'After Angel One fees −₹514. Sit.' },
+        scout: { dir: -1, rule: 'trap', why: 'Take short on trap at 16:05.' },
+        skeptic: { veto: false, why: ['No veto.'] },
+        judge: { enter: true, why: 'Confirm trap short.' },
       },
     });
-    expect(n.improveTitle).toBe('Protect cash');
-    expect(n.improveBadge).toBe('Sit');
-    expect(n.entrySuggest).toMatch(/Sitting the rest of today/);
+    expect(n.improveTitle).not.toBe('Protect cash');
+    expect(n.improve).toMatch(/hunt PE/i);
+    expect(n.judgeBadge).toBe('Buy');
     expect(n.day).toMatch(/Day −₹514/);
   });
 
