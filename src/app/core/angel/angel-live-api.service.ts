@@ -45,6 +45,7 @@ export interface AngelLiveMoney {
   weekNetPts?: number;
   dayNetPts?: number;
   dayRs?: number;
+  dayNetRs?: number;
   weekRs?: number;
   tradesToday?: number;
   pending?: { signalT?: string; dir?: number | string; rule?: string | null } | null;
@@ -61,8 +62,10 @@ export interface AngelLiveMoney {
   cashOk?: boolean | null;
   debate?: {
     phase?: string;
+    path?: { dir?: number; mode?: string | null; net?: number; why?: string };
     scout?: { dir?: number; rule?: string | null; why?: string; flatten?: boolean };
     skeptic?: { veto?: boolean; why?: string[] };
+    pay?: { ok?: boolean; why?: string };
     judge?: { enter?: boolean; flatten?: boolean; why?: string };
   } | null;
   tickets?: AngelLiveTicket[];
@@ -88,6 +91,8 @@ export interface AngelLiveMoney {
     skipTrap?: boolean;
     skipAfter?: string | null;
     sitToday?: boolean;
+    skipLong?: boolean;
+    skipShort?: boolean;
     lastChange?: string | null;
     bestRule?: string | null;
     improve?: string | null;
