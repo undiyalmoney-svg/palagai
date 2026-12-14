@@ -45,6 +45,7 @@ export interface AngelLiveMoney {
   weekNetPts?: number;
   dayNetPts?: number;
   dayRs?: number;
+  dayNetRs?: number;
   weekRs?: number;
   tradesToday?: number;
   pending?: { signalT?: string; dir?: number | string; rule?: string | null } | null;

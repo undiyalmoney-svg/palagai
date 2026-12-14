@@ -379,6 +379,16 @@ function managerView({
     exitSuggest = `If filled: hold until ${exitWhenFirst}.`;
     exitWhen = `${exitWhenFirst}.`;
     managerCall = debate.judge.why || `Buy ${lot}`;
+  } else if (
+    money?.learn?.sitToday ||
+    (debate?.skeptic?.veto &&
+      /Sit|After Angel One fees|Max \d+ fills/i.test(
+        String(Array.isArray(debate?.skeptic?.why) ? debate.skeptic.why[0] : debate?.skeptic?.why || ''),
+      ))
+  ) {
+    entrySuggest = 'None. Sitting the rest of today.';
+    entryWhen = 'No new CE/PE until tomorrow 10:00 IST';
+    managerCall = Array.isArray(debate?.skeptic?.why) ? debate.skeptic.why[0] : debate?.judge?.why || 'Sit. Cash first.';
   } else if (debate?.scout?.dir && debate?.skeptic?.veto) {
     entrySuggest = `None. ${Array.isArray(debate.skeptic.why) ? debate.skeptic.why[0] : debate.skeptic.why || 'Skeptic veto.'}`;
     entryWhen = `Skip this bar · hunt ${nextClose} IST`;

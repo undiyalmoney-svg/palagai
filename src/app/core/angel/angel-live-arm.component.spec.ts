@@ -262,6 +262,23 @@ describe('viewNow', () => {
     expect(sit.improveTitle).toBe('Protect cash');
   });
 
+  it('sits the rest of today after Angel net is too red', () => {
+    const n = viewNow({
+      enabled: true,
+      dayRs: -514,
+      tradesToday: 10,
+      learn: { sitToday: true, improve: 'Sitting the rest of today. Cash first.' },
+      debate: {
+        skeptic: { veto: true, why: ['After Angel One fees −₹514. Sit.'] },
+        judge: { enter: false, why: 'After Angel One fees −₹514. Sit.' },
+      },
+    });
+    expect(n.improveTitle).toBe('Protect cash');
+    expect(n.improveBadge).toBe('Sit');
+    expect(n.entrySuggest).toMatch(/Sitting the rest of today/);
+    expect(n.day).toMatch(/Day −₹514/);
+  });
+
   it('shows Angel HTTP 403 as the issue, not TOTP', () => {
     const blocked = viewNow(
       { enabled: true, sessionOk: true },
