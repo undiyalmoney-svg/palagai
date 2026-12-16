@@ -1,0 +1,142 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { describe, expect, it, beforeEach } from 'vitest';
+import { GapApiService, GapView } from './gap-api.service';
+import { GapBoardComponent } from './gap-board.component';
+import { AngelConnectService } from '../../../core/angel/angel-connect.service';
+import { BrokerProfileService } from '../../../core/broker-profile/broker-profile.service';
+
+const view: GapView = {
+  connected: true,
+  needTotp: false,
+  message: null,
+  asOf: '2026-12-16T04:15:00.000Z',
+  indices: {
+    up: [
+      {
+        id: 'nifty',
+        symbol: 'Nifty 50',
+        label: 'Nifty 50',
+        kind: 'index',
+        exchange: 'NSE',
+        open: 26120,
+        prevClose: 26000,
+        last: 26150,
+        gapPts: 120,
+        gapPct: 0.46,
+        side: 'up',
+        filled: false,
+      },
+      {
+        id: 'sensex',
+        symbol: 'SENSEX',
+        label: 'Sensex',
+        kind: 'index',
+        exchange: 'BSE',
+        open: 85200,
+        prevClose: 85000,
+        last: 85100,
+        gapPts: 200,
+        gapPct: 0.24,
+        side: 'up',
+        filled: false,
+      },
+    ],
+    down: [
+      {
+        id: 'banknifty',
+        symbol: 'Nifty Bank',
+        label: 'Bank Nifty',
+        kind: 'index',
+        exchange: 'NSE',
+        open: 58900,
+        prevClose: 59200,
+        last: 58850,
+        gapPts: -300,
+        gapPct: -0.51,
+        side: 'down',
+        filled: false,
+      },
+    ],
+    rest: [],
+  },
+  stocks: {
+    up: [
+      {
+        id: 'RELIANCE',
+        symbol: 'RELIANCE',
+        label: 'RELIANCE',
+        kind: 'stock',
+        exchange: 'NSE',
+        open: 1400,
+        prevClose: 1370,
+        last: 1405,
+        gapPts: 30,
+        gapPct: 2.19,
+        side: 'up',
+        filled: false,
+      },
+    ],
+    down: [
+      {
+        id: 'TCS',
+        symbol: 'TCS',
+        label: 'TCS',
+        kind: 'stock',
+        exchange: 'NSE',
+        open: 3000,
+        prevClose: 3120,
+        last: 3010,
+        gapPts: -120,
+        gapPct: -3.85,
+        side: 'down',
+        filled: false,
+      },
+    ],
+    rest: [],
+  },
+};
+
+describe('GapBoardComponent', () => {
+  let fixture: ComponentFixture<GapBoardComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [GapBoardComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: GapApiService,
+          useValue: {
+            view: signal(view),
+            busy: signal(false),
+            note: signal(''),
+            refresh: async () => undefined,
+          },
+        },
+        {
+          provide: AngelConnectService,
+          useValue: { refresh: async () => undefined },
+        },
+        {
+          provide: BrokerProfileService,
+          useValue: { selectedId: () => 'mine' },
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(GapBoardComponent);
+    fixture.detectChanges();
+  });
+
+  it('shows index and Nifty 50 stock gap up and gap down from open vs previous close', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="gap-index-nifty"]')?.textContent).toMatch(/Gap up/);
+    expect(el.querySelector('[data-testid="gap-index-nifty"]')?.textContent).toMatch(/\+0\.46%/);
+    expect(el.querySelector('[data-testid="gap-index-banknifty"]')?.textContent).toMatch(/Gap down/);
+    expect(el.querySelector('[data-testid="gap-index-sensex"]')?.textContent).toMatch(/Gap up/);
+    expect(el.querySelector('[data-testid="gap-up-stocks"]')?.textContent).toMatch(/RELIANCE/);
+    expect(el.querySelector('[data-testid="gap-down-stocks"]')?.textContent).toMatch(/TCS/);
+    expect(el.textContent).toMatch(/open against yesterday/i);
+  });
+});

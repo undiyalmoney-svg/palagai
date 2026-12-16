@@ -14,6 +14,7 @@ import { DashboardHomeComponent } from './features/dashboard/dashboard-home.comp
 import { OrderTestComponent } from './features/dashboard/order-test/order-test.component';
 import { GetTokenComponent } from './features/dashboard/get-token/get-token.component';
 import { AngelConnectComponent } from './features/dashboard/angel-connect/angel-connect.component';
+import { GapBoardComponent } from './features/dashboard/gap-board/gap-board.component';
 import { NiftyDeskComponent } from './features/dashboard/nifty-desk/nifty-desk.component';
 import { EodDeskComponent } from './features/dashboard/eod-desk/eod-desk.component';
 import { CrudeBestComponent } from './features/dashboard/crude-best/crude-best.component';
@@ -134,6 +135,11 @@ export const routes: Routes = [
         path: 'angel',
         canActivate: [moduleGuard('token')],
         component: AngelConnectComponent,
+      },
+      {
+        path: 'gap',
+        canActivate: [moduleGuard('token')],
+        component: GapBoardComponent,
       },
       {
         path: 'trade',
