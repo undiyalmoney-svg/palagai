@@ -9,7 +9,8 @@ export const authTokenInterceptor: HttpInterceptorFn = (req, next) => {
   const needsAdmin =
     url.includes('/api/auth/admin/') ||
     url.includes('/api/auth/vault') ||
-    url.includes('/api/pnl');
+    url.includes('/api/pnl') ||
+    url.includes('/api/shop/admin');
   const needsSite =
     url.includes('/api/auth/me') ||
     url.includes('/api/momentum') ||

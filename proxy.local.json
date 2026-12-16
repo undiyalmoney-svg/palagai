@@ -110,5 +110,13 @@
     "pathRewrite": {
       "^/api/auth": "/auth"
     }
+  },
+  "/api/shop": {
+    "target": "http://127.0.0.1:3000",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api/shop": "/shop"
+    }
   }
 }

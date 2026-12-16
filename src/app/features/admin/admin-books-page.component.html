@@ -1,0 +1,84 @@
+<section class="books-page" data-testid="admin-books">
+  <div class="toolbar">
+    <div>
+      <h1>Stories</h1>
+      <p class="sub">Cover card, description, PDF and rupee price are required for every story.</p>
+    </div>
+    <button type="button" class="btn" (click)="startNew()">New story</button>
+  </div>
+
+  @if (shop.pay(); as pay) {
+    <p class="pay" data-testid="admin-pay-status">{{ pay.message }}</p>
+  }
+  @if (shop.note()) {
+    <p class="msg" role="status">{{ shop.note() }}</p>
+  }
+
+  <div class="layout">
+    <form class="panel" (ngSubmit)="save()" data-testid="admin-book-form">
+      <h2>{{ editingId() ? 'Edit story' : 'Upload a story' }}</h2>
+
+      <label>
+        Title <span>*</span>
+        <input [(ngModel)]="title" name="title" required minlength="2" placeholder="The Lamp" />
+      </label>
+
+      <label>
+        Story description <span>*</span>
+        <textarea
+          [(ngModel)]="description"
+          name="description"
+          required
+          minlength="20"
+          rows="5"
+          placeholder="What happens in this story? This text appears on the cover card."
+        ></textarea>
+      </label>
+
+      <label>
+        Price (₹) <span>*</span>
+        <input [(ngModel)]="priceRs" name="priceRs" type="number" min="1" step="1" required />
+      </label>
+
+      <label>
+        Cover card <span>*</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onCover($event)" />
+        <small>JPG, PNG or WebP. Shown as the shop card. Required on create.</small>
+      </label>
+      @if (coverPreview) {
+        <img class="preview" [src]="coverPreview" alt="Cover preview" />
+      }
+
+      <label>
+        Story PDF <span>*</span>
+        <input type="file" accept="application/pdf" (change)="onPdf($event)" />
+        <small>The file the buyer downloads after Razorpay. Required on create.</small>
+      </label>
+
+      <label class="check">
+        <input type="checkbox" [(ngModel)]="published" name="published" />
+        Publish on the public shelf
+      </label>
+
+      <button type="submit" class="btn primary" [disabled]="shop.busy()" data-testid="admin-book-save">
+        {{ shop.busy() ? 'Saving…' : editingId() ? 'Save story' : 'Upload story' }}
+      </button>
+    </form>
+
+    <div class="list">
+      @for (book of shop.adminBooks(); track book.id) {
+        <article class="row">
+          <img [src]="shop.coverSrc(book)" [alt]="book.title" />
+          <div>
+            <strong>{{ book.title }}</strong>
+            <p>{{ book.description }}</p>
+            <span>₹{{ book.priceRs | number: '1.0-0' }} · {{ book.published ? 'On shelf' : 'Hidden' }}</span>
+          </div>
+          <button type="button" class="btn" (click)="edit(book)">Edit</button>
+        </article>
+      } @empty {
+        <p class="empty">No stories uploaded yet.</p>
+      }
+    </div>
+  </div>
+</section>

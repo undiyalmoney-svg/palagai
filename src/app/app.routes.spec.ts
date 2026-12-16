@@ -7,6 +7,8 @@ import { CrudeOilComponent } from './features/dashboard/crude-oil/crude-oil.comp
 import { SniperComponent } from './features/dashboard/sniper/sniper.component';
 import { OrderTestComponent } from './features/dashboard/order-test/order-test.component';
 import { GapBoardComponent } from './features/dashboard/gap-board/gap-board.component';
+import { StoryShopComponent } from './features/stories/story-shop.component';
+import { AdminBooksPageComponent } from './features/admin/admin-books-page.component';
 
 describe('dashboard desk routes', () => {
   const dashboard = routes.find((r) => r.path === 'dashboard');
@@ -44,6 +46,14 @@ describe('dashboard desk routes', () => {
     expect(gap?.canActivate?.length).toBe(1);
   });
 
+  it('opens a public stories shop and an admin books page', () => {
+    const stories = routes.find((r) => r.path === 'stories');
+    expect(stories?.component).toBe(StoryShopComponent);
+    const admin = routes.find((r) => r.path === 'admin');
+    const books = admin?.children?.find((r) => r.path === 'books');
+    expect(books?.component).toBe(AdminBooksPageComponent);
+  });
+
   it('renders desks on the client so SSR cannot bounce a signed-in session to login', () => {
     expect(serverRoutes.find((r) => r.path === 'dashboard/historical-backtest')).toBeUndefined();
     const token = serverRoutes.find((r) => r.path === 'dashboard/get-token');
@@ -59,5 +69,7 @@ describe('dashboard desk routes', () => {
     const eod = serverRoutes.find((r) => r.path === 'dashboard/eod');
     expect(eod?.renderMode).toBe(RenderMode.Client);
     expect(serverRoutes.find((r) => r.path === 'dashboard/paper-14k')).toBeUndefined();
+    expect(serverRoutes.find((r) => r.path === 'stories')?.renderMode).toBe(RenderMode.Client);
+    expect(serverRoutes.find((r) => r.path === 'admin/books')?.renderMode).toBe(RenderMode.Client);
   });
 });

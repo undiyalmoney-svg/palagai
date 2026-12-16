@@ -11,6 +11,7 @@ export const environment = {
   eodDeskApiBaseUrl: '/api/eod-desk',
   crudeLiveApiBaseUrl: '/api/crude-live',
   angelLiveApiBaseUrl: '/api/angel-live',
+  shopApiBaseUrl: '/api/shop',
   pnlApiBaseUrl: '/api/pnl',
   defaultLots: 1,
   allowLiveMoney: true,

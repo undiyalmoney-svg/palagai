@@ -676,6 +676,66 @@ authApiRouter.use((req, res) => {
 });
 app.use('/api/auth', authApiRouter);
 
+async function proxyShop(req: express.Request, res: express.Response): Promise<void> {
+  const original = String(req.originalUrl || req.url || '/');
+  const qIndex = original.indexOf('?');
+  const pathOnly = qIndex >= 0 ? original.slice(0, qIndex) : original;
+  const query = qIndex >= 0 ? original.slice(qIndex) : '';
+  const upstreamPath = pathOnly.replace(/^\/api\/shop/, '/shop');
+  const targetUrl = `${ORDER_BACKEND_BASE}${upstreamPath}${query}`;
+  const headers: Record<string, string> = {};
+  if (typeof req.headers.authorization === 'string') {
+    headers['Authorization'] = req.headers.authorization;
+  }
+  if (typeof req.headers['content-type'] === 'string') {
+    headers['Content-Type'] = req.headers['content-type'];
+  }
+  const init: RequestInit = {
+    method: req.method,
+    headers,
+    signal: AbortSignal.timeout(55_000),
+  };
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    const ct = String(req.headers['content-type'] || '');
+    if (ct.includes('multipart/form-data') && Buffer.isBuffer(req.body)) {
+      init.body = new Uint8Array(req.body);
+    } else if (typeof req.body === 'string') {
+      init.body = req.body;
+    } else {
+      headers['Content-Type'] = headers['Content-Type'] || 'application/json';
+      init.body = JSON.stringify(req.body ?? {});
+    }
+  }
+  try {
+    const upstream = await fetch(targetUrl, init);
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    const type = upstream.headers.get('content-type') || 'application/octet-stream';
+    res.status(upstream.status);
+    res.setHeader('Content-Type', type);
+    res.send(buf);
+  } catch (err) {
+    console.error('[shop proxy]', err);
+    res.status(502).json({
+      status: 'error',
+      message: `Failed to reach order backend at ${ORDER_BACKEND_BASE}/shop`,
+    });
+  }
+}
+
+const shopApiRouter = express.Router();
+shopApiRouter.use((req, res, next) => {
+  const ct = String(req.headers['content-type'] || '');
+  if (ct.includes('multipart/form-data')) {
+    express.raw({ type: () => true, limit: '40mb' })(req, res, next);
+    return;
+  }
+  next();
+});
+shopApiRouter.use((req, res) => {
+  void proxyShop(req, res);
+});
+app.use('/api/shop', shopApiRouter);
+
 /**
  * Serve static files from /browser
  */

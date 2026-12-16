@@ -24,6 +24,7 @@ import { PgIconComponent } from '../../shared/ui/icon/pg-icon.component';
           </a>
           <a routerLink="/admin/actions" routerLinkActive="active">Actions</a>
           <a routerLink="/admin/payments" routerLinkActive="active">Payments</a>
+          <a routerLink="/admin/books" routerLinkActive="active">Stories</a>
           <a routerLink="/admin/vault" routerLinkActive="active">Vault</a>
           <a routerLink="/admin/pnl" routerLinkActive="active">P/L</a>
         </nav>

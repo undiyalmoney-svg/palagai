@@ -1,0 +1,48 @@
+<div class="shop" data-testid="story-shop">
+  <header class="shop-nav">
+    <a class="mark" routerLink="/stories">Palagai Stories</a>
+    <nav>
+      <a routerLink="/dashboard/gap">Desk</a>
+      <a routerLink="/admin/books">Admin</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <p class="kicker">A small press for stories you can keep</p>
+    <h1>Stories in your hands, as a PDF.</h1>
+    <p class="lede">
+      Each book has a cover card, a written description, and a price. Pay with Razorpay when
+      checkout is switched on — for now the shelf is ready.
+    </p>
+  </section>
+
+  @if (shop.note()) {
+    <p class="note" role="status">{{ shop.note() }}</p>
+  }
+
+  <section class="shelf" data-testid="story-shelf">
+    @for (book of shop.books(); track book.id) {
+      <article class="card" [attr.data-testid]="'story-card-' + book.slug">
+        <div class="cover-wrap">
+          <img [src]="shop.coverSrc(book)" [alt]="'Cover for ' + book.title" />
+        </div>
+        <div class="meta">
+          <h2>{{ book.title }}</h2>
+          <p class="desc">{{ book.description }}</p>
+          <div class="buy-row">
+            <strong>{{ rupees(book.priceRs) }}</strong>
+            <button type="button" class="buy" disabled [attr.title]="shop.pay()?.message || 'Razorpay next'">
+              {{ shop.pay()?.ready ? 'Buy' : 'Buy soon' }}
+            </button>
+          </div>
+        </div>
+      </article>
+    } @empty {
+      <div class="empty" data-testid="story-empty">
+        <p>No stories on the shelf yet.</p>
+        <p>Admin uploads a cover card, a description, the PDF, and a rupee price.</p>
+        <a routerLink="/admin/books">Open admin books</a>
+      </div>
+    }
+  </section>
+</div>
