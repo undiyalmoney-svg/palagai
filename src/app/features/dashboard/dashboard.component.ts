@@ -89,12 +89,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private readonly allNav: NavItem[] = [
     {
-      label: 'Kite Connection',
-      shortLabel: 'Kite',
-      route: '/dashboard/get-token',
-      icon: 'key',
+      label: 'Gap',
+      shortLabel: 'Gap',
+      route: '/dashboard/gap',
+      icon: 'activity',
       module: 'token',
-      testId: 'kite',
+      testId: 'gap',
     },
     {
       label: 'Angel One Connection',
@@ -103,30 +103,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
       icon: 'zap',
       module: 'token',
       testId: 'angel',
-    },
-    {
-      label: 'Arise',
-      shortLabel: 'Arise',
-      route: '/dashboard/crude-oil',
-      icon: 'activity',
-      module: 'token',
-      testId: 'arise',
-    },
-    {
-      label: 'Trading Dashboard',
-      shortLabel: 'Trade',
-      route: '/dashboard/trade',
-      icon: 'layout-dashboard',
-      module: 'token',
-      testId: 'trade',
-    },
-    {
-      label: 'EOD Strategy',
-      shortLabel: 'EOD',
-      route: '/dashboard/eod',
-      icon: 'sun',
-      module: 'token',
-      testId: 'eod',
     },
   ];
 
@@ -148,6 +124,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     '/dashboard/angel': {
       title: 'Angel One Connection',
       subtitle: 'Independent SmartAPI sessions for each Angel profile on the droplet.',
+    },
+    '/dashboard/gap': {
+      title: 'Gap up / gap down',
+      subtitle: 'Today’s open vs yesterday’s close for Nifty 50, Bank Nifty, Sensex, and Nifty 50 stocks.',
     },
     '/dashboard/trade': {
       title: 'Trading Dashboard',

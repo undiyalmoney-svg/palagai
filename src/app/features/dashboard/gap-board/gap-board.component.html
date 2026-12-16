@@ -1,0 +1,115 @@
+<section class="gb" data-testid="gap-board">
+  <header class="gb-hero">
+    <div>
+      <p class="gb-kicker">Open vs previous close</p>
+      <h1>Gap up / gap down</h1>
+      <p class="gb-sub">
+        A gap is today’s <strong>open</strong> against yesterday’s <strong>close</strong>. Last price
+        is only whether that gap has filled. Nifty 50, Bank Nifty, Sensex, then Nifty 50 stocks.
+      </p>
+    </div>
+    <button type="button" class="gb-refresh" data-testid="gap-refresh" [disabled]="gaps.busy()" (click)="reload()">
+      {{ gaps.busy() ? 'Loading…' : 'Refresh' }}
+    </button>
+  </header>
+
+  @if (gaps.view().needTotp || !gaps.view().connected) {
+    <p class="gb-note" data-testid="gap-need-angel">
+      Connect Angel One first.
+      <a routerLink="/dashboard/angel">Angel One credentials</a>
+    </p>
+  } @else if (gaps.note()) {
+    <p class="gb-note">{{ gaps.note() }}</p>
+  }
+
+  <section class="gb-indices" data-testid="gap-indices">
+    @for (row of indices(); track row.id) {
+      <article class="gb-card" [class]="tone(row)" [attr.data-testid]="'gap-index-' + row.id">
+        <p class="gb-kicker">{{ row.label }}</p>
+        <strong [class]="tone(row)">{{ signedPct(row) }}</strong>
+        <span>{{ sideLabel(row) }}</span>
+        <p class="gb-px">
+          Prev close {{ row.prevClose == null ? '—' : (row.prevClose | number: '1.2-2') }}
+          → open {{ row.open == null ? '—' : (row.open | number: '1.2-2') }}
+        </p>
+        @if (row.filled) {
+          <em>Gap filled</em>
+        }
+      </article>
+    }
+  </section>
+
+  <div class="gb-cols">
+    <article class="gb-table-wrap" data-testid="gap-up-stocks">
+      <h2>Gap up stocks</h2>
+      <p class="gb-count">{{ gaps.view().stocks.up.length }} names · open above previous close</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Prev close</th>
+            <th>Open</th>
+            <th>Gap</th>
+            <th>Last</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of gaps.view().stocks.up; track row.id) {
+            <tr>
+              <td>{{ row.label }}</td>
+              <td>{{ row.prevClose | number: '1.2-2' }}</td>
+              <td>{{ row.open | number: '1.2-2' }}</td>
+              <td class="up">{{ signedPct(row) }}</td>
+              <td>
+                {{ row.last == null ? '—' : (row.last | number: '1.2-2') }}
+                @if (row.filled) {
+                  <small>filled</small>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">No gap-up stocks yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </article>
+
+    <article class="gb-table-wrap" data-testid="gap-down-stocks">
+      <h2>Gap down stocks</h2>
+      <p class="gb-count">{{ gaps.view().stocks.down.length }} names · open below previous close</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Prev close</th>
+            <th>Open</th>
+            <th>Gap</th>
+            <th>Last</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of gaps.view().stocks.down; track row.id) {
+            <tr>
+              <td>{{ row.label }}</td>
+              <td>{{ row.prevClose | number: '1.2-2' }}</td>
+              <td>{{ row.open | number: '1.2-2' }}</td>
+              <td class="down">{{ signedPct(row) }}</td>
+              <td>
+                {{ row.last == null ? '—' : (row.last | number: '1.2-2') }}
+                @if (row.filled) {
+                  <small>filled</small>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">No gap-down stocks yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </article>
+  </div>
+</section>

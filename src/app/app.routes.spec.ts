@@ -6,6 +6,7 @@ import { CrudeBestComponent } from './features/dashboard/crude-best/crude-best.c
 import { CrudeOilComponent } from './features/dashboard/crude-oil/crude-oil.component';
 import { SniperComponent } from './features/dashboard/sniper/sniper.component';
 import { OrderTestComponent } from './features/dashboard/order-test/order-test.component';
+import { GapBoardComponent } from './features/dashboard/gap-board/gap-board.component';
 
 describe('dashboard desk routes', () => {
   const dashboard = routes.find((r) => r.path === 'dashboard');
@@ -37,12 +38,18 @@ describe('dashboard desk routes', () => {
     const sniper = children.find((r) => r.path === 'sniper');
     expect(sniper?.component).toBe(SniperComponent);
     expect(sniper?.canActivate?.length).toBe(1);
+
+    const gap = children.find((r) => r.path === 'gap');
+    expect(gap?.component).toBe(GapBoardComponent);
+    expect(gap?.canActivate?.length).toBe(1);
   });
 
   it('renders desks on the client so SSR cannot bounce a signed-in session to login', () => {
     expect(serverRoutes.find((r) => r.path === 'dashboard/historical-backtest')).toBeUndefined();
     const token = serverRoutes.find((r) => r.path === 'dashboard/get-token');
     expect(token?.renderMode).toBe(RenderMode.Client);
+    const gap = serverRoutes.find((r) => r.path === 'dashboard/gap');
+    expect(gap?.renderMode).toBe(RenderMode.Client);
     const crudeBest = serverRoutes.find((r) => r.path === 'dashboard/crude-best');
     expect(crudeBest?.renderMode).toBe(RenderMode.Client);
     const crude = serverRoutes.find((r) => r.path === 'dashboard/crude-oil');
