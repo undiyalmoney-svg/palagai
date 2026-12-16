@@ -18,6 +18,7 @@ export const environment = {
   eodDeskApiBaseUrl: '/api/eod-desk',
   crudeLiveApiBaseUrl: '/api/crude-live',
   angelLiveApiBaseUrl: '/api/angel-live',
+  shopApiBaseUrl: '/api/shop',
   /** Manual daily P/L — local proxy / prod SSR → droplet /pnl. */
   pnlApiBaseUrl: '/api/pnl',
   /** Default lots multiplier across desks (exchange lot × this). */

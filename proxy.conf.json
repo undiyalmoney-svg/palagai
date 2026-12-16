@@ -124,5 +124,14 @@
       "^/api/auth": "/auth"
     },
     "logLevel": "debug"
+  },
+  "/api/shop": {
+    "target": "http://168.144.28.89:3000",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api/shop": "/shop"
+    },
+    "logLevel": "debug"
   }
 }

@@ -28,6 +28,8 @@ import { AdminShellComponent } from './features/admin/admin-shell.component';
 import { AdminPageComponent } from './features/admin/admin-page.component';
 import { AdminActionsPageComponent } from './features/admin/admin-actions-page.component';
 import { AdminPaymentsPageComponent } from './features/admin/admin-payments-page.component';
+import { AdminBooksPageComponent } from './features/admin/admin-books-page.component';
+import { StoryShopComponent } from './features/stories/story-shop.component';
 
 export const routes: Routes = [
   {
@@ -40,8 +42,12 @@ export const routes: Routes = [
         stashKiteRequestToken(requestToken);
         return `/kite-callback?request_token=${encodeURIComponent(requestToken)}`;
       }
-      return '/login';
+      return '/stories';
     },
+  },
+  {
+    path: 'stories',
+    component: StoryShopComponent,
   },
   {
     path: 'kite-callback',
@@ -69,6 +75,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', component: AdminPageComponent },
       { path: 'actions', component: AdminActionsPageComponent },
       { path: 'payments', component: AdminPaymentsPageComponent },
+      { path: 'books', component: AdminBooksPageComponent },
       { path: 'vault', component: VaultPageComponent },
       { path: 'pnl', component: PnlRecordsComponent },
     ],

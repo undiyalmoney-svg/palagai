@@ -6,6 +6,7 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
  */
 export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Client },
+  { path: 'stories', renderMode: RenderMode.Client },
   { path: 'login', renderMode: RenderMode.Client },
   { path: 'kite-callback', renderMode: RenderMode.Client },
   { path: 'dashboard/get-token', renderMode: RenderMode.Client },
@@ -18,6 +19,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'dashboard/sniper', renderMode: RenderMode.Client },
   { path: 'dashboard/order-test', renderMode: RenderMode.Client },
   { path: 'admin/login', renderMode: RenderMode.Client },
+  { path: 'admin/books', renderMode: RenderMode.Client },
   {
     path: '**',
     renderMode: RenderMode.Server,
