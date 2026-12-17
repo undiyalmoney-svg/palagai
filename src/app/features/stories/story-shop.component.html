@@ -1,18 +1,14 @@
 <div class="shop" data-testid="story-shop">
   <header class="shop-nav">
     <a class="mark" routerLink="/stories">Palagai Stories</a>
-    <nav>
-      <a routerLink="/dashboard/gap">Desk</a>
-      <a routerLink="/admin/books">Admin</a>
-    </nav>
+    <p class="place">Chennai</p>
   </header>
 
   <section class="hero">
-    <p class="kicker">A small press for stories you can keep</p>
-    <h1>Stories in your hands, as a PDF.</h1>
+    <p class="kicker">A small press</p>
+    <h1>Short stories, typeset to be read.</h1>
     <p class="lede">
-      Each book has a cover card, a written description, and a price. Checkout comes later —
-      for now the shelf holds the stories.
+      Open a book and read the first five pages here. The rest stays in the PDF until checkout is ready.
     </p>
   </section>
 
@@ -21,28 +17,53 @@
   }
 
   <section class="shelf" data-testid="story-shelf">
-    @for (book of shop.books(); track book.id) {
-      <article class="card" [attr.data-testid]="'story-card-' + book.slug">
-        <div class="cover-wrap">
-          <img [src]="shop.coverSrc(book)" [alt]="'Cover for ' + book.title" />
-        </div>
-        <div class="meta">
+    @if (featured(); as book) {
+      <article class="feature" [attr.data-testid]="'story-card-' + book.slug">
+        <a class="cover-link" [routerLink]="['/stories', book.slug]" [attr.aria-label]="'Read preview of ' + book.title">
+          <app-story-cover [title]="book.title" />
+        </a>
+        <div class="feature-copy">
+          <p class="kicker">On the shelf</p>
           <h2>{{ book.title }}</h2>
           <p class="desc">{{ book.description }}</p>
-          <div class="buy-row">
-            <strong>{{ rupees(book.priceRs) }}</strong>
-            <button type="button" class="buy" disabled [attr.title]="shop.pay()?.message || 'Checkout later'">
-              Buy soon
-            </button>
-          </div>
+          <p class="meta-line">
+            <span>{{ rupees(book.priceRs) }}</span>
+            <span aria-hidden="true">·</span>
+            <span>Five-page preview</span>
+          </p>
+          <a class="read" [routerLink]="['/stories', book.slug]" data-testid="read-preview">
+            Read the first five pages
+          </a>
         </div>
       </article>
-    } @empty {
+    }
+
+    @for (book of rest(); track book.id) {
+      <article class="row" [attr.data-testid]="'story-card-' + book.slug">
+        <a class="row-cover" [routerLink]="['/stories', book.slug]">
+          <app-story-cover [title]="book.title" />
+        </a>
+        <div>
+          <h2>{{ book.title }}</h2>
+          <p class="desc">{{ book.description }}</p>
+          <a class="read quiet" [routerLink]="['/stories', book.slug]">Read the first five pages</a>
+        </div>
+      </article>
+    }
+
+    @if (!featured()) {
       <div class="empty" data-testid="story-empty">
         <p>No stories on the shelf yet.</p>
-        <p>Admin uploads a cover card, a description, the PDF, and a rupee price.</p>
         <a routerLink="/admin/books">Open admin books</a>
       </div>
     }
   </section>
+
+  <footer class="colophon">
+    <p>Palagai Stories · a small press for stories you can keep.</p>
+    <nav>
+      <a routerLink="/dashboard/gap">Desk</a>
+      <a routerLink="/admin/books">Admin</a>
+    </nav>
+  </footer>
 </div>

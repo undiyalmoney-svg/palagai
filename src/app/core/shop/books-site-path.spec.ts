@@ -5,6 +5,7 @@ describe('isBooksSitePath', () => {
   it('treats the public shelf and books admin as the books site', () => {
     expect(isBooksSitePath('/')).toBe(true);
     expect(isBooksSitePath('/stories')).toBe(true);
+    expect(isBooksSitePath('/stories/the-brass-lamp')).toBe(true);
     expect(isBooksSitePath('/stories?x=1')).toBe(true);
     expect(isBooksSitePath('/admin/books')).toBe(true);
   });

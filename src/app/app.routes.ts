@@ -30,6 +30,7 @@ import { AdminActionsPageComponent } from './features/admin/admin-actions-page.c
 import { AdminPaymentsPageComponent } from './features/admin/admin-payments-page.component';
 import { AdminBooksPageComponent } from './features/admin/admin-books-page.component';
 import { StoryShopComponent } from './features/stories/story-shop.component';
+import { StoryPreviewComponent } from './features/stories/story-preview.component';
 
 export const routes: Routes = [
   {
@@ -48,6 +49,10 @@ export const routes: Routes = [
   {
     path: 'stories',
     component: StoryShopComponent,
+  },
+  {
+    path: 'stories/:slug',
+    component: StoryPreviewComponent,
   },
   {
     path: 'kite-callback',

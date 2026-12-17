@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 import { ThemeService } from './core/theme/theme.service';
 import { isBooksSitePath } from './core/shop/books-site-path';
@@ -25,10 +26,16 @@ export class App implements OnInit, OnDestroy {
 
   private fadeTimer:     ReturnType<typeof setTimeout> | null = null;
   private fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+  private shopSub: Subscription | null = null;
 
   ngOnInit(): void {
     void this.theme.theme();
     if (!this.isBrowser) return;
+
+    this.syncShopAttr(window.location.pathname + window.location.search);
+    this.shopSub = this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => this.syncShopAttr(e.urlAfterRedirects));
 
     if (this.onBooksSite()) {
       this.splashVisible.set(false);
@@ -55,6 +62,12 @@ export class App implements OnInit, OnDestroy {
     return isBooksSitePath(`${window.location.pathname}${window.location.search}`);
   }
 
+  private syncShopAttr(url: string): void {
+    if (!this.isBrowser) return;
+    if (isBooksSitePath(url)) document.documentElement.setAttribute('data-shop', '1');
+    else document.documentElement.removeAttribute('data-shop');
+  }
+
   private beginFade(): void {
     if (this.splashFading()) return;
     this.splashFading.set(true);
@@ -64,5 +77,6 @@ export class App implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.fadeTimer)     clearTimeout(this.fadeTimer);
     if (this.fallbackTimer) clearTimeout(this.fallbackTimer);
+    this.shopSub?.unsubscribe();
   }
 }
