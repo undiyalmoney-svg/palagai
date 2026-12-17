@@ -1,0 +1,41 @@
+<div class="read" data-testid="story-preview">
+  <header class="shop-nav">
+    <a class="mark" routerLink="/stories">Palagai Stories</a>
+    <a class="back" routerLink="/stories">Shelf</a>
+  </header>
+
+  @if (shop.note()) {
+    <p class="note" role="status">{{ shop.note() }}</p>
+  }
+
+  @if (shop.previewBook(); as book) {
+    <article class="spread">
+      <aside class="aside">
+        <app-story-cover [title]="book.title" />
+        <p class="aside-meta">First five pages · ₹{{ book.priceRs }}</p>
+      </aside>
+
+      <div class="leaf">
+        <p class="running">{{ book.title }}</p>
+        <p class="folio">{{ index() + 1 }} / {{ shop.pages().length || 5 }}</p>
+
+        <div class="prose" data-testid="story-page">
+          @for (para of paras(); track $index) {
+            <p [class.drop]="index() === 0 && $index === 0">{{ para }}</p>
+          }
+        </div>
+
+        <nav class="pager">
+          <button type="button" (click)="prev()" [disabled]="index() === 0">Previous</button>
+          <button type="button" class="next" (click)="next()" [disabled]="index() >= last()">Next page</button>
+        </nav>
+
+        @if (index() >= last()) {
+          <p class="end">That’s the preview. The rest of the book waits with the PDF, once checkout is ready.</p>
+        }
+      </div>
+    </article>
+  } @else if (!shop.busy()) {
+    <p class="empty">This story is not on the shelf.</p>
+  }
+</div>

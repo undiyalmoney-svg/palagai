@@ -36,6 +36,17 @@
       </label>
 
       <label>
+        First five pages
+        <textarea
+          [(ngModel)]="preview"
+          name="preview"
+          rows="10"
+          placeholder="The public preview. Separate pages with a line that is only ---"
+        ></textarea>
+        <small>Readers get the first five pages on the shelf. The PDF stays for later.</small>
+      </label>
+
+      <label>
         Price (₹) <span>*</span>
         <input [(ngModel)]="priceRs" name="priceRs" type="number" min="1" step="1" required />
       </label>

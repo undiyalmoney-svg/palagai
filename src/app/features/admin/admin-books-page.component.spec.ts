@@ -37,6 +37,7 @@ describe('AdminBooksPageComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid="admin-books"]')?.textContent).toMatch(/Cover card/);
     expect(el.textContent).toMatch(/Story description/);
+    expect(el.textContent).toMatch(/First five pages/);
     expect(el.textContent).toMatch(/Story PDF/);
     expect(el.textContent).toMatch(/Price \(₹\)/);
     expect(el.querySelector('[data-testid="admin-pay-status"]')?.textContent).toMatch(/Razorpay/);

@@ -17,6 +17,7 @@ export class AdminBooksPageComponent implements OnInit {
   protected description = '';
   protected priceRs = 199;
   protected published = true;
+  protected preview = '';
   protected coverFile: File | null = null;
   protected pdfFile: File | null = null;
   protected coverPreview = '';
@@ -31,6 +32,7 @@ export class AdminBooksPageComponent implements OnInit {
     this.description = '';
     this.priceRs = 199;
     this.published = true;
+    this.preview = '';
     this.coverFile = null;
     this.pdfFile = null;
     this.coverPreview = '';
@@ -42,6 +44,7 @@ export class AdminBooksPageComponent implements OnInit {
     this.description = book.description;
     this.priceRs = book.priceRs;
     this.published = book.published;
+    this.preview = (book.previewPages || []).join('\n---\n');
     this.coverFile = null;
     this.pdfFile = null;
     this.coverPreview = this.shop.coverSrc(book);
@@ -81,6 +84,7 @@ export class AdminBooksPageComponent implements OnInit {
     body.set('description', this.description.trim());
     body.set('priceRs', String(this.priceRs));
     body.set('published', this.published ? 'true' : 'false');
+    if (this.preview.trim()) body.set('preview', this.preview.trim());
     if (this.coverFile) body.set('cover', this.coverFile, this.coverFile.name);
     if (this.pdfFile) body.set('pdf', this.pdfFile, this.pdfFile.name);
     const book = await this.shop.save(body, id || undefined);

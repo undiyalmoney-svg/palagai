@@ -101,6 +101,21 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html[data-shop],
+html[data-shop][data-theme='dark'],
+html[data-shop][data-theme='light'] {
+  color-scheme: light;
+}
+
+html[data-shop] body,
+html[data-shop][data-theme='dark'] body {
+  color: #1a1410;
+  background: #efe4d0;
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
 /* Shared page shell */
 .pg-page,
 .tab-panel,
