@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, take } from 'rxjs/operators';
 import { ThemeService } from './core/theme/theme.service';
+import { isBooksSitePath } from './core/shop/books-site-path';
 
 @Component({
   selector: 'app-root',
@@ -19,7 +20,7 @@ export class App implements OnInit, OnDestroy {
   private readonly theme = inject(ThemeService);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
-  protected readonly splashVisible = signal(this.isBrowser);
+  protected readonly splashVisible = signal(this.isBrowser && !this.onBooksSite());
   protected readonly splashFading  = signal(false);
 
   private fadeTimer:     ReturnType<typeof setTimeout> | null = null;
@@ -29,15 +30,29 @@ export class App implements OnInit, OnDestroy {
     void this.theme.theme();
     if (!this.isBrowser) return;
 
+    if (this.onBooksSite()) {
+      this.splashVisible.set(false);
+      return;
+    }
+
     // Remove splash after first route resolves
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd), take(1))
-      .subscribe(() => {
+      .subscribe((e) => {
+        if (isBooksSitePath(e.urlAfterRedirects)) {
+          this.splashVisible.set(false);
+          return;
+        }
         this.fadeTimer = setTimeout(() => this.beginFade(), 450);
       });
 
     // Hard fallback — always clear by 3.5 s
     this.fallbackTimer = setTimeout(() => this.beginFade(), 3500);
+  }
+
+  private onBooksSite(): boolean {
+    if (!this.isBrowser) return false;
+    return isBooksSitePath(`${window.location.pathname}${window.location.search}`);
   }
 
   private beginFade(): void {

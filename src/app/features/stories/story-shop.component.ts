@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { StoryShopService } from './story-shop.service';
+import { StoryBook, StoryShopService } from './story-shop.service';
 
 @Component({
   selector: 'app-story-shop',
@@ -20,5 +20,9 @@ export class StoryShopComponent implements OnInit {
 
   protected rupees(n: number): string {
     return `₹${n.toLocaleString('en-IN')}`;
+  }
+
+  protected buy(book: StoryBook): void {
+    void this.shop.checkout(book);
   }
 }

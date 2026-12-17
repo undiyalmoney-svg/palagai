@@ -11,8 +11,8 @@
     <p class="kicker">A small press for stories you can keep</p>
     <h1>Stories in your hands, as a PDF.</h1>
     <p class="lede">
-      Each book has a cover card, a written description, and a price. Pay with Razorpay when
-      checkout is switched on — for now the shelf is ready.
+      Each book has a cover card, a written description, and a price. Pay with Razorpay — the
+      PDF downloads after a successful payment.
     </p>
   </section>
 
@@ -31,7 +31,14 @@
           <p class="desc">{{ book.description }}</p>
           <div class="buy-row">
             <strong>{{ rupees(book.priceRs) }}</strong>
-            <button type="button" class="buy" disabled [attr.title]="shop.pay()?.message || 'Razorpay next'">
+            <button
+              type="button"
+              class="buy"
+              [class.ready]="shop.pay()?.ready"
+              [disabled]="!shop.pay()?.ready || shop.busy()"
+              [attr.title]="shop.pay()?.message || 'Razorpay'"
+              (click)="buy(book)"
+            >
               {{ shop.pay()?.ready ? 'Buy' : 'Buy soon' }}
             </button>
           </div>

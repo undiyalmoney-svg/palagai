@@ -2,12 +2,24 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { loadRazorpayScript, openRazorpayCheckout } from './razorpay-checkout';
 
 export interface StoryPay {
   ready: boolean;
   provider: string;
   currency: string;
   message: string;
+  testMode?: boolean;
+  keyId?: string | null;
+}
+
+export interface StoryCheckoutOrder {
+  keyId: string;
+  orderId: string;
+  amount: number;
+  currency: string;
+  bookId?: string;
+  title?: string;
 }
 
 export interface StoryBook {
@@ -63,6 +75,54 @@ export class StoryShopService {
       this.adminBooks.set(res?.books || []);
       this.pay.set(res?.pay || null);
       this.note.set('');
+    } catch (err) {
+      this.note.set(this.err(err));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async checkout(book: StoryBook): Promise<void> {
+    if (!this.pay()?.ready) {
+      this.note.set(this.pay()?.message || 'Razorpay is not on yet.');
+      return;
+    }
+    this.busy.set(true);
+    this.note.set('');
+    try {
+      const created = await firstValueFrom(
+        this.http.post<{ order?: StoryCheckoutOrder }>(`${this.base}/orders`, { bookId: book.id }),
+      );
+      const order = created?.order;
+      if (!order?.orderId || !order.keyId) {
+        this.note.set('Could not start Razorpay Checkout.');
+        return;
+      }
+      const Razorpay = await loadRazorpayScript();
+      openRazorpayCheckout(Razorpay, { ...order, title: order.title || book.title }, (payload) => {
+        void this.finishPay(payload);
+      });
+    } catch (err) {
+      this.note.set(this.err(err));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  private async finishPay(payload: {
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+  }): Promise<void> {
+    this.busy.set(true);
+    try {
+      const res = await firstValueFrom(
+        this.http.post<{ downloadUrl?: string }>(`${this.base}/orders/verify`, payload),
+      );
+      const raw = res?.downloadUrl || '';
+      const url = raw.startsWith('/shop/') ? raw.replace(/^\/shop/, this.base) : raw;
+      if (url) window.location.assign(url);
+      else this.note.set('Paid, but the PDF link is missing.');
     } catch (err) {
       this.note.set(this.err(err));
     } finally {

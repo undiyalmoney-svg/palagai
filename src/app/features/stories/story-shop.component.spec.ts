@@ -30,6 +30,7 @@ describe('StoryShopComponent', () => {
             note: signal(''),
             busy: signal(false),
             loadPublic: async () => undefined,
+            checkout: async () => undefined,
             coverSrc: () => '/api/shop/books/1/cover',
           },
         },
