@@ -4,13 +4,19 @@
       <p class="gb-kicker">Open vs previous close</p>
       <h1>Gap up / gap down</h1>
       <p class="gb-sub">
-        A gap is today’s <strong>open</strong> against yesterday’s <strong>close</strong>. Last price
-        is only whether that gap has filled. Nifty 50, Bank Nifty, Sensex, then Nifty 50 stocks.
+        A gap is today’s <strong>open</strong> against yesterday’s <strong>close</strong>. The
+        <strong>correct stock</strong> still holds that open: gap at least 0.5%, last on the gap
+        side of the open, one name per sector. CE on gap up, PE on gap down.
       </p>
     </div>
-    <button type="button" class="gb-refresh" data-testid="gap-refresh" [disabled]="gaps.busy()" (click)="reload()">
-      {{ gaps.busy() ? 'Loading…' : 'Refresh' }}
-    </button>
+    <div class="gb-actions">
+      <button type="button" class="gb-ghost" data-testid="gap-toggle-all" (click)="toggleAll()">
+        {{ showAll() ? 'Show picks' : 'Show all gaps' }}
+      </button>
+      <button type="button" class="gb-refresh" data-testid="gap-refresh" [disabled]="gaps.busy()" (click)="reload()">
+        {{ gaps.busy() ? 'Loading…' : 'Refresh' }}
+      </button>
+    </div>
   </header>
 
   @if (gaps.view().needTotp || !gaps.view().connected) {
@@ -27,22 +33,26 @@
       <article class="gb-card" [class]="tone(row)" [attr.data-testid]="'gap-index-' + row.id">
         <p class="gb-kicker">{{ row.label }}</p>
         <strong [class]="tone(row)">{{ signedPct(row) }}</strong>
-        <span>{{ sideLabel(row) }}</span>
+        <span>{{ sideLabel(row) }} · {{ stateLabel(row) || '—' }}</span>
         <p class="gb-px">
           Prev close {{ row.prevClose == null ? '—' : (row.prevClose | number: '1.2-2') }}
           → open {{ row.open == null ? '—' : (row.open | number: '1.2-2') }}
+          → last {{ row.last == null ? '—' : (row.last | number: '1.2-2') }}
         </p>
-        @if (row.filled) {
-          <em>Gap filled</em>
-        }
       </article>
     }
   </section>
 
   <div class="gb-cols">
     <article class="gb-table-wrap" data-testid="gap-up-stocks">
-      <h2>Gap up stocks</h2>
-      <p class="gb-count">{{ gaps.view().stocks.up.length }} names · open above previous close</p>
+      <h2>{{ showAll() ? 'Gap up stocks' : 'CE picks' }}</h2>
+      <p class="gb-count">
+        @if (showAll()) {
+          {{ upRows().length }} names · open above previous close
+        } @else {
+          {{ picks().up.length }} names · gap ≥ 0.5% and last still above the open
+        }
+      </p>
       <table>
         <thead>
           <tr>
@@ -51,25 +61,27 @@
             <th>Open</th>
             <th>Gap</th>
             <th>Last</th>
+            <th>Vs open</th>
           </tr>
         </thead>
         <tbody>
-          @for (row of gaps.view().stocks.up; track row.id) {
-            <tr>
-              <td>{{ row.label }}</td>
+          @for (row of upRows(); track row.id) {
+            <tr [class.quiet]="row.state === 'fading' || row.state === 'filled'" [attr.data-testid]="'gap-up-' + row.id">
+              <td>
+                {{ row.label }}
+                <small>{{ row.optionSide || 'CE' }} · {{ stateLabel(row) }}</small>
+              </td>
               <td>{{ row.prevClose | number: '1.2-2' }}</td>
               <td>{{ row.open | number: '1.2-2' }}</td>
               <td class="up">{{ signedPct(row) }}</td>
-              <td>
-                {{ row.last == null ? '—' : (row.last | number: '1.2-2') }}
-                @if (row.filled) {
-                  <small>filled</small>
-                }
-              </td>
+              <td>{{ row.last == null ? '—' : (row.last | number: '1.2-2') }}</td>
+              <td [class]="tone(row)">{{ vsOpen(row) }}</td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="5">No gap-up stocks yet.</td>
+              <td colspan="6" data-testid="gap-up-empty">
+                {{ showAll() ? 'No gap-up stocks yet.' : 'No gap-up names holding the open at ≥ 0.5%.' }}
+              </td>
             </tr>
           }
         </tbody>
@@ -77,8 +89,14 @@
     </article>
 
     <article class="gb-table-wrap" data-testid="gap-down-stocks">
-      <h2>Gap down stocks</h2>
-      <p class="gb-count">{{ gaps.view().stocks.down.length }} names · open below previous close</p>
+      <h2>{{ showAll() ? 'Gap down stocks' : 'PE picks' }}</h2>
+      <p class="gb-count">
+        @if (showAll()) {
+          {{ downRows().length }} names · open below previous close
+        } @else {
+          {{ picks().down.length }} names · gap ≥ 0.5% and last still below the open
+        }
+      </p>
       <table>
         <thead>
           <tr>
@@ -87,25 +105,27 @@
             <th>Open</th>
             <th>Gap</th>
             <th>Last</th>
+            <th>Vs open</th>
           </tr>
         </thead>
         <tbody>
-          @for (row of gaps.view().stocks.down; track row.id) {
-            <tr>
-              <td>{{ row.label }}</td>
+          @for (row of downRows(); track row.id) {
+            <tr [class.quiet]="row.state === 'fading' || row.state === 'filled'" [attr.data-testid]="'gap-down-' + row.id">
+              <td>
+                {{ row.label }}
+                <small>{{ row.optionSide || 'PE' }} · {{ stateLabel(row) }}</small>
+              </td>
               <td>{{ row.prevClose | number: '1.2-2' }}</td>
               <td>{{ row.open | number: '1.2-2' }}</td>
               <td class="down">{{ signedPct(row) }}</td>
-              <td>
-                {{ row.last == null ? '—' : (row.last | number: '1.2-2') }}
-                @if (row.filled) {
-                  <small>filled</small>
-                }
-              </td>
+              <td>{{ row.last == null ? '—' : (row.last | number: '1.2-2') }}</td>
+              <td [class]="tone(row)">{{ vsOpen(row) }}</td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="5">No gap-down stocks yet.</td>
+              <td colspan="6" data-testid="gap-down-empty">
+                {{ showAll() ? 'No gap-down stocks yet.' : 'No gap-down names holding the open at ≥ 0.5%.' }}
+              </td>
             </tr>
           }
         </tbody>
