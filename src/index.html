@@ -12,6 +12,9 @@
       try {
         var t = localStorage.getItem('palagai_theme');
         document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+        var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
+        var shop = (path === '/' || path === '/stories' || path.indexOf('/stories/') === 0 || path === '/admin/books' || path.indexOf('/admin/books/') === 0) && location.search.indexOf('request_token=') < 0;
+        if (shop) document.documentElement.setAttribute('data-shop', '1');
       } catch (e) {}
     })();
   </script>
@@ -63,6 +66,16 @@
     }
     html[data-theme='light'] .pg-boot span {
       color: #64748b;
+    }
+    html[data-shop] .pg-boot {
+      color: #2c2118;
+      background: #f3ead9;
+    }
+    html[data-shop] .pg-boot-mark {
+      background: #2c2118;
+    }
+    html[data-shop] .pg-boot span {
+      color: #6b5344;
     }
   </style>
 </head>

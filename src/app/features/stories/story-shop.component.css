@@ -154,6 +154,11 @@
   opacity: 0.72;
 }
 
+.buy.ready {
+  cursor: pointer;
+  opacity: 1;
+}
+
 .empty {
   grid-column: 1 / -1;
   padding: 2.5rem 1rem;
