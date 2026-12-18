@@ -40,15 +40,32 @@
   font-size: 0.92rem;
 }
 
+.gb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.gb-ghost,
 .gb-refresh {
   border: 0;
-  background: var(--pg-bull);
-  color: #fff;
   font: inherit;
   font-weight: 700;
   padding: 0.7rem 1.15rem;
   border-radius: 999px;
   cursor: pointer;
+}
+
+.gb-ghost {
+  background: transparent;
+  color: var(--pg-ink);
+  border: 1px solid var(--pg-line);
+}
+
+.gb-refresh {
+  background: var(--pg-bull);
+  color: #fff;
 }
 
 .gb-refresh:disabled {
@@ -119,6 +136,87 @@
   color: var(--pg-muted);
 }
 
+.gb-results {
+  padding: 1.1rem 1.2rem 1.2rem;
+  border-radius: var(--pg-radius-lg);
+  border: 1px solid var(--pg-line);
+  background: var(--pg-bg-elevated);
+}
+
+.gb-results-head h2 {
+  margin: 0.2rem 0 0;
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+}
+
+.gb-result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.gb-result {
+  padding: 1.1rem 1.15rem;
+  border-radius: var(--pg-radius-lg);
+  border: 1px solid var(--pg-line);
+  background: var(--pg-bg-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.gb-result.up {
+  background: color-mix(in srgb, var(--pg-bull) 10%, var(--pg-bg-elevated));
+  border-color: color-mix(in srgb, var(--pg-bull) 50%, var(--pg-line));
+}
+
+.gb-result.down {
+  background: color-mix(in srgb, var(--pg-bear) 10%, var(--pg-bg-elevated));
+  border-color: color-mix(in srgb, var(--pg-bear) 50%, var(--pg-line));
+}
+
+.gb-result.empty {
+  opacity: 0.78;
+}
+
+.gb-result h3 {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  letter-spacing: -0.03em;
+}
+
+.gb-result strong {
+  font-size: 1.15rem;
+}
+
+.gb-take {
+  margin-top: 0.4rem;
+  font-style: normal;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gb-result.up .gb-take {
+  color: var(--pg-bull);
+}
+
+.gb-result.down .gb-take {
+  color: var(--pg-bear);
+}
+
+.gb-more {
+  margin: 0.45rem 0 0;
+  font-size: 0.78rem;
+  color: var(--pg-muted);
+}
+
+.gb-more span + span::before {
+  content: ' · ';
+}
+
 .gb-cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -167,9 +265,14 @@ td small {
   font-size: 0.7rem;
 }
 
+tr.quiet {
+  opacity: 0.55;
+}
+
 @media (max-width: 900px) {
   .gb-indices,
-  .gb-cols {
+  .gb-cols,
+  .gb-result-grid {
     grid-template-columns: 1fr;
   }
 }

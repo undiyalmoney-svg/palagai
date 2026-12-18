@@ -136,7 +136,22 @@ describe('GapBoardComponent', () => {
     expect(el.querySelector('[data-testid="gap-index-banknifty"]')?.textContent).toMatch(/Gap down/);
     expect(el.querySelector('[data-testid="gap-index-sensex"]')?.textContent).toMatch(/Gap up/);
     expect(el.querySelector('[data-testid="gap-up-stocks"]')?.textContent).toMatch(/RELIANCE/);
+    expect(el.querySelector('[data-testid="gap-up-stocks"]')?.textContent).toMatch(/CE picks/);
+    expect(el.querySelector('[data-testid="gap-down-stocks"]')?.textContent).not.toMatch(/TCS/);
+    expect(el.querySelector('[data-testid="gap-down-empty"]')?.textContent).toMatch(/holding the open/);
+    expect(el.textContent).toMatch(/correct stock/i);
+    expect(el.querySelector('[data-testid="gap-stock-results"]')?.textContent).toMatch(/Select these/);
+    expect(el.querySelector('[data-testid="gap-result-ce"]')?.textContent).toMatch(/RELIANCE/);
+    expect(el.querySelector('[data-testid="gap-result-ce"]')?.textContent).toMatch(/Take CE/);
+    expect(el.querySelector('[data-testid="gap-result-pe-empty"]')?.textContent).toMatch(/Skip PE/);
+  });
+
+  it('show all gaps reveals names that have faded', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const toggle = el.querySelector('[data-testid="gap-toggle-all"]') as HTMLButtonElement;
+    toggle.click();
+    fixture.detectChanges();
     expect(el.querySelector('[data-testid="gap-down-stocks"]')?.textContent).toMatch(/TCS/);
-    expect(el.textContent).toMatch(/open against yesterday/i);
+    expect(el.querySelector('[data-testid="gap-down-stocks"]')?.textContent).toMatch(/Fading/);
   });
 });

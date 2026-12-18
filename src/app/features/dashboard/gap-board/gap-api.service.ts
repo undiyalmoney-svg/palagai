@@ -3,23 +3,9 @@ import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { GapPicks, GapRow, emptyPicks } from './gap-picks';
 
-export type GapSide = 'up' | 'down' | 'flat' | 'wait';
-
-export interface GapRow {
-  id: string;
-  symbol: string;
-  label: string;
-  kind: 'index' | 'stock';
-  exchange: string;
-  open: number | null;
-  prevClose: number | null;
-  last: number | null;
-  gapPts: number | null;
-  gapPct: number | null;
-  side: GapSide;
-  filled: boolean;
-}
+export type { GapPicks, GapRow, GapSide, GapState } from './gap-picks';
 
 export interface GapSides {
   up: GapRow[];
@@ -35,6 +21,7 @@ export interface GapView {
   accountId?: string;
   indices: GapSides;
   stocks: GapSides;
+  picks?: GapPicks;
 }
 
 const emptySides = (): GapSides => ({ up: [], down: [], rest: [] });
@@ -46,6 +33,7 @@ const idle: GapView = {
   asOf: null,
   indices: emptySides(),
   stocks: emptySides(),
+  picks: emptyPicks(),
 };
 
 @Injectable({ providedIn: 'root' })
@@ -73,6 +61,10 @@ export class GapApiService {
         accountId: res?.accountId,
         indices: res?.indices || emptySides(),
         stocks: res?.stocks || emptySides(),
+        picks:
+          res?.picks && Array.isArray(res.picks.up) && Array.isArray(res.picks.down)
+            ? res.picks
+            : undefined,
       };
       this.view.set(next);
       this.note.set(next.message || '');
