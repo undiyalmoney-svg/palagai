@@ -57,6 +57,12 @@ export class GapBoardComponent implements OnInit, OnDestroy {
     this.showAll() ? this.allStocks().filter((r) => r.side === 'down') : this.picks().down,
   );
 
+  /** The one CE / PE name to take — first pick, ranked by vs-open. */
+  protected readonly cePick = computed(() => this.picks().up[0] || null);
+  protected readonly pePick = computed(() => this.picks().down[0] || null);
+  protected readonly moreCe = computed(() => this.picks().up.slice(1));
+  protected readonly morePe = computed(() => this.picks().down.slice(1));
+
   ngOnInit(): void {
     void this.angel.refresh();
     void this.reload();

@@ -43,6 +43,71 @@
     }
   </section>
 
+  <section class="gb-results" data-testid="gap-stock-results">
+    <div class="gb-results-head">
+      <p class="gb-kicker">Stock result</p>
+      <h2>Select these</h2>
+      <p class="gb-count">One name per side. Still holding today’s open, gap ≥ 0.5%, one per sector.</p>
+    </div>
+    <div class="gb-result-grid">
+      @if (cePick(); as row) {
+        <article class="gb-result up" data-testid="gap-result-ce">
+          <p class="gb-kicker">CE · {{ row.theme || 'stock' }}</p>
+          <h3>{{ row.label }}</h3>
+          <strong class="up">{{ signedPct(row) }} gap</strong>
+          <span>Vs open {{ vsOpen(row) }} · {{ stateLabel(row) }}</span>
+          <p class="gb-px">
+            Prev {{ row.prevClose | number: '1.2-2' }} → open {{ row.open | number: '1.2-2' }} → last
+            {{ row.last | number: '1.2-2' }}
+          </p>
+          <em class="gb-take">Take CE</em>
+          @if (moreCe().length) {
+            <p class="gb-more">
+              Also holding:
+              @for (extra of moreCe(); track extra.id) {
+                <span>{{ extra.label }}</span>
+              }
+            </p>
+          }
+        </article>
+      } @else {
+        <article class="gb-result empty" data-testid="gap-result-ce-empty">
+          <p class="gb-kicker">CE</p>
+          <h3>None</h3>
+          <p class="gb-px">No gap-up name holding the open at ≥ 0.5%. Skip CE.</p>
+        </article>
+      }
+
+      @if (pePick(); as row) {
+        <article class="gb-result down" data-testid="gap-result-pe">
+          <p class="gb-kicker">PE · {{ row.theme || 'stock' }}</p>
+          <h3>{{ row.label }}</h3>
+          <strong class="down">{{ signedPct(row) }} gap</strong>
+          <span>Vs open {{ vsOpen(row) }} · {{ stateLabel(row) }}</span>
+          <p class="gb-px">
+            Prev {{ row.prevClose | number: '1.2-2' }} → open {{ row.open | number: '1.2-2' }} → last
+            {{ row.last | number: '1.2-2' }}
+          </p>
+          <em class="gb-take">Take PE</em>
+          @if (morePe().length) {
+            <p class="gb-more">
+              Also holding:
+              @for (extra of morePe(); track extra.id) {
+                <span>{{ extra.label }}</span>
+              }
+            </p>
+          }
+        </article>
+      } @else {
+        <article class="gb-result empty" data-testid="gap-result-pe-empty">
+          <p class="gb-kicker">PE</p>
+          <h3>None</h3>
+          <p class="gb-px">No gap-down name holding the open at ≥ 0.5%. Skip PE.</p>
+        </article>
+      }
+    </div>
+  </section>
+
   <div class="gb-cols">
     <article class="gb-table-wrap" data-testid="gap-up-stocks">
       <h2>{{ showAll() ? 'Gap up stocks' : 'CE picks' }}</h2>

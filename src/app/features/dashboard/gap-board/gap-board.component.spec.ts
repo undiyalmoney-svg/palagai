@@ -140,6 +140,10 @@ describe('GapBoardComponent', () => {
     expect(el.querySelector('[data-testid="gap-down-stocks"]')?.textContent).not.toMatch(/TCS/);
     expect(el.querySelector('[data-testid="gap-down-empty"]')?.textContent).toMatch(/holding the open/);
     expect(el.textContent).toMatch(/correct stock/i);
+    expect(el.querySelector('[data-testid="gap-stock-results"]')?.textContent).toMatch(/Select these/);
+    expect(el.querySelector('[data-testid="gap-result-ce"]')?.textContent).toMatch(/RELIANCE/);
+    expect(el.querySelector('[data-testid="gap-result-ce"]')?.textContent).toMatch(/Take CE/);
+    expect(el.querySelector('[data-testid="gap-result-pe-empty"]')?.textContent).toMatch(/Skip PE/);
   });
 
   it('show all gaps reveals names that have faded', () => {
