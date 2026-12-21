@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { seedPreview } from './brass-lamp-preview';
 
 export interface StoryPay {
   ready: boolean;
@@ -20,6 +21,9 @@ export interface StoryBook {
   coverUrl?: string;
   hasCover?: boolean;
   hasPdf?: boolean;
+  previewCount?: number;
+  previewPages?: string[];
+  pages?: string[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -30,6 +34,8 @@ export class StoryShopService {
 
   readonly books = signal<StoryBook[]>([]);
   readonly adminBooks = signal<StoryBook[]>([]);
+  readonly previewBook = signal<StoryBook | null>(null);
+  readonly pages = signal<string[]>([]);
   readonly pay = signal<StoryPay | null>(null);
   readonly busy = signal(false);
   readonly note = signal('');
@@ -49,6 +55,33 @@ export class StoryShopService {
       this.note.set('');
     } catch (err) {
       this.note.set(this.err(err));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async loadPreview(slug: string): Promise<void> {
+    this.busy.set(true);
+    this.note.set('');
+    try {
+      const res = await firstValueFrom(
+        this.http.get<{ book?: StoryBook; pages?: string[]; pay?: StoryPay }>(
+          `${this.base}/books/${encodeURIComponent(slug)}`,
+        ),
+      );
+      const book = res?.book || null;
+      const fromApi = (res?.pages || book?.pages || []).filter(Boolean).slice(0, 5);
+      this.previewBook.set(book);
+      this.pages.set(fromApi.length ? fromApi : seedPreview(slug));
+      this.pay.set(res?.pay || this.pay());
+    } catch {
+      if (!this.books().length) await this.loadPublic();
+      const listed = this.books().find((b) => b.slug === slug) || null;
+      this.previewBook.set(listed);
+      this.pages.set(seedPreview(slug));
+      if (!listed && !seedPreview(slug).length) {
+        this.note.set('Story not found.');
+      }
     } finally {
       this.busy.set(false);
     }

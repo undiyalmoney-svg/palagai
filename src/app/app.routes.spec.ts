@@ -8,6 +8,7 @@ import { SniperComponent } from './features/dashboard/sniper/sniper.component';
 import { OrderTestComponent } from './features/dashboard/order-test/order-test.component';
 import { GapBoardComponent } from './features/dashboard/gap-board/gap-board.component';
 import { StoryShopComponent } from './features/stories/story-shop.component';
+import { StoryPreviewComponent } from './features/stories/story-preview.component';
 import { AdminBooksPageComponent } from './features/admin/admin-books-page.component';
 
 describe('dashboard desk routes', () => {
@@ -49,6 +50,8 @@ describe('dashboard desk routes', () => {
   it('opens a public stories shop and an admin books page', () => {
     const stories = routes.find((r) => r.path === 'stories');
     expect(stories?.component).toBe(StoryShopComponent);
+    const preview = routes.find((r) => r.path === 'stories/:slug');
+    expect(preview?.component).toBe(StoryPreviewComponent);
     const admin = routes.find((r) => r.path === 'admin');
     const books = admin?.children?.find((r) => r.path === 'books');
     expect(books?.component).toBe(AdminBooksPageComponent);
@@ -70,6 +73,7 @@ describe('dashboard desk routes', () => {
     expect(eod?.renderMode).toBe(RenderMode.Client);
     expect(serverRoutes.find((r) => r.path === 'dashboard/paper-14k')).toBeUndefined();
     expect(serverRoutes.find((r) => r.path === 'stories')?.renderMode).toBe(RenderMode.Client);
+    expect(serverRoutes.find((r) => r.path === 'stories/:slug')?.renderMode).toBe(RenderMode.Client);
     expect(serverRoutes.find((r) => r.path === 'admin/books')?.renderMode).toBe(RenderMode.Client);
   });
 });
