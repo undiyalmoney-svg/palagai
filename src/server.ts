@@ -710,8 +710,10 @@ async function proxyShop(req: express.Request, res: express.Response): Promise<v
     const upstream = await fetch(targetUrl, init);
     const buf = Buffer.from(await upstream.arrayBuffer());
     const type = upstream.headers.get('content-type') || 'application/octet-stream';
+    const disposition = upstream.headers.get('content-disposition');
     res.status(upstream.status);
     res.setHeader('Content-Type', type);
+    if (disposition) res.setHeader('Content-Disposition', disposition);
     res.send(buf);
   } catch (err) {
     console.error('[shop proxy]', err);
