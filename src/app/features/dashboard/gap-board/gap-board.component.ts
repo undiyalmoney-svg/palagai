@@ -4,7 +4,14 @@ import { RouterLink } from '@angular/router';
 import { AngelConnectService } from '../../../core/angel/angel-connect.service';
 import { BrokerProfileService } from '../../../core/broker-profile/broker-profile.service';
 import { GapApiService, GapRow } from './gap-api.service';
-import { MIN_GAP_PCT, decorateRow, pickStocks } from './gap-picks';
+import {
+  MIN_GAP_PCT,
+  decorateRow,
+  diagnoseTape,
+  emptyTableCopy,
+  pickStocks,
+  tapeHeadline,
+} from './gap-picks';
 
 @Component({
   selector: 'app-gap-board',
@@ -62,6 +69,42 @@ export class GapBoardComponent implements OnInit, OnDestroy {
   protected readonly pePick = computed(() => this.picks().down[0] || null);
   protected readonly moreCe = computed(() => this.picks().up.slice(1));
   protected readonly morePe = computed(() => this.picks().down.slice(1));
+
+  protected readonly tape = computed(() => {
+    const v = this.gaps.view();
+    return diagnoseTape({
+      connected: v.connected,
+      needTotp: v.needTotp,
+      stocks: this.allStocks(),
+      picks: this.picks(),
+    });
+  });
+
+  protected readonly tapeLine = computed(() => tapeHeadline(this.tape()));
+
+  protected emptyUp(): string {
+    return emptyTableCopy(this.tape(), 'up', this.showAll());
+  }
+
+  protected emptyDown(): string {
+    return emptyTableCopy(this.tape(), 'down', this.showAll());
+  }
+
+  protected skipCeCopy(): string {
+    const t = this.tape();
+    if (t.kind === 'waiting') return 'Waiting for today’s open. Skip CE until quotes print an open.';
+    if (t.kind === 'quiet') return 'No overnight gap up. Skip CE.';
+    if (t.kind === 'faded') return `${t.gappedUp} gapped up, none holding the open. Skip CE.`;
+    return 'No gap-up name holding the open at ≥ 0.5%. Skip CE.';
+  }
+
+  protected skipPeCopy(): string {
+    const t = this.tape();
+    if (t.kind === 'waiting') return 'Waiting for today’s open. Skip PE until quotes print an open.';
+    if (t.kind === 'quiet') return 'No overnight gap down. Skip PE.';
+    if (t.kind === 'faded') return `${t.gappedDown} gapped down, none holding the open. Skip PE.`;
+    return 'No gap-down name holding the open at ≥ 0.5%. Skip PE.';
+  }
 
   ngOnInit(): void {
     void this.angel.refresh();

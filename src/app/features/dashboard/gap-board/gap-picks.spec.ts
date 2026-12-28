@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { GapRow, continuationOf, pickStocks } from './gap-picks';
+import {
+  GapRow,
+  continuationOf,
+  diagnoseTape,
+  emptyTableCopy,
+  pickStocks,
+  tapeHeadline,
+} from './gap-picks';
 
 function row(
   partial: Partial<GapRow> & { id: string; open: number; prevClose: number; last: number; side: GapRow['side'] },
@@ -51,5 +58,50 @@ describe('gap picks', () => {
       row({ id: 'INFY', side: 'down', open: 1100, prevClose: 1200, last: 1090 }),
     ]);
     expect(picks.down.map((r) => r.id)).toEqual(['INFY']);
+  });
+
+  it('empty lists: faded means stocks moved, waiting means feed, quiet means flat', () => {
+    const fadedRows = [row({ id: 'TCS', side: 'down', open: 3000, prevClose: 3120, last: 3010 })];
+    const faded = diagnoseTape({
+      connected: true,
+      stocks: fadedRows,
+      picks: pickStocks(fadedRows),
+    });
+    expect(faded.kind).toBe('faded');
+    expect(tapeHeadline(faded)).toMatch(/Stocks did move/);
+    expect(emptyTableCopy(faded, 'down', false)).toMatch(/Show all gaps/);
+
+    const waitRows: GapRow[] = [
+      {
+        id: 'INFY',
+        symbol: 'INFY',
+        label: 'INFY',
+        kind: 'stock',
+        exchange: 'NSE',
+        open: null,
+        prevClose: 1500,
+        last: 1540,
+        gapPts: null,
+        gapPct: null,
+        side: 'wait',
+        filled: false,
+      },
+    ];
+    const waiting = diagnoseTape({
+      connected: true,
+      stocks: waitRows,
+      picks: pickStocks(waitRows),
+    });
+    expect(waiting.kind).toBe('waiting');
+    expect(tapeHeadline(waiting)).toMatch(/not the same as no stocks moving/);
+
+    const quietRows = [row({ id: 'SBIN', side: 'flat', open: 800, prevClose: 800, last: 801 })];
+    const quiet = diagnoseTape({
+      connected: true,
+      stocks: quietRows,
+      picks: pickStocks(quietRows),
+    });
+    expect(quiet.kind).toBe('quiet');
+    expect(emptyTableCopy(quiet, 'up', false)).toMatch(/tape is flat/);
   });
 });

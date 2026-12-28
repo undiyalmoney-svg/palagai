@@ -129,3 +129,78 @@ export function pickStocks(rows: GapRow[], minGapPct = MIN_GAP_PCT): GapPicks {
 export function emptyPicks(): GapPicks {
   return { up: [], down: [], minGapPct: MIN_GAP_PCT };
 }
+
+export type TapeKind = 'disconnected' | 'waiting' | 'faded' | 'quiet' | 'picks';
+
+export interface TapeTally {
+  kind: TapeKind;
+  stocks: number;
+  waiting: number;
+  gappedUp: number;
+  gappedDown: number;
+  holdingUp: number;
+  holdingDown: number;
+}
+
+/**
+ * Empty CE/PE tables are not always a quiet tape.
+ * waiting = quotes have no open yet; faded = names gapped then lost the open; quiet = flat open.
+ */
+export function diagnoseTape(opts: {
+  connected: boolean;
+  needTotp?: boolean;
+  stocks: GapRow[];
+  picks: GapPicks;
+}): TapeTally {
+  const connected = opts.connected && !opts.needTotp;
+  const stocks = (opts.stocks || []).filter((r) => r.kind !== 'index');
+  const waiting = stocks.filter((r) => r.side === 'wait').length;
+  const gappedUp = stocks.filter((r) => r.side === 'up').length;
+  const gappedDown = stocks.filter((r) => r.side === 'down').length;
+  const holdingUp = opts.picks?.up?.length || 0;
+  const holdingDown = opts.picks?.down?.length || 0;
+  let kind: TapeKind = 'quiet';
+  if (!connected) kind = 'disconnected';
+  else if (stocks.length === 0 || (waiting === stocks.length && stocks.length > 0)) kind = 'waiting';
+  else if (holdingUp > 0 || holdingDown > 0) kind = 'picks';
+  else if (gappedUp + gappedDown > 0) kind = 'faded';
+  return {
+    kind,
+    stocks: stocks.length,
+    waiting,
+    gappedUp,
+    gappedDown,
+    holdingUp,
+    holdingDown,
+  };
+}
+
+export function tapeHeadline(t: TapeTally): string {
+  switch (t.kind) {
+    case 'disconnected':
+      return 'Angel One is not connected. Empty lists are a feed issue, not a quiet tape.';
+    case 'waiting':
+      return 'Waiting for today’s open. Quotes have no open yet — this is not the same as no stocks moving.';
+    case 'faded':
+      return `${t.gappedUp} gapped up, ${t.gappedDown} gapped down — none still hold the open at ≥ 0.5%. Stocks did move; skip CE/PE.`;
+    case 'quiet':
+      return 'Nifty 50 opened with no overnight gap (open vs previous close). No names to list.';
+    case 'picks':
+      return `${t.holdingUp} CE pick${t.holdingUp === 1 ? '' : 's'}, ${t.holdingDown} PE pick${t.holdingDown === 1 ? '' : 's'} still holding the open.`;
+  }
+}
+
+export function emptyTableCopy(t: TapeTally, side: 'up' | 'down', showAll: boolean): string {
+  const label = side === 'up' ? 'gap-up' : 'gap-down';
+  if (t.kind === 'disconnected') return 'Connect Angel One first.';
+  if (t.kind === 'waiting') return 'Waiting for today’s open — not a quiet tape yet.';
+  if (t.kind === 'quiet') return `No ${label} names. The tape is flat, not broken.`;
+  if (!showAll && t.kind === 'faded') {
+    const n = side === 'up' ? t.gappedUp : t.gappedDown;
+    return n
+      ? `${n} ${label} name${n === 1 ? '' : 's'} faded off the open. Tap Show all gaps.`
+      : `No ${label} names holding the open at ≥ 0.5%.`;
+  }
+  if (showAll) return `No ${label} stocks — open did not print on that side.`;
+  return `No ${label} names holding the open at ≥ 0.5%.`;
+}

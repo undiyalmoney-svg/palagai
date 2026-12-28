@@ -22,6 +22,17 @@ export interface GapView {
   indices: GapSides;
   stocks: GapSides;
   picks?: GapPicks;
+  summary?: {
+    stocks: number;
+    quoted: number;
+    waiting: number;
+    gappedUp: number;
+    gappedDown: number;
+    holdingUp: number;
+    holdingDown: number;
+    missingTokens: number;
+    kind: string;
+  };
 }
 
 const emptySides = (): GapSides => ({ up: [], down: [], rest: [] });
@@ -65,6 +76,7 @@ export class GapApiService {
           res?.picks && Array.isArray(res.picks.up) && Array.isArray(res.picks.down)
             ? res.picks
             : undefined,
+        summary: res?.summary,
       };
       this.view.set(next);
       this.note.set(next.message || '');
