@@ -71,6 +71,27 @@ export class PaperLabComponent implements OnInit, OnDestroy {
     return bag?.expiries?.length ? bag.expiries : snap.expiries || [];
   });
 
+  /** ATM plus five strikes above and five below, with CE and PE. */
+  protected readonly chainRows = computed(() => {
+    const snap = this.chain();
+    const rows = [...(snap?.rows || [])].sort((a, b) => a.strike - b.strike);
+    if (!rows.length) return [];
+    const atm = snap?.atm;
+    let at = atm != null ? rows.findIndex((r) => r.strike === atm) : -1;
+    if (at < 0) {
+      const px = Number(snap?.spot);
+      if (px > 0) {
+        at = rows.reduce(
+          (best, row, i) => (Math.abs(row.strike - px) < Math.abs(rows[best].strike - px) ? i : best),
+          0,
+        );
+      } else {
+        at = Math.floor(rows.length / 2);
+      }
+    }
+    return rows.slice(Math.max(0, at - 5), at + 6);
+  });
+
   protected expiryLabel(iso: string): string {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
     if (!m) return iso;

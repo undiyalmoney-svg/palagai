@@ -57,36 +57,24 @@ function flushAngel(http: HttpTestingController): void {
         spot: 25310,
         lotSize: 65,
         atm: 25300,
-        rows: monthly
-          ? [
-              {
-                strike: 25300,
-                ce: { symbol: 'NIFTY30DEC2525300CE', token: '5001', exchange: 'NFO', ltp: 80 },
-                pe: { symbol: 'NIFTY30DEC2525300PE', token: '5002', exchange: 'NFO', ltp: 70 },
-              },
-              {
-                strike: 25400,
-                ce: { symbol: 'NIFTY30DEC2525400CE', token: '5003', exchange: 'NFO', ltp: 40 },
-                pe: null,
-              },
-            ]
-          : [
-              {
-                strike: 25200,
-                ce: { symbol: 'NIFTY02DEC2525200CE', token: '5101', exchange: 'NFO', ltp: 90 },
-                pe: { symbol: 'NIFTY02DEC2525200PE', token: '5102', exchange: 'NFO', ltp: 60 },
-              },
-              {
-                strike: 25300,
-                ce: { symbol: 'NIFTY02DEC2525300CE', token: '5103', exchange: 'NFO', ltp: 75 },
-                pe: { symbol: 'NIFTY02DEC2525300PE', token: '5104', exchange: 'NFO', ltp: 55 },
-              },
-              {
-                strike: 25400,
-                ce: { symbol: 'NIFTY02DEC2525400CE', token: '5105', exchange: 'NFO', ltp: 35 },
-                pe: null,
-              },
-            ],
+        rows: Array.from({ length: 13 }, (_, i) => {
+          const strike = 24700 + i * 100;
+          return {
+            strike,
+            ce: {
+              symbol: `NIFTY${monthly ? '30DEC25' : '02DEC25'}${strike}CE`,
+              token: String(5000 + i),
+              exchange: 'NFO',
+              ltp: Math.max(1, 80 - Math.abs(strike - 25300) / 20),
+            },
+            pe: {
+              symbol: `NIFTY${monthly ? '30DEC25' : '02DEC25'}${strike}PE`,
+              token: String(6000 + i),
+              exchange: 'NFO',
+              ltp: Math.max(1, 70 - Math.abs(strike - 25300) / 25),
+            },
+          };
+        }),
       });
     } else {
       req.flush({ quotes: [] });
@@ -149,9 +137,14 @@ describe('PaperLabComponent', () => {
     flushAngel(http);
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="paper-chain"]')?.textContent).toContain('25200');
-    expect(el.querySelector('[data-testid="paper-chain"]')?.textContent).toContain('25300');
-    expect(el.querySelector('[data-testid="paper-chain"]')?.textContent).toContain('25400');
+    const chainText = el.querySelector('[data-testid="paper-chain"]')?.textContent || '';
+    expect(chainText).toContain('24800');
+    expect(chainText).toContain('25300');
+    expect(chainText).toContain('25800');
+    expect(chainText).not.toContain('24700');
+    expect(chainText).not.toContain('25900');
+    expect(el.querySelector('.pl-chain tr.atm')?.textContent).toContain('25300');
+    expect(el.textContent).toMatch(/ATM ± 5/);
     expect(el.querySelector('select[name="under"]')).toBeNull();
     const periods = el.querySelector('[data-testid="paper-periods"]')!;
     expect(periods.textContent).toMatch(/This week/);
