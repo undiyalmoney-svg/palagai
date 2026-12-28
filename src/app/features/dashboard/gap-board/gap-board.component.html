@@ -28,6 +28,10 @@
     <p class="gb-note">{{ gaps.note() }}</p>
   }
 
+  <p class="gb-tape" [attr.data-kind]="tape().kind" data-testid="gap-tape">
+    {{ tapeLine() }}
+  </p>
+
   <section class="gb-indices" data-testid="gap-indices">
     @for (row of indices(); track row.id) {
       <article class="gb-card" [class]="tone(row)" [attr.data-testid]="'gap-index-' + row.id">
@@ -74,7 +78,7 @@
         <article class="gb-result empty" data-testid="gap-result-ce-empty">
           <p class="gb-kicker">CE</p>
           <h3>None</h3>
-          <p class="gb-px">No gap-up name holding the open at ≥ 0.5%. Skip CE.</p>
+          <p class="gb-px">{{ skipCeCopy() }}</p>
         </article>
       }
 
@@ -102,7 +106,7 @@
         <article class="gb-result empty" data-testid="gap-result-pe-empty">
           <p class="gb-kicker">PE</p>
           <h3>None</h3>
-          <p class="gb-px">No gap-down name holding the open at ≥ 0.5%. Skip PE.</p>
+          <p class="gb-px">{{ skipPeCopy() }}</p>
         </article>
       }
     </div>
@@ -145,7 +149,7 @@
           } @empty {
             <tr>
               <td colspan="6" data-testid="gap-up-empty">
-                {{ showAll() ? 'No gap-up stocks yet.' : 'No gap-up names holding the open at ≥ 0.5%.' }}
+                {{ emptyUp() }}
               </td>
             </tr>
           }
@@ -189,7 +193,7 @@
           } @empty {
             <tr>
               <td colspan="6" data-testid="gap-down-empty">
-                {{ showAll() ? 'No gap-down stocks yet.' : 'No gap-down names holding the open at ≥ 0.5%.' }}
+                {{ emptyDown() }}
               </td>
             </tr>
           }

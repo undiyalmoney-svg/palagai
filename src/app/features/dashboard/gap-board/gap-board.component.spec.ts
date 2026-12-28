@@ -146,6 +146,12 @@ describe('GapBoardComponent', () => {
     expect(el.querySelector('[data-testid="gap-result-pe-empty"]')?.textContent).toMatch(/Skip PE/);
   });
 
+  it('names the tape so empty CE/PE is not mistaken for a quiet market', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="gap-tape"]')?.textContent).toMatch(/CE pick/);
+    expect(el.querySelector('[data-testid="gap-tape"]')?.getAttribute('data-kind')).toBe('picks');
+  });
+
   it('show all gaps reveals names that have faded', () => {
     const el = fixture.nativeElement as HTMLElement;
     const toggle = el.querySelector('[data-testid="gap-toggle-all"]') as HTMLButtonElement;
@@ -153,5 +159,49 @@ describe('GapBoardComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="gap-down-stocks"]')?.textContent).toMatch(/TCS/);
     expect(el.querySelector('[data-testid="gap-down-stocks"]')?.textContent).toMatch(/Fading/);
+  });
+});
+
+describe('GapBoardComponent faded tape', () => {
+  let fixture: ComponentFixture<GapBoardComponent>;
+
+  beforeEach(async () => {
+    const faded: GapView = {
+      ...view,
+      stocks: { up: [], down: view.stocks.down, rest: [] },
+      picks: { up: [], down: [], minGapPct: 0.5 },
+    };
+    await TestBed.configureTestingModule({
+      imports: [GapBoardComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: GapApiService,
+          useValue: {
+            view: signal(faded),
+            busy: signal(false),
+            note: signal(''),
+            refresh: async () => undefined,
+          },
+        },
+        {
+          provide: AngelConnectService,
+          useValue: { refresh: async () => undefined },
+        },
+        {
+          provide: BrokerProfileService,
+          useValue: { selectedId: () => 'mine' },
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(GapBoardComponent);
+    fixture.detectChanges();
+  });
+
+  it('empty lists mean stocks moved then faded, not a broken feed', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="gap-tape"]')?.getAttribute('data-kind')).toBe('faded');
+    expect(el.querySelector('[data-testid="gap-tape"]')?.textContent).toMatch(/Stocks did move/);
+    expect(el.querySelector('[data-testid="gap-down-empty"]')?.textContent).toMatch(/Show all gaps/);
   });
 });
