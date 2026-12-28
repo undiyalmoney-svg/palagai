@@ -168,6 +168,7 @@
         <p class="pl-note">Loading CE/PE…</p>
       } @else {
         <div class="pl-chain-wrap">
+          <p class="pl-note">ATM ± 5 · CE and PE</p>
           <table class="pl-chain" data-testid="paper-chain">
             <thead>
               <tr>
@@ -177,7 +178,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (row of chain()?.rows || []; track row.strike) {
+              @for (row of chainRows(); track row.strike) {
                 <tr [class.atm]="row.strike === chain()?.atm">
                   <td>
                     <button type="button" class="ce" [disabled]="!row.ce?.ltp" (click)="tapLeg(row.strike, 'CE')">
