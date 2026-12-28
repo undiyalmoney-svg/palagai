@@ -6,51 +6,59 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import { PAPER_START_RS } from './paper-lab.store';
 import { PaperLabComponent } from './paper-lab.component';
 
-function heat(symbol: string, ltp: number) {
-  return {
-    status: 'ok',
-    public: true,
-    index: { id: 'NIFTY50', name: 'NIFTY 50', ltp: 1, change: 0, changePct: 0 },
-    session: { ok: true },
-    buckets: [],
-    trends: [],
-    advances: 0,
-    declines: 0,
-    unchanged: 0,
-    trendCounts: {},
-    companies: [{ symbol, ltp }],
-    lastUpdatedAt: '2026-12-28T05:00:00.000Z',
-  };
-}
-
-function flushBoot(http: HttpTestingController): void {
-  for (const req of http.match((r) => r.url.startsWith('/api/heatmap'))) {
-    if (req.request.url.includes('option-chain/underlyings')) {
+function flushAngel(http: HttpTestingController): void {
+  for (const req of http.match((r) => r.url.includes('/angel/paper'))) {
+    if (req.request.url.includes('/search')) {
+      const stock = req.request.params.get('kind') !== 'option';
       req.flush({
         status: 'ok',
-        indices: [{ symbol: 'NIFTY', name: 'NIFTY' }],
-        stocks: [{ symbol: 'RELIANCE', name: 'Reliance' }],
+        connected: true,
+        needTotp: false,
+        message: null,
+        hits: stock
+          ? [
+              { kind: 'stock', symbol: 'TCS', name: 'TCS', exchange: 'NSE', token: '11536', ltp: 3200 },
+              { kind: 'stock', symbol: 'RELIANCE', name: 'Reliance', exchange: 'NSE', token: '2885', ltp: 1400 },
+            ]
+          : [
+              { kind: 'under', symbol: 'NIFTY', name: 'NIFTY', exchange: 'NFO', token: '', ltp: null, under: 'NIFTY' },
+              {
+                kind: 'option',
+                symbol: 'NIFTY30DEC2525300CE',
+                name: 'NIFTY 25300 CE',
+                exchange: 'NFO',
+                token: '5001',
+                ltp: 80,
+                right: 'CE',
+                strike: 25300,
+                expiry: '2025-12-30',
+                lotSize: 65,
+                under: 'NIFTY',
+              },
+            ],
       });
-    } else if (req.request.url.includes('option-chain')) {
+    } else if (req.request.url.includes('/chain')) {
       req.flush({
         status: 'ok',
+        connected: true,
+        needTotp: false,
+        message: null,
         symbol: 'NIFTY',
-        expiry: '2026-12-29',
-        expiries: ['2026-12-29'],
-        spot: 25300,
+        expiry: '2025-12-30',
+        expiries: ['2025-12-30'],
+        spot: 25310,
         lotSize: 65,
         atm: 25300,
         rows: [
           {
             strike: 25300,
-            ce: { symbol: 'NIFTY26DEC25300CE', ltp: 80 },
-            pe: { symbol: 'NIFTY26DEC25300PE', ltp: 70 },
+            ce: { symbol: 'NIFTY30DEC2525300CE', token: '5001', exchange: 'NFO', ltp: 80 },
+            pe: { symbol: 'NIFTY30DEC2525300PE', token: '5002', exchange: 'NFO', ltp: 70 },
           },
         ],
-        warning: 'Paper premium from the underlying last, not a live option last.',
       });
     } else {
-      req.flush(heat('RELIANCE', 1400));
+      req.flush({ quotes: [] });
     }
   }
 }
@@ -60,7 +68,7 @@ describe('PaperLabComponent', () => {
     localStorage.clear();
   });
 
-  it('shows stocks, reset, and an option chain without Discover or Performance', async () => {
+  it('searches Angel One stocks and options from the search box, with no Kite dropdown', async () => {
     TestBed.configureTestingModule({
       imports: [PaperLabComponent],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -69,26 +77,60 @@ describe('PaperLabComponent', () => {
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
     await Promise.resolve();
-    flushBoot(http);
+    flushAngel(http);
     await fixture.whenStable();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.textContent).toContain('No open positions.');
+    expect(el.textContent).toMatch(/Angel One/);
+    expect(el.textContent).not.toMatch(/Kite/);
     expect(el.textContent).not.toMatch(/Discover/);
     expect(el.textContent).not.toMatch(/Performance/);
+    expect(el.querySelector('select[name="stock"]')).toBeNull();
+    expect(el.querySelector('select[name="under"]')).toBeNull();
     expect(el.querySelector('[data-testid="paper-reset"]')).toBeTruthy();
     expect(el.textContent).toMatch(new RegExp(`₹${PAPER_START_RS.toLocaleString('en-IN')}`));
+
+    const stockSearch = el.querySelector<HTMLInputElement>('[data-testid="paper-stock-search"]')!;
+    stockSearch.dispatchEvent(new Event('focus'));
+    stockSearch.value = 'TCS';
+    stockSearch.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    flushAngel(http);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const tcs = Array.from(el.querySelectorAll('[data-testid="paper-stock-hits"] button')).find((b) =>
+      b.textContent?.includes('TCS'),
+    ) as HTMLButtonElement;
+    expect(tcs).toBeTruthy();
+    tcs.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    fixture.detectChanges();
     el.querySelector<HTMLButtonElement>('[data-testid="paper-stock-buy"]')!.click();
     fixture.detectChanges();
-    expect(el.textContent).toMatch(/RELIANCE/);
-    const opt = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Options');
-    opt!.click();
+    expect(el.textContent).toMatch(/TCS/);
+
+    Array.from(el.querySelectorAll('button'))
+      .find((b) => b.textContent?.trim() === 'Options')!
+      .click();
     fixture.detectChanges();
     await Promise.resolve();
-    flushBoot(http);
+    flushAngel(http);
     await fixture.whenStable();
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="paper-chain"]')?.textContent).toContain('25300');
-    expect(el.querySelector('[data-testid="paper-add"]')).toBeNull();
+    expect(el.querySelector('select[name="under"]')).toBeNull();
+    expect(el.querySelector('[data-testid="paper-expiries"]')).toBeTruthy();
+
+    const underSearch = el.querySelector<HTMLInputElement>('[data-testid="paper-under-search"]')!;
+    underSearch.dispatchEvent(new Event('focus'));
+    underSearch.value = 'NIFTY25300CE';
+    underSearch.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    flushAngel(http);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="paper-under-hits"]')?.textContent).toMatch(/25300 CE/);
   });
 });
