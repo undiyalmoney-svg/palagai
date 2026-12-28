@@ -1,16 +1,5 @@
 <div class="hm" data-testid="heatmap-page">
-  <header class="hm-top">
-    <a class="hm-icon-btn" [routerLink]="signedIn() ? '/dashboard' : '/login'" aria-label="Back">
-      <app-pg-icon name="chevron-left" [size]="22" />
-    </a>
-    <h1>Index Heatmap</h1>
-    <button type="button" class="hm-icon-btn" aria-label="About heatmap">
-      <app-pg-icon name="info" [size]="20" />
-    </button>
-    <button type="button" class="hm-icon-btn" aria-label="More">
-      <app-pg-icon name="more-vertical" [size]="20" />
-    </button>
-  </header>
+  <p class="hm-kicker">Index Heatmap</p>
 
   <section class="hm-filter">
     <span class="hm-label">Filter</span>
@@ -72,7 +61,12 @@
   } @else {
     <div class="hm-grid">
       @for (row of tiles(); track row.symbol) {
-        <a class="hm-tile" [attr.data-bucket]="tileTone(row)" [routerLink]="['/paper']" [queryParams]="{ buy: row.symbol }">
+        <a
+          class="hm-tile"
+          [attr.data-bucket]="tileTone(row)"
+          [routerLink]="['/dashboard/paper']"
+          [queryParams]="{ kind: 'stock', buy: row.symbol }"
+        >
           <span class="hm-sym">{{ row.symbol }}</span>
           <strong>{{ formatPct(row.changePct) }}</strong>
         </a>
@@ -105,7 +99,7 @@
             @for (row of tableRows(); track row.symbol) {
               <tr>
                 <td>
-                  <a [routerLink]="['/paper']" [queryParams]="{ buy: row.symbol }">{{ row.symbol }}</a>
+                  <a [routerLink]="['/dashboard/paper']" [queryParams]="{ kind: 'stock', buy: row.symbol }">{{ row.symbol }}</a>
                 </td>
                 <td class="num">{{ formatPx(row.ltp) }}</td>
                 <td class="num" [class.up]="(row.changePct ?? 0) > 0" [class.down]="(row.changePct ?? 0) < 0">
@@ -120,15 +114,4 @@
       </div>
     </section>
   }
-
-  <nav class="hm-foot">
-    <a class="on">
-      <app-pg-icon name="grid" [size]="18" />
-      Heatmap
-    </a>
-    <a routerLink="/paper">
-      <app-pg-icon name="activity" [size]="18" />
-      Paper Lab
-    </a>
-  </nav>
 </div>

@@ -116,6 +116,30 @@ describe('HeatmapApiService', () => {
     expect(body.index.name).toBe('NIFTY BANK');
     http.verify();
   });
+
+  it('loads a public option chain without a site token', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), HeatmapApiService],
+    });
+    const api = TestBed.inject(HeatmapApiService);
+    const http = TestBed.inject(HttpTestingController);
+    const pending = api.optionChain('NIFTY');
+    const req = http.expectOne('/api/heatmap/option-chain?symbol=NIFTY');
+    expect(req.request.headers.has('Authorization')).toBe(false);
+    req.flush({
+      status: 'ok',
+      symbol: 'NIFTY',
+      expiry: '2026-12-29',
+      expiries: ['2026-12-29'],
+      spot: 25300,
+      lotSize: 65,
+      atm: 25300,
+      rows: [],
+    });
+    const body = await pending;
+    expect(body.lotSize).toBe(65);
+    http.verify();
+  });
 });
 
 describe('HeatmapPageComponent', () => {
