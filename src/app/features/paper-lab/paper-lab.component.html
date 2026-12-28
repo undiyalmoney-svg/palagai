@@ -1,7 +1,14 @@
 <div class="pl" data-testid="paper-lab">
   <p class="pl-banner">
-    Paper only — no Angel or Kite order. Stocks and CE/PE on Nifty 50, Bank Nifty and Sensex.
+    Paper only — Angel One search and last prices, no live order.
   </p>
+
+  @if (needTotp() || connectNote()) {
+    <p class="pl-banner" data-testid="paper-angel-note" [attr.data-tone]="needTotp() ? 'down' : null">
+      {{ connectNote() || 'Connect Angel One first.' }}
+      <a routerLink="/dashboard/angel">Open Angel</a>
+    </p>
+  }
 
   <section class="pl-card" data-testid="paper-portfolio">
     <div class="pl-card-top">
@@ -40,13 +47,42 @@
 
   @if (kind() === 'stock') {
     <section class="pl-ticket" data-testid="paper-stock">
-      <label>
-        Name
-        <select [ngModel]="stockName()" (ngModelChange)="pickStock($event)" name="stock">
-          @for (row of stocks(); track row.symbol) {
-            <option [value]="row.symbol">{{ row.symbol }}</option>
-          }
-        </select>
+      <label class="pl-search">
+        Search stock
+        <input
+          type="search"
+          name="stockSearch"
+          data-testid="paper-stock-search"
+          [ngModel]="stockQuery()"
+          (ngModelChange)="typeStock($event)"
+          (focus)="openStockMenu($event)"
+          (blur)="closeStockMenu()"
+          (keydown.enter)="enterStock($event)"
+          placeholder="Type RELIANCE, TCS…"
+          autocomplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          [attr.aria-expanded]="stockMenu()"
+        />
+        @if (stockMenu()) {
+          <ul class="pl-hits" role="listbox" data-testid="paper-stock-hits">
+            @for (row of stockHits(); track row.token || row.symbol) {
+              <li>
+                <button type="button" (mousedown)="pickStock(row, $event)">
+                  <b>{{ row.symbol }}</b>
+                  <small>
+                    {{ row.name }}
+                    @if (row.ltp != null) {
+                      · ₹{{ rupee(row.ltp) }}
+                    }
+                  </small>
+                </button>
+              </li>
+            } @empty {
+              <li class="pl-hits-empty">Type a name to search Angel One.</li>
+            }
+          </ul>
+        }
       </label>
       <label>
         Qty
@@ -59,22 +95,61 @@
     </section>
   } @else {
     <section class="pl-ticket" data-testid="paper-options">
-      <label>
-        Underlying
-        <select [ngModel]="under()" (ngModelChange)="pickUnder($event)" name="under">
-          @for (row of unders(); track row.symbol) {
-            <option [value]="row.symbol">{{ row.name || row.symbol }}</option>
-          }
-        </select>
+      <label class="pl-search">
+        Search option
+        <input
+          type="search"
+          name="underSearch"
+          data-testid="paper-under-search"
+          [ngModel]="underQuery()"
+          (ngModelChange)="typeUnder($event)"
+          (focus)="openUnderMenu($event)"
+          (blur)="closeUnderMenu()"
+          (keydown.enter)="enterUnder($event)"
+          placeholder="Type NIFTY, RELIANCE 1400 CE…"
+          autocomplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          [attr.aria-expanded]="underMenu()"
+        />
+        @if (underMenu()) {
+          <ul class="pl-hits" role="listbox" data-testid="paper-under-hits">
+            @for (row of underHits(); track row.token || row.symbol) {
+              <li>
+                <button type="button" (mousedown)="pickUnderHit(row, $event)">
+                  <b>{{ row.kind === 'option' ? row.name : row.symbol }}</b>
+                  <small>
+                    @if (row.kind === 'under') {
+                      Option chain
+                    } @else {
+                      {{ row.symbol }}
+                      @if (row.ltp != null) {
+                        · ₹{{ rupee(row.ltp) }}
+                      }
+                    }
+                  </small>
+                </button>
+              </li>
+            } @empty {
+              <li class="pl-hits-empty">Type NIFTY or a CE/PE to search Angel One.</li>
+            }
+          </ul>
+        }
       </label>
-      <label>
-        Expiry
-        <select [ngModel]="expiry()" (ngModelChange)="pickExpiry($event)" name="expiry">
-          @for (day of chain()?.expiries || []; track day) {
-            <option [value]="day">{{ day }}</option>
+      @if (chain()?.periods?.length) {
+        <div class="pl-periods" data-testid="paper-periods" role="tablist" aria-label="Option expiry period">
+          @for (p of chain()!.periods!; track p.id) {
+            <button type="button" [class.on]="period() === p.id" (click)="pickPeriod(p.id)">{{ p.label }}</button>
           }
-        </select>
-      </label>
+        </div>
+      }
+      @if (periodExpiries().length) {
+        <div class="pl-expiries" data-testid="paper-expiries">
+          @for (day of periodExpiries(); track day) {
+            <button type="button" [class.on]="day === expiry()" (click)="pickExpiry(day)">{{ expiryLabel(day) }}</button>
+          }
+        </div>
+      }
       <label>
         Lots
         <input type="number" min="1" [ngModel]="lots()" (ngModelChange)="lots.set(+$event)" name="lots" />
@@ -147,7 +222,7 @@
   } @else {
     <div class="pl-empty" data-testid="paper-empty">
       <h2>No open positions.</h2>
-      <p>Buy a stock or tap a CE / PE premium.</p>
+      <p>Search a stock or a CE / PE, then paper buy.</p>
     </div>
   }
 

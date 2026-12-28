@@ -14,6 +14,8 @@ export interface PaperPosition {
   strike?: number;
   expiry?: string;
   under?: string;
+  token?: string;
+  exchange?: string;
 }
 
 export interface PaperBook {
@@ -37,6 +39,8 @@ export interface PaperFill {
   strike?: number;
   expiry?: string;
   under?: string;
+  token?: string;
+  exchange?: string;
 }
 
 const KEY = 'palagai_paper_lab_v2';
@@ -62,6 +66,8 @@ function asPos(raw: Partial<PaperPosition>): PaperPosition | null {
     strike: Number(raw.strike) || undefined,
     expiry: raw.expiry || undefined,
     under: raw.under || undefined,
+    token: raw.token || undefined,
+    exchange: raw.exchange || undefined,
   };
 }
 
@@ -154,6 +160,8 @@ export class PaperLabStore {
       strike: fill.strike,
       expiry: fill.expiry,
       under: fill.under,
+      token: fill.token,
+      exchange: fill.exchange,
     };
     if (hit >= 0) {
       const p = positions[hit]!;
