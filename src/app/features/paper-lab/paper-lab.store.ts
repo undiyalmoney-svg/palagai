@@ -197,6 +197,34 @@ export class PaperLabStore {
     return true;
   }
 
+  closeOne(symbol: string): boolean {
+    const held = this.book().positions.find((p) => p.symbol === String(symbol || '').toUpperCase().trim());
+    if (!held) {
+      this.note.set('No paper long to close.');
+      return false;
+    }
+    const px = this.quotes()[held.symbol] ?? held.avg;
+    return this.sell(held.symbol, held.qty, px);
+  }
+
+  exitAll(): number {
+    const cur = this.book();
+    if (!cur.positions.length) {
+      this.note.set('No open positions.');
+      return 0;
+    }
+    let cash = cur.cashRs;
+    const quotes = this.quotes();
+    for (const p of cur.positions) {
+      const px = quotes[p.symbol] ?? p.avg;
+      cash += p.qty * px;
+    }
+    const n = cur.positions.length;
+    this.commit({ cashRs: cash, positions: [] });
+    this.note.set(`Exited ${n} paper position${n === 1 ? '' : 's'}.`);
+    return n;
+  }
+
   private commit(next: PaperBook): void {
     this.book.set(next);
     if (typeof localStorage === 'undefined') return;

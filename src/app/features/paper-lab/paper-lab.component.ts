@@ -20,6 +20,7 @@ export class PaperLabComponent implements OnInit, OnDestroy {
   private readonly profiles = inject(BrokerProfileService);
   protected readonly paper = inject(PaperLabStore);
 
+  protected readonly desk = signal<'order' | 'positions'>('order');
   protected readonly kind = signal<PaperKind>('stock');
   protected readonly stockQuery = signal('');
   protected readonly stockMenu = signal(false);
@@ -251,6 +252,14 @@ export class PaperLabComponent implements OnInit, OnDestroy {
     this.ticketPx.set(this.paper.quotes()[symbol] ?? held.avg);
     this.side.set('sell');
     this.sheetOpen.set(true);
+  }
+
+  protected closeOne(symbol: string): void {
+    this.paper.closeOne(symbol);
+  }
+
+  protected exitAll(): void {
+    this.paper.exitAll();
   }
 
   protected closeSheet(): void {

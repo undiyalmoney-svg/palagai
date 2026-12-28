@@ -40,6 +40,17 @@
     </form>
   </section>
 
+  <div class="pl-kind" role="tablist" data-testid="paper-desk">
+    <button type="button" [class.on]="desk() === 'order'" (click)="desk.set('order')">Place order</button>
+    <button type="button" [class.on]="desk() === 'positions'" (click)="desk.set('positions')">
+      Positions
+      @if (paper.book().positions.length) {
+        ({{ paper.book().positions.length }})
+      }
+    </button>
+  </div>
+
+  @if (desk() === 'order') {
   <div class="pl-kind" role="tablist">
     <button type="button" [class.on]="kind() === 'stock'" (click)="setKind('stock')">Stocks</button>
     <button type="button" [class.on]="kind() === 'option'" (click)="setKind('option')">Options</button>
@@ -199,32 +210,44 @@
       }
     </section>
   }
-
-  @if (paper.book().positions.length) {
-    <ul class="pl-list" data-testid="paper-positions">
-      @for (row of paper.book().positions; track row.symbol) {
-        <li>
-          <button type="button" (click)="openSell(row.symbol)">
-            <span>
-              <b>{{ labelOf(row.symbol) }}</b>
-              <small>
-                {{ row.kind === 'option' ? (row.lots || 1) + ' lot' : row.qty }}
-                @ ₹{{ rupee(row.avg) }}
-              </small>
-            </span>
-            <span [attr.data-tone]="pnlOf(row.symbol, row.qty, row.avg) >= 0 ? 'up' : 'down'">
-              {{ ltpOf(row.symbol) == null ? '—' : ('₹' + rupee(ltpOf(row.symbol)!)) }}
-              <small>{{ pnlOf(row.symbol, row.qty, row.avg) >= 0 ? '+' : '' }}₹{{ rupee(pnlOf(row.symbol, row.qty, row.avg)) }}</small>
-            </span>
-          </button>
-        </li>
-      }
-    </ul>
   } @else {
-    <div class="pl-empty" data-testid="paper-empty">
-      <h2>No open positions.</h2>
-      <p>Search a stock or a CE / PE, then paper buy.</p>
-    </div>
+    <section class="pl-ticket" data-testid="paper-positions-pane">
+      @if (paper.book().positions.length) {
+        <button type="button" class="pl-exit-all" data-testid="paper-exit-all" (click)="exitAll()">
+          Exit all
+        </button>
+        <ul class="pl-list" data-testid="paper-positions">
+          @for (row of paper.book().positions; track row.symbol) {
+            <li>
+              <div>
+                <b>{{ labelOf(row.symbol) }}</b>
+                <small>
+                  {{ row.kind === 'option' ? (row.lots || 1) + ' lot' : row.qty }}
+                  @ ₹{{ rupee(row.avg) }}
+                </small>
+              </div>
+              <div>
+                <span [attr.data-tone]="pnlOf(row.symbol, row.qty, row.avg) >= 0 ? 'up' : 'down'">
+                  {{ ltpOf(row.symbol) == null ? '—' : ('₹' + rupee(ltpOf(row.symbol)!)) }}
+                  <small>{{ pnlOf(row.symbol, row.qty, row.avg) >= 0 ? '+' : '' }}₹{{ rupee(pnlOf(row.symbol, row.qty, row.avg)) }}</small>
+                </span>
+                <div class="pl-pos-actions">
+                  <button type="button" class="pl-sell-qty" (click)="openSell(row.symbol)">Sell qty</button>
+                  <button type="button" class="pl-close-one" data-testid="paper-close-one" (click)="closeOne(row.symbol)">
+                    Close
+                  </button>
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="pl-empty" data-testid="paper-empty">
+          <h2>No open positions.</h2>
+          <p>Place an order, then close one or exit all here.</p>
+        </div>
+      }
+    </section>
   }
 
   @if (paper.note()) {

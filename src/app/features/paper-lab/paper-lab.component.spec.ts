@@ -100,7 +100,9 @@ describe('PaperLabComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.textContent).toContain('No open positions.');
+    expect(el.querySelector('[data-testid="paper-desk"]')?.textContent).toMatch(/Place order/);
+    expect(el.querySelector('[data-testid="paper-desk"]')?.textContent).toMatch(/Positions/);
+    expect(el.querySelector('[data-testid="paper-empty"]')).toBeNull();
     expect(el.textContent).toMatch(/Angel One/);
     expect(el.textContent).not.toMatch(/Kite/);
     expect(el.textContent).not.toMatch(/Discover/);
@@ -127,7 +129,25 @@ describe('PaperLabComponent', () => {
     fixture.detectChanges();
     el.querySelector<HTMLButtonElement>('[data-testid="paper-stock-buy"]')!.click();
     fixture.detectChanges();
-    expect(el.textContent).toMatch(/TCS/);
+    expect(el.querySelector('[data-testid="paper-desk"]')?.textContent).toMatch(/Positions\s*\(1\)/);
+    (
+      Array.from(el.querySelectorAll('[data-testid="paper-desk"] button')).find((b) =>
+        b.textContent?.includes('Positions'),
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="paper-positions"]')?.textContent).toMatch(/TCS/);
+    expect(el.querySelector('[data-testid="paper-exit-all"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="paper-close-one"]')?.textContent).toMatch(/Close/);
+    el.querySelector<HTMLButtonElement>('[data-testid="paper-close-one"]')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="paper-empty"]')?.textContent).toMatch(/No open positions/);
+    (
+      Array.from(el.querySelectorAll('[data-testid="paper-desk"] button')).find((b) =>
+        b.textContent?.includes('Place order'),
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
 
     Array.from(el.querySelectorAll('button'))
       .find((b) => b.textContent?.trim() === 'Options')!

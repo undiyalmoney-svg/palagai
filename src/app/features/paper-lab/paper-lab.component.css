@@ -349,25 +349,65 @@
   color: var(--pg-muted);
 }
 
+.pl-exit-all {
+  width: 100%;
+  min-height: 42px;
+  border: 0;
+  border-radius: 12px;
+  background: #9f1239;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .pl-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.pl-list button {
-  width: 100%;
+.pl-list li {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 0.75rem;
   padding: 0.85rem 0.15rem;
-  border: 0;
   border-bottom: 1px solid var(--pg-line);
-  background: none;
+}
+
+.pl-list li > div:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+.pl-pos-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.pl-sell-qty,
+.pl-close-one {
+  min-height: 34px;
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: 999px;
   font: inherit;
-  color: inherit;
-  text-align: left;
+  font-weight: 700;
   cursor: pointer;
+}
+
+.pl-sell-qty {
+  background: var(--pg-bg-elevated);
+  color: inherit;
+  border: 1px solid var(--pg-line);
+}
+
+.pl-close-one {
+  background: #9f1239;
+  color: #fff;
 }
 
 .pl-list b,
