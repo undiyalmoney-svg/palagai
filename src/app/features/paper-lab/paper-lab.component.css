@@ -204,13 +204,13 @@
 }
 
 .pl-periods {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 0.4rem;
+  scroll-margin-top: 5.5rem;
 }
 
 .pl-periods button {
-  flex: 1 1 6.5rem;
   min-height: 36px;
   padding: 0 0.7rem;
   border: 1px solid var(--pg-line);
@@ -228,10 +228,22 @@
   color: #fff;
 }
 
+@media (min-width: 640px) {
+  .pl-periods {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .pl-periods button {
+    flex: 1 1 6.5rem;
+  }
+}
+
 .pl-expiries {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
+  scroll-margin-top: 5.5rem;
 }
 
 .pl-expiries button {
