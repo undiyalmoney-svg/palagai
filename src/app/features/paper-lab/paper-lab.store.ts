@@ -1,0 +1,127 @@
+import { Injectable, computed, signal } from '@angular/core';
+
+export interface PaperPosition {
+  symbol: string;
+  qty: number;
+  avg: number;
+}
+
+export interface PaperBook {
+  cashRs: number;
+  positions: PaperPosition[];
+}
+
+export interface PaperQuote {
+  symbol: string;
+  ltp: number | null;
+}
+
+const KEY = 'palagai_paper_lab_v1';
+export const PAPER_START_RS = 100_000;
+
+function emptyBook(): PaperBook {
+  return { cashRs: PAPER_START_RS, positions: [] };
+}
+
+function load(): PaperBook {
+  if (typeof localStorage === 'undefined') return emptyBook();
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return emptyBook();
+    const parsed = JSON.parse(raw) as PaperBook;
+    if (!Number.isFinite(parsed.cashRs)) return emptyBook();
+    return {
+      cashRs: parsed.cashRs,
+      positions: Array.isArray(parsed.positions) ? parsed.positions.filter((p) => p.qty > 0) : [],
+    };
+  } catch {
+    return emptyBook();
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class PaperLabStore {
+  readonly book = signal<PaperBook>(emptyBook());
+  readonly quotes = signal<Record<string, number>>({});
+  readonly note = signal('');
+
+  readonly investedRs = computed(() =>
+    this.book().positions.reduce((sum, p) => sum + p.qty * p.avg, 0),
+  );
+  readonly mtmRs = computed(() =>
+    this.book().positions.reduce((sum, p) => {
+      const ltp = this.quotes()[p.symbol] ?? p.avg;
+      return sum + p.qty * ltp;
+    }, 0),
+  );
+  readonly unrealisedRs = computed(() => this.mtmRs() - this.investedRs());
+  readonly totalRs = computed(() => this.book().cashRs + this.mtmRs());
+  readonly availableRs = computed(() => this.book().cashRs);
+
+  hydrate(): void {
+    this.book.set(load());
+  }
+
+  setQuotes(rows: PaperQuote[]): void {
+    const next: Record<string, number> = {};
+    for (const row of rows) {
+      if (row.ltp != null && row.ltp > 0) next[row.symbol] = row.ltp;
+    }
+    this.quotes.set(next);
+  }
+
+  buy(symbol: string, qty: number, px: number): boolean {
+    const name = String(symbol || '').toUpperCase().trim();
+    const q = Math.floor(qty);
+    if (!name || q < 1 || !(px > 0)) {
+      this.note.set('Need a name, quantity and last price.');
+      return false;
+    }
+    const cost = q * px;
+    const cur = this.book();
+    if (cur.cashRs < cost) {
+      this.note.set('Not enough paper cash.');
+      return false;
+    }
+    const positions = [...cur.positions];
+    const hit = positions.findIndex((p) => p.symbol === name);
+    if (hit >= 0) {
+      const p = positions[hit]!;
+      const avg = (p.avg * p.qty + cost) / (p.qty + q);
+      positions[hit] = { symbol: name, qty: p.qty + q, avg };
+    } else {
+      positions.push({ symbol: name, qty: q, avg: px });
+    }
+    this.commit({ cashRs: cur.cashRs - cost, positions });
+    this.note.set(`Paper bought ${q} ${name} @ ${px.toFixed(2)}`);
+    return true;
+  }
+
+  sell(symbol: string, qty: number, px: number): boolean {
+    const name = String(symbol || '').toUpperCase().trim();
+    const q = Math.floor(qty);
+    if (!name || q < 1 || !(px > 0)) {
+      this.note.set('Need a name, quantity and last price.');
+      return false;
+    }
+    const cur = this.book();
+    const hit = cur.positions.findIndex((p) => p.symbol === name);
+    if (hit < 0 || cur.positions[hit]!.qty < q) {
+      this.note.set('No paper long that large.');
+      return false;
+    }
+    const p = cur.positions[hit]!;
+    const positions = [...cur.positions];
+    if (p.qty === q) positions.splice(hit, 1);
+    else positions[hit] = { ...p, qty: p.qty - q };
+    this.commit({ cashRs: cur.cashRs + q * px, positions });
+    this.note.set(`Paper sold ${q} ${name} @ ${px.toFixed(2)}`);
+    return true;
+  }
+
+  private commit(next: PaperBook): void {
+    this.book.set(next);
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(KEY, JSON.stringify(next));
+  }
+}

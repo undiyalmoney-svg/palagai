@@ -11,16 +11,16 @@ import {
   HeatmapIndexOption,
   HeatmapSnapshot,
   HeatmapTableCol,
-  HeatmapTrendId,
 } from './heatmap.models';
 import {
+  DEFAULT_BUCKETS,
   filterTiles,
+  formatIndexMove,
   formatIstTime,
   formatPct,
   formatPx,
   sortTable,
   sortTiles,
-  strongTrends,
 } from './heatmap.util';
 
 @Component({
@@ -40,7 +40,6 @@ export class HeatmapPageComponent implements OnDestroy {
   protected readonly loading = signal(true);
   protected readonly layout = signal<HeatmapSortMode>('mcap');
   protected readonly bucket = signal<HeatmapBucketId | null>(null);
-  protected readonly trend = signal<HeatmapTrendId | null>(null);
   protected readonly tableCol = signal<HeatmapTableCol>('ltp');
   protected readonly tableDir = signal<'asc' | 'desc'>('desc');
   protected readonly signedIn = signal(false);
@@ -54,24 +53,19 @@ export class HeatmapPageComponent implements OnDestroy {
   protected readonly formatPx = formatPx;
   protected readonly formatPct = formatPct;
   protected readonly formatIstTime = formatIstTime;
+  protected readonly formatIndexMove = formatIndexMove;
 
   protected readonly companies = computed(() => this.snap()?.companies ?? []);
   protected readonly tiles = computed(() =>
-    sortTiles(filterTiles(this.companies(), this.bucket(), this.trend()), this.layout()),
+    sortTiles(filterTiles(this.companies(), this.bucket(), null), this.layout()),
   );
   protected readonly tableRows = computed(() =>
     sortTable(this.companies(), this.tableCol(), this.tableDir()),
   );
-  protected readonly finder = computed(() => strongTrends(this.companies()));
+  protected readonly buckets = DEFAULT_BUCKETS;
   protected readonly indexOptions = computed(
     () => (this.snap()?.indices?.length ? this.snap()!.indices! : this.fallbackIndices),
   );
-  protected readonly sourceLabel = computed(() => {
-    const src = this.snap()?.session?.source || '';
-    if (src.includes('groww') || src.includes('yahoo')) return 'Public feed (Yahoo / Groww)';
-    if (src === 'kite') return 'Kite fallback · rate-limited';
-    return src ? src : 'Public feed';
-  });
   protected readonly indexTone = computed(() => {
     const pct = this.snap()?.index.changePct;
     if (!Number.isFinite(pct as number)) return 'flat';
@@ -98,7 +92,6 @@ export class HeatmapPageComponent implements OnDestroy {
     if (this.indexId() === next) return;
     this.indexId.set(next);
     this.bucket.set(null);
-    this.trend.set(null);
     this.loading.set(true);
     void this.refresh();
   }
@@ -107,17 +100,13 @@ export class HeatmapPageComponent implements OnDestroy {
     this.bucket.update((cur) => (cur === id ? null : id));
   }
 
-  protected toggleTrend(id: HeatmapTrendId): void {
-    this.trend.update((cur) => (cur === id ? null : id));
-  }
-
   protected sortBy(col: HeatmapTableCol): void {
     if (this.tableCol() === col) {
       this.tableDir.update((d) => (d === 'asc' ? 'desc' : 'asc'));
       return;
     }
     this.tableCol.set(col);
-    this.tableDir.set(col === 'symbol' || col === 'trend' ? 'asc' : 'desc');
+    this.tableDir.set(col === 'symbol' ? 'asc' : 'desc');
   }
 
   protected tileTone(row: HeatmapCompany): string {

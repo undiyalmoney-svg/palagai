@@ -1,0 +1,118 @@
+<div class="pl" data-testid="paper-lab">
+  <header class="pl-top">
+    <a class="pl-icon" routerLink="/dashboard" aria-label="Menu">
+      <app-pg-icon name="menu" [size]="22" />
+    </a>
+    <h1>Paper Lab</h1>
+    <a class="pl-icon" routerLink="/heatmap" aria-label="Search heatmap">
+      <app-pg-icon name="search" [size]="20" />
+    </a>
+    <span class="pl-premium">paper</span>
+    <button type="button" class="pl-icon" aria-label="More">
+      <app-pg-icon name="more-vertical" [size]="20" />
+    </button>
+  </header>
+
+  <p class="pl-banner">
+    Paper only — no Angel or Kite order. Heatmap + this book replace a third-party tape.
+  </p>
+
+  <nav class="pl-tabs">
+    <a routerLink="/heatmap">Discover</a>
+    <button type="button" class="on">Positions</button>
+    <button type="button" disabled>Performance</button>
+  </nav>
+
+  <section class="pl-card" data-testid="paper-portfolio">
+    <div class="pl-card-top">
+      <div>
+        <strong>₹{{ rupee(paper.totalRs()) }}</strong>
+        <span>Total Portfolio</span>
+      </div>
+      <div [attr.data-tone]="unrealTone()">
+        <strong>₹{{ rupee(paper.unrealisedRs()) }}</strong>
+        <span>Unrealised P&amp;L</span>
+      </div>
+    </div>
+    <dl>
+      <div>
+        <dt>Available Margin</dt>
+        <dd>₹{{ rupee(paper.availableRs()) }}</dd>
+      </div>
+      <div>
+        <dt>Invested Margin</dt>
+        <dd>₹{{ rupee(paper.investedRs()) }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  @if (paper.book().positions.length) {
+    <ul class="pl-list" data-testid="paper-positions">
+      @for (row of paper.book().positions; track row.symbol) {
+        <li>
+          <button type="button" (click)="openSheet(row.symbol, 'sell')">
+            <span>
+              <b>{{ row.symbol }}</b>
+              <small>{{ row.qty }} @ ₹{{ rupee(row.avg) }}</small>
+            </span>
+            <span [attr.data-tone]="pnlOf(row.symbol, row.qty, row.avg) >= 0 ? 'up' : 'down'">
+              {{ ltpOf(row.symbol) == null ? '—' : ('₹' + rupee(ltpOf(row.symbol)!)) }}
+              <small>{{ pnlOf(row.symbol, row.qty, row.avg) >= 0 ? '+' : '' }}₹{{ rupee(pnlOf(row.symbol, row.qty, row.avg)) }}</small>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="pl-empty" data-testid="paper-empty">
+      <div class="pl-empty-art" aria-hidden="true"></div>
+      <h2>No open positions.</h2>
+      <p>To submit a trade tap on +.</p>
+    </div>
+  }
+
+  @if (paper.note()) {
+    <p class="pl-note">{{ paper.note() }}</p>
+  }
+
+  <button type="button" class="pl-fab" data-testid="paper-add" (click)="openSheet(names()[0] || 'RELIANCE', 'buy')" aria-label="New paper trade">
+    <app-pg-icon name="plus" [size]="22" />
+  </button>
+
+  <nav class="pl-foot">
+    <a routerLink="/heatmap">
+      <app-pg-icon name="grid" [size]="18" />
+      Heatmap
+    </a>
+    <a class="on">
+      <app-pg-icon name="activity" [size]="18" />
+      Paper Lab
+    </a>
+  </nav>
+</div>
+
+@if (sheetOpen()) {
+  <div class="pl-sheet" data-testid="paper-sheet">
+    <button type="button" class="pl-sheet-bg" (click)="closeSheet()" aria-label="Close"></button>
+    <form class="pl-sheet-card" (ngSubmit)="submit()">
+      <h2>{{ side() === 'buy' ? 'Paper buy' : 'Paper sell' }}</h2>
+      <label>
+        Name
+        <select [ngModel]="symbol()" (ngModelChange)="pickSymbol($event)" name="symbol">
+          @for (name of names(); track name) {
+            <option [value]="name">{{ name }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Quantity
+        <input type="number" min="1" [ngModel]="qty()" (ngModelChange)="qty.set(+$event)" name="qty" />
+      </label>
+      <p>Last ₹{{ px() == null ? '—' : rupee(px()!) }}</p>
+      <div class="pl-sheet-actions">
+        <button type="button" (click)="closeSheet()">Cancel</button>
+        <button type="submit" [attr.data-side]="side()">{{ side() === 'buy' ? 'Buy' : 'Sell' }}</button>
+      </div>
+    </form>
+  </div>
+}

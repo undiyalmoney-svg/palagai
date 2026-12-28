@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HeatmapCompany } from './heatmap.models';
-import { filterTiles, formatPct, sortTable, sortTiles, strongTrends } from './heatmap.util';
+import { filterTiles, formatIndexMove, formatPct, sortTable, sortTiles, strongTrends } from './heatmap.util';
 
 function row(partial: Partial<HeatmapCompany> & Pick<HeatmapCompany, 'symbol'>): HeatmapCompany {
   return {
@@ -69,5 +69,10 @@ describe('heatmap util', () => {
     expect(formatPct(1.76)).toBe('+1.76%');
     expect(formatPct(-3.94)).toBe('-3.94%');
     expect(formatPct(null)).toBe('—');
+  });
+
+  it('formats the index point move like Groww', () => {
+    expect(formatIndexMove(67.4, 0.27)).toBe('+67.40 (+0.27%)');
+    expect(formatIndexMove(-87.45, -0.38)).toBe('-87.45 (-0.38%)');
   });
 });

@@ -133,8 +133,10 @@ describe('HeatmapPageComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.textContent).toContain('Index Heatmap');
     expect(el.textContent).toContain('NESTLEIND');
-    expect(el.textContent).toContain('Strong up');
     expect(el.textContent).toContain('MARUTI');
+    expect(el.textContent).toContain('-87.45 (-0.38%)');
+    expect(el.textContent).not.toContain('Strong trends');
+    expect(el.textContent).not.toContain('Free trend finder');
     const chip = Array.from(el.querySelectorAll<HTMLButtonElement>('.hm-chip')).find((b) =>
       b.textContent?.includes('below -3%'),
     );

@@ -9,6 +9,8 @@ import { OrderTestComponent } from './features/dashboard/order-test/order-test.c
 import { GapBoardComponent } from './features/dashboard/gap-board/gap-board.component';
 import { StoryShopComponent } from './features/stories/story-shop.component';
 import { AdminBooksPageComponent } from './features/admin/admin-books-page.component';
+import { HeatmapPageComponent } from './features/heatmap/heatmap-page.component';
+import { PaperLabComponent } from './features/paper-lab/paper-lab.component';
 
 describe('dashboard desk routes', () => {
   const dashboard = routes.find((r) => r.path === 'dashboard');
@@ -44,6 +46,15 @@ describe('dashboard desk routes', () => {
     const gap = children.find((r) => r.path === 'gap');
     expect(gap?.component).toBe(GapBoardComponent);
     expect(gap?.canActivate?.length).toBe(1);
+  });
+
+  it('opens a public heatmap and paper lab so Groww is not required', () => {
+    const heatmap = routes.find((r) => r.path === 'heatmap');
+    expect(heatmap?.redirectTo).toBeUndefined();
+    expect(heatmap?.component).toBe(HeatmapPageComponent);
+    const paper = routes.find((r) => r.path === 'paper');
+    expect(paper?.redirectTo).toBeUndefined();
+    expect(paper?.component).toBe(PaperLabComponent);
   });
 
   it('opens a public stories shop and an admin books page', () => {

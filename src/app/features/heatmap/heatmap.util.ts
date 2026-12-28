@@ -72,12 +72,13 @@ export function formatIstTime(iso: string | null | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return new Intl.DateTimeFormat('en-IN', {
+  const s = new Intl.DateTimeFormat('en-IN', {
     timeZone: 'Asia/Kolkata',
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
   }).format(d);
+  return s.replace(/\s*(am|pm)/i, (_, mer) => ` ${String(mer).toUpperCase()}`);
 }
 
 export function formatPx(n: number | null | undefined): string {
@@ -94,3 +95,19 @@ export function formatPct(n: number | null | undefined, signed = true): string {
   if (v < 0) return `-${body}%`;
   return `${body}%`;
 }
+
+/** Groww index line: +67.40 (+0.27%) */
+export function formatIndexMove(change: number | null | undefined, changePct: number | null | undefined): string {
+  if (!Number.isFinite(change as number) || !Number.isFinite(changePct as number)) return '—';
+  const pts = change as number;
+  const sign = pts > 0 ? '+' : '';
+  return `${sign}${pts.toFixed(2)} (${formatPct(changePct)})`;
+}
+
+export const DEFAULT_BUCKETS: { id: HeatmapBucketId; label: string; tone: string }[] = [
+  { id: 'above-3', label: 'above 3%', tone: 'up-strong' },
+  { id: '3-to-1', label: '3% to 1%', tone: 'up' },
+  { id: '1-to--1', label: '1% to -1%', tone: 'flat' },
+  { id: '-1-to--3', label: '-1% to -3%', tone: 'down' },
+  { id: 'below--3', label: 'below -3%', tone: 'down-strong' },
+];

@@ -1,17 +1,15 @@
-<div class="hm">
+<div class="hm" data-testid="heatmap-page">
   <header class="hm-top">
     <a class="hm-icon-btn" [routerLink]="signedIn() ? '/dashboard' : '/login'" aria-label="Back">
       <app-pg-icon name="chevron-left" [size]="22" />
     </a>
-    <div class="hm-title">
-      <h1>Index Heatmap</h1>
-      <p>Free trend finder · Nifty 50, Bank Nifty, Sensex</p>
-    </div>
-    @if (signedIn()) {
-      <a class="hm-link" routerLink="/dashboard">Desk</a>
-    } @else {
-      <a class="hm-link" routerLink="/login">Sign in</a>
-    }
+    <h1>Index Heatmap</h1>
+    <button type="button" class="hm-icon-btn" aria-label="About heatmap">
+      <app-pg-icon name="info" [size]="20" />
+    </button>
+    <button type="button" class="hm-icon-btn" aria-label="More">
+      <app-pg-icon name="more-vertical" [size]="20" />
+    </button>
   </header>
 
   <section class="hm-filter">
@@ -28,10 +26,7 @@
         <div class="hm-index" [attr.data-tone]="indexTone()">
           @if (s.index.ltp != null) {
             <strong>{{ s.index.ltp | number: '1.2-2' }}</strong>
-            <span>
-              {{ s.index.change | number: '1.2-2' }}
-              ({{ formatPct(s.index.changePct) }})
-            </span>
+            <span>{{ formatIndexMove(s.index.change, s.index.changePct) }}</span>
           } @else {
             <span class="hm-muted">Waiting for quotes…</span>
           }
@@ -47,47 +42,6 @@
     <p class="hm-banner" data-tone="info">{{ snap()?.warning }}</p>
   }
 
-  @if (finder(); as find) {
-    @if (find.upTotal || find.downTotal) {
-      <section class="hm-finder" aria-label="Strong trends">
-        <h2>Strong trends</h2>
-        <p class="hm-finder-note">Daily EMA20 / EMA50 stack — not just today’s percent.</p>
-        <div class="hm-finder-grid">
-          @if (find.upTotal) {
-            <div>
-              <p class="hm-finder-label up">Strong up · {{ find.upTotal }}</p>
-              <div class="hm-finder-chips">
-                @for (row of find.up; track row.symbol) {
-                  <span class="hm-mini up">{{ row.symbol }} {{ formatPct(row.changePct) }}</span>
-                }
-                @if (find.upTotal > find.up.length) {
-                  <button type="button" class="hm-mini more" (click)="toggleTrend('strong-up')">
-                    +{{ find.upTotal - find.up.length }} more
-                  </button>
-                }
-              </div>
-            </div>
-          }
-          @if (find.downTotal) {
-            <div>
-              <p class="hm-finder-label down">Strong down · {{ find.downTotal }}</p>
-              <div class="hm-finder-chips">
-                @for (row of find.down; track row.symbol) {
-                  <span class="hm-mini down">{{ row.symbol }} {{ formatPct(row.changePct) }}</span>
-                }
-                @if (find.downTotal > find.down.length) {
-                  <button type="button" class="hm-mini more" (click)="toggleTrend('strong-down')">
-                    +{{ find.downTotal - find.down.length }} more
-                  </button>
-                }
-              </div>
-            </div>
-          }
-        </div>
-      </section>
-    }
-  }
-
   <div class="hm-modes">
     <button type="button" class="hm-mode" [class.on]="layout() === 'mcap'" (click)="setLayout('mcap')">
       Market Cap
@@ -98,7 +52,7 @@
   </div>
 
   <div class="hm-chips" role="tablist" aria-label="Percent change">
-    @for (b of snap()?.buckets || []; track b.id) {
+    @for (b of buckets; track b.id) {
       <button
         type="button"
         class="hm-chip"
@@ -111,22 +65,6 @@
     }
   </div>
 
-  <div class="hm-chips trend" role="tablist" aria-label="Trend">
-    @for (t of snap()?.trends || []; track t.id) {
-      @if (t.id !== 'reading') {
-        <button
-          type="button"
-          class="hm-trend"
-          [attr.data-trend]="t.id"
-          [class.on]="trend() === t.id"
-          (click)="toggleTrend(t.id)"
-        >
-          {{ t.label }}
-        </button>
-      }
-    }
-  </div>
-
   @if (loading() && !snap()) {
     <p class="hm-muted pad">Loading Nifty 50…</p>
   } @else if (!tiles().length) {
@@ -134,17 +72,16 @@
   } @else {
     <div class="hm-grid">
       @for (row of tiles(); track row.symbol) {
-        <article class="hm-tile" [attr.data-bucket]="tileTone(row)">
+        <a class="hm-tile" [attr.data-bucket]="tileTone(row)" [routerLink]="['/paper']" [queryParams]="{ buy: row.symbol }">
           <span class="hm-sym">{{ row.symbol }}</span>
           <strong>{{ formatPct(row.changePct) }}</strong>
-          <em>{{ row.trendLabel }}</em>
-        </article>
+        </a>
       }
     </div>
   }
 
   @if (snap(); as s) {
-    <p class="hm-updated">Last updated at {{ formatIstTime(s.lastUpdatedAt) }} · {{ sourceLabel() }}</p>
+    <p class="hm-updated">Last updated at {{ formatIstTime(s.lastUpdatedAt) }}</p>
 
     <section class="hm-table-wrap">
       <h2>Companies under {{ s.index.name }}</h2>
@@ -162,22 +99,20 @@
               <th class="num" (click)="sortBy('changePct')">%CHNG</th>
               <th class="num" (click)="sortBy('high52')">52W H</th>
               <th class="num" (click)="sortBy('low52')">52W L</th>
-              <th (click)="sortBy('trend')">TREND</th>
             </tr>
           </thead>
           <tbody>
             @for (row of tableRows(); track row.symbol) {
               <tr>
-                <td>{{ row.symbol }}</td>
+                <td>
+                  <a [routerLink]="['/paper']" [queryParams]="{ buy: row.symbol }">{{ row.symbol }}</a>
+                </td>
                 <td class="num">{{ formatPx(row.ltp) }}</td>
                 <td class="num" [class.up]="(row.changePct ?? 0) > 0" [class.down]="(row.changePct ?? 0) < 0">
                   {{ row.changePct == null ? '—' : (row.changePct | number: '1.2-2') }}
                 </td>
                 <td class="num">{{ formatPx(row.high52) }}</td>
                 <td class="num">{{ formatPx(row.low52) }}</td>
-                <td>
-                  <span class="hm-trend-tag" [attr.data-trend]="row.trend">{{ row.trendLabel }}</span>
-                </td>
               </tr>
             }
           </tbody>
@@ -185,4 +120,15 @@
       </div>
     </section>
   }
+
+  <nav class="hm-foot">
+    <a class="on">
+      <app-pg-icon name="grid" [size]="18" />
+      Heatmap
+    </a>
+    <a routerLink="/paper">
+      <app-pg-icon name="activity" [size]="18" />
+      Paper Lab
+    </a>
+  </nav>
 </div>

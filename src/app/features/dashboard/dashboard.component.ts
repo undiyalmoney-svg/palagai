@@ -104,6 +104,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
       module: 'token',
       testId: 'angel',
     },
+    {
+      label: 'Heatmap',
+      shortLabel: 'Heat',
+      route: '/heatmap',
+      icon: 'grid',
+      module: null,
+      testId: 'heatmap',
+    },
+    {
+      label: 'Paper Lab',
+      shortLabel: 'Paper',
+      route: '/paper',
+      icon: 'activity',
+      module: null,
+      testId: 'paper-lab',
+    },
   ];
 
   protected readonly extraDesks: NavItem[] = [
