@@ -110,6 +110,29 @@ import { Component, Input } from '@angular/core';
         @case ('chevron-left') {
           <polyline points="15 18 9 12 15 6" />
         }
+        @case ('info') {
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4" />
+          <path d="M12 8h.01" />
+        }
+        @case ('more-vertical') {
+          <circle cx="12" cy="5" r="1.15" />
+          <circle cx="12" cy="12" r="1.15" />
+          <circle cx="12" cy="19" r="1.15" />
+        }
+        @case ('search') {
+          <circle cx="11" cy="11" r="7" />
+          <path d="m21 21-4.3-4.3" />
+        }
+        @case ('plus') {
+          <path d="M12 5v14M5 12h14" />
+        }
+        @case ('grid') {
+          <rect width="7" height="7" x="3" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="14" rx="1" />
+          <rect width="7" height="7" x="3" y="14" rx="1" />
+        }
         @case ('circle') {
           <circle cx="12" cy="12" r="10" />
         }

@@ -30,6 +30,8 @@ import { AdminActionsPageComponent } from './features/admin/admin-actions-page.c
 import { AdminPaymentsPageComponent } from './features/admin/admin-payments-page.component';
 import { AdminBooksPageComponent } from './features/admin/admin-books-page.component';
 import { StoryShopComponent } from './features/stories/story-shop.component';
+import { HeatmapPageComponent } from './features/heatmap/heatmap-page.component';
+import { PaperLabComponent } from './features/paper-lab/paper-lab.component';
 
 export const routes: Routes = [
   {
@@ -60,8 +62,11 @@ export const routes: Routes = [
   },
   {
     path: 'heatmap',
-    redirectTo: 'login',
-    pathMatch: 'full',
+    component: HeatmapPageComponent,
+  },
+  {
+    path: 'paper',
+    component: PaperLabComponent,
   },
   {
     path: 'admin/login',

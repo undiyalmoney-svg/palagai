@@ -50,6 +50,8 @@ describe('DashboardComponent navigation', () => {
           { path: 'dashboard/sniper', component: DashboardComponent },
           { path: 'dashboard/order-test', component: DashboardComponent },
           { path: 'login', component: DashboardComponent },
+          { path: 'heatmap', component: DashboardComponent },
+          { path: 'paper', component: DashboardComponent },
         ]),
         {
           provide: AuthService,
@@ -140,6 +142,8 @@ describe('DashboardComponent navigation', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid="nav-gap"]')?.textContent).toMatch(/Gap/i);
     expect(el.querySelector('[data-testid="nav-angel"]')?.textContent).toMatch(/Angel One Connection/i);
+    expect(el.querySelector('[data-testid="nav-heatmap"]')?.textContent).toMatch(/Heatmap/i);
+    expect(el.querySelector('[data-testid="nav-paper-lab"]')?.textContent).toMatch(/Paper Lab/i);
     expect(el.querySelector('[data-testid="nav-kite"]')).toBeNull();
     expect(el.querySelector('[data-testid="nav-trade"]')).toBeNull();
     expect(el.querySelector('[data-testid="nav-eod"]')).toBeNull();
