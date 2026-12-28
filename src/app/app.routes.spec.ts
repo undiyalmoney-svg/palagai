@@ -48,13 +48,15 @@ describe('dashboard desk routes', () => {
     expect(gap?.canActivate?.length).toBe(1);
   });
 
-  it('opens a public heatmap and paper lab so Groww is not required', () => {
-    const heatmap = routes.find((r) => r.path === 'heatmap');
-    expect(heatmap?.redirectTo).toBeUndefined();
+  it('opens heatmap and paper lab as dashboard tabs like Gap and Angel', () => {
+    expect(routes.find((r) => r.path === 'heatmap')?.redirectTo).toBe('dashboard/heatmap');
+    expect(routes.find((r) => r.path === 'paper')?.redirectTo).toBe('dashboard/paper');
+    const heatmap = children.find((r) => r.path === 'heatmap');
     expect(heatmap?.component).toBe(HeatmapPageComponent);
-    const paper = routes.find((r) => r.path === 'paper');
-    expect(paper?.redirectTo).toBeUndefined();
+    expect(heatmap?.canActivate?.length).toBe(1);
+    const paper = children.find((r) => r.path === 'paper');
     expect(paper?.component).toBe(PaperLabComponent);
+    expect(paper?.canActivate?.length).toBe(1);
   });
 
   it('opens a public stories shop and an admin books page', () => {
@@ -71,6 +73,8 @@ describe('dashboard desk routes', () => {
     expect(token?.renderMode).toBe(RenderMode.Client);
     const gap = serverRoutes.find((r) => r.path === 'dashboard/gap');
     expect(gap?.renderMode).toBe(RenderMode.Client);
+    expect(serverRoutes.find((r) => r.path === 'dashboard/heatmap')?.renderMode).toBe(RenderMode.Client);
+    expect(serverRoutes.find((r) => r.path === 'dashboard/paper')?.renderMode).toBe(RenderMode.Client);
     const crudeBest = serverRoutes.find((r) => r.path === 'dashboard/crude-best');
     expect(crudeBest?.renderMode).toBe(RenderMode.Client);
     const crude = serverRoutes.find((r) => r.path === 'dashboard/crude-oil');

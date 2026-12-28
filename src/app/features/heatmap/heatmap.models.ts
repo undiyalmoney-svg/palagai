@@ -62,3 +62,42 @@ export interface HeatmapSnapshot {
   warning?: string | null;
   lastUpdatedAt: string;
 }
+
+export interface PaperUnderlying {
+  symbol: string;
+  name: string;
+  heatmap?: string;
+  groups?: string[];
+}
+
+export interface PaperUnderlyings {
+  status?: string;
+  public?: boolean;
+  indices: PaperUnderlying[];
+  stocks: PaperUnderlying[];
+}
+
+export interface OptionChainLeg {
+  symbol: string;
+  ltp: number | null;
+}
+
+export interface OptionChainRow {
+  strike: number;
+  ce: OptionChainLeg | null;
+  pe: OptionChainLeg | null;
+}
+
+export interface OptionChainSnapshot {
+  status?: string;
+  public?: boolean;
+  paperPremium?: boolean;
+  symbol: string;
+  expiry: string;
+  expiries: string[];
+  spot: number | null;
+  lotSize: number;
+  atm: number | null;
+  rows: OptionChainRow[];
+  warning?: string | null;
+}

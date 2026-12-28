@@ -1,9 +1,19 @@
 import { Injectable, computed, signal } from '@angular/core';
 
+export type PaperKind = 'stock' | 'option';
+export type PaperRight = 'CE' | 'PE';
+
 export interface PaperPosition {
   symbol: string;
+  kind: PaperKind;
   qty: number;
   avg: number;
+  lots?: number;
+  lotSize?: number;
+  right?: PaperRight;
+  strike?: number;
+  expiry?: string;
+  under?: string;
 }
 
 export interface PaperBook {
@@ -16,11 +26,43 @@ export interface PaperQuote {
   ltp: number | null;
 }
 
-const KEY = 'palagai_paper_lab_v1';
+export interface PaperFill {
+  symbol: string;
+  kind: PaperKind;
+  qty: number;
+  px: number;
+  lots?: number;
+  lotSize?: number;
+  right?: PaperRight;
+  strike?: number;
+  expiry?: string;
+  under?: string;
+}
+
+const KEY = 'palagai_paper_lab_v2';
 export const PAPER_START_RS = 100_000;
 
-function emptyBook(): PaperBook {
-  return { cashRs: PAPER_START_RS, positions: [] };
+function emptyBook(cashRs = PAPER_START_RS): PaperBook {
+  return { cashRs, positions: [] };
+}
+
+function asPos(raw: Partial<PaperPosition>): PaperPosition | null {
+  const symbol = String(raw.symbol || '').toUpperCase().trim();
+  const qty = Number(raw.qty);
+  const avg = Number(raw.avg);
+  if (!symbol || !(qty > 0) || !(avg > 0)) return null;
+  return {
+    symbol,
+    kind: raw.kind === 'option' ? 'option' : 'stock',
+    qty,
+    avg,
+    lots: Number(raw.lots) || undefined,
+    lotSize: Number(raw.lotSize) || undefined,
+    right: raw.right === 'PE' ? 'PE' : raw.right === 'CE' ? 'CE' : undefined,
+    strike: Number(raw.strike) || undefined,
+    expiry: raw.expiry || undefined,
+    under: raw.under || undefined,
+  };
 }
 
 function load(): PaperBook {
@@ -32,11 +74,22 @@ function load(): PaperBook {
     if (!Number.isFinite(parsed.cashRs)) return emptyBook();
     return {
       cashRs: parsed.cashRs,
-      positions: Array.isArray(parsed.positions) ? parsed.positions.filter((p) => p.qty > 0) : [],
+      positions: Array.isArray(parsed.positions)
+        ? parsed.positions.map(asPos).filter((p): p is PaperPosition => !!p)
+        : [],
     };
   } catch {
     return emptyBook();
   }
+}
+
+function unitsOf(fill: PaperFill): number {
+  if (fill.kind === 'option') {
+    const lot = fill.lotSize && fill.lotSize > 0 ? fill.lotSize : 1;
+    const lots = fill.lots && fill.lots > 0 ? Math.floor(fill.lots) : Math.floor(fill.qty / lot) || 1;
+    return lots * lot;
+  }
+  return Math.floor(fill.qty);
 }
 
 @Injectable({ providedIn: 'root' })
@@ -63,21 +116,29 @@ export class PaperLabStore {
   }
 
   setQuotes(rows: PaperQuote[]): void {
-    const next: Record<string, number> = {};
+    const next: Record<string, number> = { ...this.quotes() };
     for (const row of rows) {
       if (row.ltp != null && row.ltp > 0) next[row.symbol] = row.ltp;
     }
     this.quotes.set(next);
   }
 
-  buy(symbol: string, qty: number, px: number): boolean {
-    const name = String(symbol || '').toUpperCase().trim();
-    const q = Math.floor(qty);
-    if (!name || q < 1 || !(px > 0)) {
+  reset(cashRs = PAPER_START_RS): void {
+    const cash = Number(cashRs);
+    const next = Number.isFinite(cash) && cash > 0 ? cash : PAPER_START_RS;
+    this.commit(emptyBook(next));
+    this.note.set(`Paper book reset to ₹${next.toLocaleString('en-IN')}.`);
+  }
+
+  buy(fill: PaperFill): boolean {
+    const name = String(fill.symbol || '').toUpperCase().trim();
+    const qty = unitsOf(fill);
+    const px = fill.px;
+    if (!name || qty < 1 || !(px > 0)) {
       this.note.set('Need a name, quantity and last price.');
       return false;
     }
-    const cost = q * px;
+    const cost = qty * px;
     const cur = this.book();
     if (cur.cashRs < cost) {
       this.note.set('Not enough paper cash.');
@@ -85,15 +146,24 @@ export class PaperLabStore {
     }
     const positions = [...cur.positions];
     const hit = positions.findIndex((p) => p.symbol === name);
+    const extra: Omit<PaperPosition, 'symbol' | 'qty' | 'avg'> = {
+      kind: fill.kind,
+      lots: fill.kind === 'option' ? qty / (fill.lotSize || qty) : undefined,
+      lotSize: fill.lotSize,
+      right: fill.right,
+      strike: fill.strike,
+      expiry: fill.expiry,
+      under: fill.under,
+    };
     if (hit >= 0) {
       const p = positions[hit]!;
-      const avg = (p.avg * p.qty + cost) / (p.qty + q);
-      positions[hit] = { symbol: name, qty: p.qty + q, avg };
+      const avg = (p.avg * p.qty + cost) / (p.qty + qty);
+      positions[hit] = { ...p, ...extra, qty: p.qty + qty, avg };
     } else {
-      positions.push({ symbol: name, qty: q, avg: px });
+      positions.push({ symbol: name, qty, avg: px, ...extra });
     }
     this.commit({ cashRs: cur.cashRs - cost, positions });
-    this.note.set(`Paper bought ${q} ${name} @ ${px.toFixed(2)}`);
+    this.note.set(`Paper bought ${qty} ${name} @ ${px.toFixed(2)}`);
     return true;
   }
 

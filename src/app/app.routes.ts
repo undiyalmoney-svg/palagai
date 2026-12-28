@@ -62,11 +62,13 @@ export const routes: Routes = [
   },
   {
     path: 'heatmap',
-    component: HeatmapPageComponent,
+    redirectTo: 'dashboard/heatmap',
+    pathMatch: 'full',
   },
   {
     path: 'paper',
-    component: PaperLabComponent,
+    redirectTo: 'dashboard/paper',
+    pathMatch: 'full',
   },
   {
     path: 'admin/login',
@@ -152,6 +154,16 @@ export const routes: Routes = [
         path: 'gap',
         canActivate: [moduleGuard('token')],
         component: GapBoardComponent,
+      },
+      {
+        path: 'heatmap',
+        canActivate: [moduleGuard('token')],
+        component: HeatmapPageComponent,
+      },
+      {
+        path: 'paper',
+        canActivate: [moduleGuard('token')],
+        component: PaperLabComponent,
       },
       {
         path: 'trade',

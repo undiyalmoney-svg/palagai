@@ -50,8 +50,8 @@ describe('DashboardComponent navigation', () => {
           { path: 'dashboard/sniper', component: DashboardComponent },
           { path: 'dashboard/order-test', component: DashboardComponent },
           { path: 'login', component: DashboardComponent },
-          { path: 'heatmap', component: DashboardComponent },
-          { path: 'paper', component: DashboardComponent },
+          { path: 'dashboard/heatmap', component: DashboardComponent },
+          { path: 'dashboard/paper', component: DashboardComponent },
         ]),
         {
           provide: AuthService,

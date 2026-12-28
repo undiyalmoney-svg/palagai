@@ -1,8 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
-import { PgIconComponent } from '../../shared/ui/icon/pg-icon.component';
 import { HeatmapApiService } from './heatmap-api.service';
 import {
   HeatmapBucketId,
@@ -26,13 +24,12 @@ import {
 @Component({
   selector: 'app-heatmap-page',
   standalone: true,
-  imports: [DecimalPipe, RouterLink, PgIconComponent],
+  imports: [DecimalPipe, RouterLink],
   templateUrl: './heatmap-page.component.html',
   styleUrl: './heatmap-page.component.css',
 })
 export class HeatmapPageComponent implements OnDestroy {
   private readonly api = inject(HeatmapApiService);
-  private readonly auth = inject(AuthService);
   private timer: ReturnType<typeof setInterval> | null = null;
 
   protected readonly snap = signal<HeatmapSnapshot | null>(null);
@@ -42,7 +39,6 @@ export class HeatmapPageComponent implements OnDestroy {
   protected readonly bucket = signal<HeatmapBucketId | null>(null);
   protected readonly tableCol = signal<HeatmapTableCol>('ltp');
   protected readonly tableDir = signal<'asc' | 'desc'>('desc');
-  protected readonly signedIn = signal(false);
   protected readonly indexId = signal('NIFTY50');
   private readonly fallbackIndices: HeatmapIndexOption[] = [
     { id: 'NIFTY50', name: 'NIFTY 50' },
@@ -73,8 +69,6 @@ export class HeatmapPageComponent implements OnDestroy {
   });
 
   constructor() {
-    this.auth.ensureHydratedFromStorage();
-    this.signedIn.set(this.auth.isAuthenticated());
     void this.refresh();
     this.timer = setInterval(() => void this.refresh(), 25_000);
   }

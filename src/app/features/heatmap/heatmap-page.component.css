@@ -1,59 +1,23 @@
 :host {
   display: block;
-  min-height: 100dvh;
-  background: #fff;
-  color: #111827;
-  color-scheme: light;
+  color: var(--pg-ink);
 }
 
 .hm {
-  max-width: 430px;
-  margin: 0 auto;
-  padding:
-    max(0.45rem, env(safe-area-inset-top, 0px))
-    max(1rem, env(safe-area-inset-right, 0px))
-    calc(4.6rem + env(safe-area-inset-bottom, 0px))
-    max(1rem, env(safe-area-inset-left, 0px));
+  min-width: 0;
 }
 
-.hm-top {
-  display: grid;
-  grid-template-columns: 36px 1fr 36px 36px;
-  align-items: center;
-  gap: 0.15rem;
-  min-height: 48px;
-}
-
-.hm-top h1 {
-  margin: 0;
-  font-size: 1.22rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.hm-icon-btn,
-.hm-link {
-  color: #111827;
-  text-decoration: none;
-}
-
-.hm-icon-btn {
-  display: inline-flex;
-  width: 36px;
-  height: 36px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-}
-
-.hm-link {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #4f46e5;
+.hm-kicker {
+  margin: 0 0 0.65rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pg-muted);
+  font-weight: 700;
 }
 
 .hm-filter {
-  margin-top: 0.85rem;
+  margin-top: 0;
 }
 
 .hm-label {
@@ -344,31 +308,4 @@
   color: inherit;
   text-decoration: none;
   font-weight: 650;
-}
-
-.hm-foot {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: #fff;
-  border-top: 1px solid #e5e7eb;
-  padding: 0.45rem 1.2rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
-}
-
-.hm-foot a {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.15rem;
-  color: #94a3b8;
-  text-decoration: none;
-  font-size: 0.72rem;
-  font-weight: 650;
-}
-
-.hm-foot a.on {
-  color: #0f172a;
 }

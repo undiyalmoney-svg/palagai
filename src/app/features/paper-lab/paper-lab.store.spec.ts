@@ -17,10 +17,10 @@ describe('PaperLabStore', () => {
     expect(store.unrealisedRs()).toBe(0);
   });
 
-  it('buys from cash and sells back', () => {
-    expect(store.buy('RELIANCE', 2, 1400)).toBe(true);
+  it('buys stock from cash and sells back', () => {
+    expect(store.buy({ symbol: 'RELIANCE', kind: 'stock', qty: 2, px: 1400 })).toBe(true);
     expect(store.book().cashRs).toBe(PAPER_START_RS - 2800);
-    expect(store.book().positions[0]).toEqual({ symbol: 'RELIANCE', qty: 2, avg: 1400 });
+    expect(store.book().positions[0]).toMatchObject({ symbol: 'RELIANCE', qty: 2, avg: 1400, kind: 'stock' });
     store.setQuotes([{ symbol: 'RELIANCE', ltp: 1500 }]);
     expect(store.unrealisedRs()).toBe(200);
     expect(store.sell('RELIANCE', 2, 1500)).toBe(true);
@@ -28,8 +28,33 @@ describe('PaperLabStore', () => {
     expect(store.book().cashRs).toBe(PAPER_START_RS + 200);
   });
 
+  it('buys a CE lot using lot size', () => {
+    expect(
+      store.buy({
+        symbol: 'NIFTY26DEC25300CE',
+        kind: 'option',
+        qty: 1,
+        px: 80,
+        lots: 1,
+        lotSize: 65,
+        right: 'CE',
+        strike: 25300,
+        expiry: '2026-12-29',
+        under: 'NIFTY',
+      }),
+    ).toBe(true);
+    expect(store.book().positions[0]?.qty).toBe(65);
+    expect(store.book().cashRs).toBe(PAPER_START_RS - 65 * 80);
+  });
+
+  it('resets cash and closes positions', () => {
+    store.buy({ symbol: 'INFY', kind: 'stock', qty: 10, px: 1000 });
+    store.reset(50_000);
+    expect(store.book()).toEqual({ cashRs: 50_000, positions: [] });
+  });
+
   it('refuses a buy that does not fit cash', () => {
-    expect(store.buy('MARUTI', 100, 13000)).toBe(false);
+    expect(store.buy({ symbol: 'MARUTI', kind: 'stock', qty: 100, px: 13000 })).toBe(false);
     expect(store.book().positions).toEqual([]);
   });
 });

@@ -1,59 +1,140 @@
 <div class="pl" data-testid="paper-lab">
-  <header class="pl-top">
-    <a class="pl-icon" routerLink="/dashboard" aria-label="Menu">
-      <app-pg-icon name="menu" [size]="22" />
-    </a>
-    <h1>Paper Lab</h1>
-    <a class="pl-icon" routerLink="/heatmap" aria-label="Search heatmap">
-      <app-pg-icon name="search" [size]="20" />
-    </a>
-    <span class="pl-premium">paper</span>
-    <button type="button" class="pl-icon" aria-label="More">
-      <app-pg-icon name="more-vertical" [size]="20" />
-    </button>
-  </header>
-
   <p class="pl-banner">
-    Paper only — no Angel or Kite order. Heatmap + this book replace a third-party tape.
+    Paper only — no Angel or Kite order. Stocks and CE/PE on Nifty 50, Bank Nifty and Sensex.
   </p>
-
-  <nav class="pl-tabs">
-    <a routerLink="/heatmap">Discover</a>
-    <button type="button" class="on">Positions</button>
-    <button type="button" disabled>Performance</button>
-  </nav>
 
   <section class="pl-card" data-testid="paper-portfolio">
     <div class="pl-card-top">
       <div>
         <strong>₹{{ rupee(paper.totalRs()) }}</strong>
-        <span>Total Portfolio</span>
+        <span>Total</span>
       </div>
       <div [attr.data-tone]="unrealTone()">
         <strong>₹{{ rupee(paper.unrealisedRs()) }}</strong>
-        <span>Unrealised P&amp;L</span>
+        <span>Unrealised</span>
       </div>
     </div>
     <dl>
       <div>
-        <dt>Available Margin</dt>
+        <dt>Available</dt>
         <dd>₹{{ rupee(paper.availableRs()) }}</dd>
       </div>
       <div>
-        <dt>Invested Margin</dt>
+        <dt>Invested</dt>
         <dd>₹{{ rupee(paper.investedRs()) }}</dd>
       </div>
     </dl>
+    <form class="pl-reset" (ngSubmit)="resetBook()" data-testid="paper-reset">
+      <label>
+        Reset cash to ₹
+        <input type="number" min="1000" step="1000" [ngModel]="resetAmt()" (ngModelChange)="resetAmt.set(+$event)" name="resetAmt" />
+      </label>
+      <button type="submit">Reset book</button>
+    </form>
   </section>
+
+  <div class="pl-kind" role="tablist">
+    <button type="button" [class.on]="kind() === 'stock'" (click)="setKind('stock')">Stocks</button>
+    <button type="button" [class.on]="kind() === 'option'" (click)="setKind('option')">Options</button>
+  </div>
+
+  @if (kind() === 'stock') {
+    <section class="pl-ticket" data-testid="paper-stock">
+      <label>
+        Name
+        <select [ngModel]="stockName()" (ngModelChange)="pickStock($event)" name="stock">
+          @for (row of stocks(); track row.symbol) {
+            <option [value]="row.symbol">{{ row.symbol }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Qty
+        <input type="number" min="1" [ngModel]="stockQty()" (ngModelChange)="stockQty.set(+$event)" name="stockQty" />
+      </label>
+      <p>Last ₹{{ stockPx() == null ? '—' : rupee(stockPx()!) }}</p>
+      <button type="button" class="pl-buy" data-testid="paper-stock-buy" (click)="buyStock()" [disabled]="stockPx() == null">
+        Paper buy
+      </button>
+    </section>
+  } @else {
+    <section class="pl-ticket" data-testid="paper-options">
+      <label>
+        Underlying
+        <select [ngModel]="under()" (ngModelChange)="pickUnder($event)" name="under">
+          @for (row of unders(); track row.symbol) {
+            <option [value]="row.symbol">{{ row.name || row.symbol }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Expiry
+        <select [ngModel]="expiry()" (ngModelChange)="pickExpiry($event)" name="expiry">
+          @for (day of chain()?.expiries || []; track day) {
+            <option [value]="day">{{ day }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Lots
+        <input type="number" min="1" [ngModel]="lots()" (ngModelChange)="lots.set(+$event)" name="lots" />
+      </label>
+      <p>
+        Spot ₹{{ chain()?.spot == null ? '—' : rupee(chain()!.spot!) }}
+        · lot {{ chain()?.lotSize || '—' }}
+      </p>
+      @if (chain()?.warning) {
+        <p class="pl-note">{{ chain()?.warning }}</p>
+      }
+      @if (chainErr()) {
+        <p class="pl-note" data-tone="down">{{ chainErr() }}</p>
+      }
+      @if (chainBusy() && !chain()) {
+        <p class="pl-note">Loading CE/PE…</p>
+      } @else {
+        <div class="pl-chain-wrap">
+          <table class="pl-chain" data-testid="paper-chain">
+            <thead>
+              <tr>
+                <th>CE</th>
+                <th>Strike</th>
+                <th>PE</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of chain()?.rows || []; track row.strike) {
+                <tr [class.atm]="row.strike === chain()?.atm">
+                  <td>
+                    <button type="button" class="ce" [disabled]="!row.ce?.ltp" (click)="tapLeg(row.strike, 'CE')">
+                      {{ row.ce?.ltp == null ? '—' : rupee(row.ce!.ltp!) }}
+                    </button>
+                  </td>
+                  <td>{{ row.strike }}</td>
+                  <td>
+                    <button type="button" class="pe" [disabled]="!row.pe?.ltp" (click)="tapLeg(row.strike, 'PE')">
+                      {{ row.pe?.ltp == null ? '—' : rupee(row.pe!.ltp!) }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
 
   @if (paper.book().positions.length) {
     <ul class="pl-list" data-testid="paper-positions">
       @for (row of paper.book().positions; track row.symbol) {
         <li>
-          <button type="button" (click)="openSheet(row.symbol, 'sell')">
+          <button type="button" (click)="openSell(row.symbol)">
             <span>
-              <b>{{ row.symbol }}</b>
-              <small>{{ row.qty }} @ ₹{{ rupee(row.avg) }}</small>
+              <b>{{ labelOf(row.symbol) }}</b>
+              <small>
+                {{ row.kind === 'option' ? (row.lots || 1) + ' lot' : row.qty }}
+                @ ₹{{ rupee(row.avg) }}
+              </small>
             </span>
             <span [attr.data-tone]="pnlOf(row.symbol, row.qty, row.avg) >= 0 ? 'up' : 'down'">
               {{ ltpOf(row.symbol) == null ? '—' : ('₹' + rupee(ltpOf(row.symbol)!)) }}
@@ -65,53 +146,29 @@
     </ul>
   } @else {
     <div class="pl-empty" data-testid="paper-empty">
-      <div class="pl-empty-art" aria-hidden="true"></div>
       <h2>No open positions.</h2>
-      <p>To submit a trade tap on +.</p>
+      <p>Buy a stock or tap a CE / PE premium.</p>
     </div>
   }
 
   @if (paper.note()) {
     <p class="pl-note">{{ paper.note() }}</p>
   }
-
-  <button type="button" class="pl-fab" data-testid="paper-add" (click)="openSheet(names()[0] || 'RELIANCE', 'buy')" aria-label="New paper trade">
-    <app-pg-icon name="plus" [size]="22" />
-  </button>
-
-  <nav class="pl-foot">
-    <a routerLink="/heatmap">
-      <app-pg-icon name="grid" [size]="18" />
-      Heatmap
-    </a>
-    <a class="on">
-      <app-pg-icon name="activity" [size]="18" />
-      Paper Lab
-    </a>
-  </nav>
 </div>
 
 @if (sheetOpen()) {
   <div class="pl-sheet" data-testid="paper-sheet">
     <button type="button" class="pl-sheet-bg" (click)="closeSheet()" aria-label="Close"></button>
-    <form class="pl-sheet-card" (ngSubmit)="submit()">
-      <h2>{{ side() === 'buy' ? 'Paper buy' : 'Paper sell' }}</h2>
-      <label>
-        Name
-        <select [ngModel]="symbol()" (ngModelChange)="pickSymbol($event)" name="symbol">
-          @for (name of names(); track name) {
-            <option [value]="name">{{ name }}</option>
-          }
-        </select>
-      </label>
+    <form class="pl-sheet-card" (ngSubmit)="submitSell()">
+      <h2>Paper sell {{ labelOf(ticketSymbol()) }}</h2>
       <label>
         Quantity
-        <input type="number" min="1" [ngModel]="qty()" (ngModelChange)="qty.set(+$event)" name="qty" />
+        <input type="number" min="1" [ngModel]="ticketQty()" (ngModelChange)="ticketQty.set(+$event)" name="qty" />
       </label>
-      <p>Last ₹{{ px() == null ? '—' : rupee(px()!) }}</p>
+      <p>Last ₹{{ ticketPx() == null ? '—' : rupee(ticketPx()!) }}</p>
       <div class="pl-sheet-actions">
         <button type="button" (click)="closeSheet()">Cancel</button>
-        <button type="submit" [attr.data-side]="side()">{{ side() === 'buy' ? 'Buy' : 'Sell' }}</button>
+        <button type="submit" data-side="sell">Sell</button>
       </div>
     </form>
   </div>

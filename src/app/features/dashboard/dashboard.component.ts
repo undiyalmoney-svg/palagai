@@ -107,17 +107,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
     {
       label: 'Heatmap',
       shortLabel: 'Heat',
-      route: '/heatmap',
+      route: '/dashboard/heatmap',
       icon: 'grid',
-      module: null,
+      module: 'token',
       testId: 'heatmap',
     },
     {
       label: 'Paper Lab',
       shortLabel: 'Paper',
-      route: '/paper',
-      icon: 'activity',
-      module: null,
+      route: '/dashboard/paper',
+      icon: 'trending-up',
+      module: 'token',
       testId: 'paper-lab',
     },
   ];
@@ -144,6 +144,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
     '/dashboard/gap': {
       title: 'Gap up / gap down',
       subtitle: 'Today’s open vs yesterday’s close for Nifty 50, Bank Nifty, Sensex, and Nifty 50 stocks.',
+    },
+    '/dashboard/heatmap': {
+      title: 'Heatmap',
+      subtitle: 'Day %change for Nifty 50, Bank Nifty and Sensex. Not the gap board.',
+    },
+    '/dashboard/paper': {
+      title: 'Paper Lab',
+      subtitle: 'Paper stocks and CE/PE. Reset cash anytime. No Angel or Kite order.',
     },
     '/dashboard/trade': {
       title: 'Trading Dashboard',

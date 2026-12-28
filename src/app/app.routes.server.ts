@@ -10,6 +10,8 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'login', renderMode: RenderMode.Client },
   { path: 'heatmap', renderMode: RenderMode.Client },
   { path: 'paper', renderMode: RenderMode.Client },
+  { path: 'dashboard/heatmap', renderMode: RenderMode.Client },
+  { path: 'dashboard/paper', renderMode: RenderMode.Client },
   { path: 'kite-callback', renderMode: RenderMode.Client },
   { path: 'dashboard/get-token', renderMode: RenderMode.Client },
   { path: 'dashboard/angel', renderMode: RenderMode.Client },
