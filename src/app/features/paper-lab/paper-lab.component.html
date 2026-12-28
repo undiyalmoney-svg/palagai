@@ -136,10 +136,17 @@
           </ul>
         }
       </label>
-      @if (chain()?.expiries?.length) {
+      @if (chain()?.periods?.length) {
+        <div class="pl-periods" data-testid="paper-periods" role="tablist" aria-label="Option expiry period">
+          @for (p of chain()!.periods!; track p.id) {
+            <button type="button" [class.on]="period() === p.id" (click)="pickPeriod(p.id)">{{ p.label }}</button>
+          }
+        </div>
+      }
+      @if (periodExpiries().length) {
         <div class="pl-expiries" data-testid="paper-expiries">
-          @for (day of chain()!.expiries; track day) {
-            <button type="button" [class.on]="day === expiry()" (click)="pickExpiry(day)">{{ day }}</button>
+          @for (day of periodExpiries(); track day) {
+            <button type="button" [class.on]="day === expiry()" (click)="pickExpiry(day)">{{ expiryLabel(day) }}</button>
           }
         </div>
       }

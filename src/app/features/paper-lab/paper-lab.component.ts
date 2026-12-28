@@ -31,6 +31,7 @@ export class PaperLabComponent implements OnInit, OnDestroy {
   protected readonly underHits = signal<PaperSearchHit[]>([]);
   protected readonly under = signal('NIFTY');
   protected readonly expiry = signal('');
+  protected readonly period = signal('');
   protected readonly chain = signal<PaperChainView | null>(null);
   protected readonly lots = signal(1);
   protected readonly chainBusy = signal(false);
@@ -62,6 +63,20 @@ export class PaperLabComponent implements OnInit, OnDestroy {
     if (!picked) return null;
     return this.paper.quotes()[picked.symbol] ?? picked.ltp ?? null;
   });
+
+  protected readonly periodExpiries = computed(() => {
+    const snap = this.chain();
+    if (!snap) return [];
+    const bag = snap.periods?.find((p) => p.id === this.period());
+    return bag?.expiries?.length ? bag.expiries : snap.expiries || [];
+  });
+
+  protected expiryLabel(iso: string): string {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return iso;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${Number(m[3])} ${months[Number(m[2]) - 1]}`;
+  }
 
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -155,6 +170,16 @@ export class PaperLabComponent implements OnInit, OnDestroy {
     this.under.set(hit.under || hit.symbol);
     this.underQuery.set(hit.under || hit.symbol);
     this.expiry.set('');
+    this.period.set('');
+    void this.loadChain();
+  }
+
+  protected pickPeriod(id: string): void {
+    const bag = this.chain()?.periods?.find((p) => p.id === id);
+    const next = bag?.expiries[0];
+    if (!next) return;
+    this.period.set(id);
+    this.expiry.set(next);
     void this.loadChain();
   }
 
@@ -312,6 +337,8 @@ export class PaperLabComponent implements OnInit, OnDestroy {
       const snap = await this.api.chain(this.under(), this.expiry() || undefined, this.accountId());
       this.chain.set(snap);
       this.expiry.set(snap.expiry);
+      const match = snap.periods?.find((p) => p.expiries.includes(snap.expiry));
+      this.period.set(match?.id || snap.periods?.[0]?.id || '');
       this.needTotp.set(!!snap.needTotp);
       if (snap.message) this.connectNote.set(snap.message);
       this.paper.setQuotes(

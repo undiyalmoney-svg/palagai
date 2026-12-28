@@ -39,6 +39,12 @@ export interface PaperChainRow {
   pe: PaperChainLeg | null;
 }
 
+export interface PaperExpiryPeriod {
+  id: 'thisWeek' | 'nextWeek' | 'thisMonth' | 'nextMonth';
+  label: string;
+  expiries: string[];
+}
+
 export interface PaperChainView {
   status?: string;
   connected: boolean;
@@ -47,6 +53,7 @@ export interface PaperChainView {
   symbol: string;
   expiry: string;
   expiries: string[];
+  periods?: PaperExpiryPeriod[];
   spot: number | null;
   lotSize: number;
   atm: number | null;
