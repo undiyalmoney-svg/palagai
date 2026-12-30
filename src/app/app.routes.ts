@@ -32,6 +32,7 @@ import { AdminBooksPageComponent } from './features/admin/admin-books-page.compo
 import { StoryShopComponent } from './features/stories/story-shop.component';
 import { HeatmapPageComponent } from './features/heatmap/heatmap-page.component';
 import { PaperLabComponent } from './features/paper-lab/paper-lab.component';
+import { ResearchBotComponent } from './features/research-bot/research-bot.component';
 
 export const routes: Routes = [
   {
@@ -68,6 +69,11 @@ export const routes: Routes = [
   {
     path: 'paper',
     redirectTo: 'dashboard/paper',
+    pathMatch: 'full',
+  },
+  {
+    path: 'research',
+    redirectTo: 'dashboard/research',
     pathMatch: 'full',
   },
   {
@@ -119,7 +125,11 @@ export const routes: Routes = [
         component: SniperComponent,
       },
       { path: 'momentum', redirectTo: 'get-token', pathMatch: 'prefix' },
-      { path: 'research', redirectTo: 'get-token', pathMatch: 'full' },
+      {
+        path: 'research',
+        canActivate: [moduleGuard('token')],
+        component: ResearchBotComponent,
+      },
       { path: 'charts', redirectTo: 'get-token', pathMatch: 'full' },
       { path: 'sl-buddy', redirectTo: 'get-token', pathMatch: 'full' },
       { path: 'paper-14k', redirectTo: 'crude-oil', pathMatch: 'full' },

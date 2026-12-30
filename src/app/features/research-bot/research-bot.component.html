@@ -1,0 +1,346 @@
+<div class="rb" data-testid="research-bot">
+  <p class="rb-banner" data-testid="research-live-ban">
+    Pure research bot — live Angel One data only (NSE, BSE, options, commodities, your book).
+    <b>Live trade is not allowed.</b>
+    It does not touch other desks. Nothing runs until you press Start. Nothing else happens until you approve a finding.
+  </p>
+
+  <div class="rb-controls" data-testid="research-controls">
+    <button
+      type="button"
+      class="rb-start"
+      data-testid="research-start"
+      (click)="start()"
+      [disabled]="running() || busy()"
+    >
+      Start
+    </button>
+    <button type="button" class="rb-stop" data-testid="research-stop" (click)="stop()" [disabled]="!running()">
+      Stop
+    </button>
+    <p class="rb-status" data-testid="research-status">
+      @if (running()) {
+        Running · research #{{ runs() }}{{ busy() ? ' · reading live tape…' : '' }}
+      } @else {
+        Stopped · {{ runs() }} research run{{ runs() === 1 ? '' : 's' }}
+      }
+    </p>
+  </div>
+
+  @if (error()) {
+    <p class="rb-banner" data-tone="down">{{ error() }}</p>
+  }
+  @if (note()) {
+    <p class="rb-banner">{{ note() }}</p>
+  }
+  @if (view()?.needTotp || view()?.message) {
+    <p class="rb-banner" [attr.data-tone]="view()?.needTotp ? 'down' : null" data-testid="research-angel-note">
+      {{ view()?.message || 'Connect Angel One first.' }}
+      <a routerLink="/dashboard/angel">Open Angel</a>
+    </p>
+  }
+
+  <section class="rb-card" data-testid="research-findings">
+    <h2>Findings</h2>
+    @if (memory.findings().length) {
+      <ul class="rb-findings">
+        @for (row of memory.findings(); track row.id) {
+          <li [attr.data-approved]="row.approved ? 'yes' : null" [attr.data-dismissed]="row.dismissed ? 'yes' : null">
+            <div>
+              <b>Research #{{ row.n }} · {{ row.title }}</b>
+              <small>{{ row.summary }}</small>
+            </div>
+            <div class="rb-finding-side">
+              <strong>{{ row.score }}</strong>
+              @if (!row.approved && !row.dismissed) {
+                <button type="button" data-testid="research-approve" (click)="approve(row)">Approve paper test</button>
+                <button type="button" class="rb-ghost" (click)="dismiss(row)">Dismiss</button>
+              } @else if (row.approved) {
+                <small>Approved</small>
+              } @else {
+                <small>Dismissed</small>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="rb-empty">No findings yet. Press Start to research live Angel data.</p>
+    }
+  </section>
+
+  <section class="rb-card" data-testid="research-built">
+    <h2>Self-built from live tape</h2>
+    @if (memory.built().length) {
+      <ul class="rb-notes">
+        @for (row of memory.built(); track row.id) {
+          <li>{{ row.note }}</li>
+        }
+      </ul>
+    } @else {
+      <p class="rb-empty">The bot builds notes from repeated live-tape findings. It still will not act without your approval.</p>
+    }
+  </section>
+
+  <section class="rb-card rb-chat" data-testid="research-chat">
+    <h2>Ask the bot</h2>
+    <ul class="rb-thread">
+      @for (msg of messages(); track $index) {
+        <li [attr.data-role]="msg.role" [attr.data-live]="msg.refusedLive ? 'ban' : null">
+          <b>{{ msg.role === 'user' ? 'You' : 'Bot' }}</b>
+          <p>{{ msg.text }}</p>
+        </li>
+      }
+    </ul>
+    <div class="rb-chips">
+      @for (chip of chips; track chip) {
+        <button type="button" (click)="ask(chip)" [disabled]="asking()">{{ chip }}</button>
+      }
+    </div>
+    <form class="rb-ask" (submit)="$event.preventDefault(); ask()">
+      <label class="sr">Question</label>
+      <input
+        type="text"
+        name="research-question"
+        data-testid="research-ask-input"
+        [ngModel]="draft()"
+        (ngModelChange)="draft.set($event)"
+        placeholder="Ask about findings. Live trade is not allowed."
+        autocomplete="off"
+      />
+      <button type="submit" data-testid="research-ask-send" [disabled]="asking() || !draft().trim()">
+        {{ asking() ? 'Thinking…' : 'Ask' }}
+      </button>
+    </form>
+  </section>
+
+  @if (view(); as snap) {
+    @if (snap.best; as best) {
+      <section class="rb-best" data-testid="research-best">
+        <p class="rb-kicker">Latest tape pick · not acted on</p>
+        <div class="rb-best-row">
+          <div>
+            <h2>{{ best.title }}</h2>
+            <p>{{ best.instrument }} · {{ best.sleeve }}</p>
+          </div>
+          <strong class="rb-score">{{ best.score }}</strong>
+        </div>
+        <p class="rb-action">{{ best.action }}</p>
+        <ul class="rb-notes" data-testid="research-notes">
+          @for (note of best.why; track note) {
+            <li>{{ note }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="rb-stats" data-testid="research-summary">
+      <div>
+        <strong>{{ snap.summary.fillCount }}</strong>
+        <span>Fills today</span>
+      </div>
+      <div>
+        <strong>{{ snap.summary.closedCount }}</strong>
+        <span>Closed trips</span>
+      </div>
+      <div [attr.data-tone]="tone(snap.summary.realizedRs)">
+        <strong>₹{{ rupee(snap.summary.realizedRs) }}</strong>
+        <span>Realized</span>
+      </div>
+      <div [attr.data-tone]="tone(snap.summary.unrealisedRs)">
+        <strong>₹{{ rupee(snap.summary.unrealisedRs) }}</strong>
+        <span>Unrealised</span>
+      </div>
+      <div [attr.data-tone]="tone(snap.summary.netRs)">
+        <strong>₹{{ rupee(snap.summary.netRs) }}</strong>
+        <span>Net</span>
+      </div>
+      <div>
+        <strong>{{ snap.breadth?.pct ?? snap.summary.winPct }}%</strong>
+        <span>{{ snap.breadth ? 'NSE breadth up' : 'Win rate' }}</span>
+      </div>
+    </section>
+
+    @if (paper.book().positions.length || paper.book().fills.length) {
+      <section class="rb-card" data-testid="research-paper-book">
+        <h2>Approved paper tests</h2>
+        <p class="rb-paper-line">
+          Cash ₹{{ rupee(paper.book().cashRs) }} · Unrealised ₹{{ rupee(paper.unrealisedRs()) }} · Realized
+          ₹{{ rupee(paper.book().realizedRs) }} · Total ₹{{ rupee(paper.totalRs()) }}
+        </p>
+        <ul class="rb-list">
+          @for (row of paper.book().positions; track row.symbol) {
+            <li>
+              <div>
+                <b>{{ row.symbol }}</b>
+                <small>{{ row.qty }} Qty · Avg {{ rupee(row.avg) }}</small>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="rb-card" data-testid="research-market">
+      <h2>Live market tape</h2>
+      <h3>Indices</h3>
+      <ul class="rb-list">
+        @for (row of snap.market?.indices || []; track row.symbol) {
+          <li>
+            <div>
+              <b>{{ row.label }}</b>
+              <small>{{ row.state }} · gap {{ row.gapPct }}%</small>
+            </div>
+            <div [attr.data-tone]="tone(row.changePct)">
+              <strong>{{ rupee(row.last) }}</strong>
+              <small>{{ row.changePct }}%</small>
+            </div>
+          </li>
+        }
+      </ul>
+      <h3>Commodities</h3>
+      @if (snap.market?.commodities?.length) {
+        <ul class="rb-list">
+          @for (row of snap.market?.commodities || []; track row.symbol) {
+            <li>
+              <div>
+                <b>{{ row.label }}</b>
+                <small>{{ row.state }}</small>
+              </div>
+              <div [attr.data-tone]="tone(row.changePct)">
+                <strong>{{ rupee(row.last) }}</strong>
+                <small>{{ row.changePct }}%</small>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="rb-empty">No MCX quotes yet.</p>
+      }
+      <h3>NSE leaders</h3>
+      <ul class="rb-list">
+        @for (row of movers(snap.market?.nseUp || snap.market?.nse); track row.symbol) {
+          <li>
+            <div>
+              <b>{{ row.label }}</b>
+              <small>NSE</small>
+            </div>
+            <div [attr.data-tone]="tone(row.changePct)">
+              <strong>{{ row.changePct }}%</strong>
+            </div>
+          </li>
+        }
+      </ul>
+      <h3>BSE / Sensex</h3>
+      <ul class="rb-list">
+        @for (row of movers(snap.market?.bseUp || snap.market?.bse); track row.symbol) {
+          <li>
+            <div>
+              <b>{{ row.label }}</b>
+              <small>BSE</small>
+            </div>
+            <div [attr.data-tone]="tone(row.changePct)">
+              <strong>{{ row.changePct }}%</strong>
+            </div>
+          </li>
+        }
+      </ul>
+      <h3>ATM options</h3>
+      <ul class="rb-list">
+        @for (row of snap.market?.options || []; track row.under || row.id) {
+          <li>
+            <div>
+              <b>{{ row.under }} {{ row.strike }}</b>
+              <small>{{ row.expiry }}</small>
+            </div>
+            <div>
+              <strong>CE {{ rupee(row.ce?.ltp) }}</strong>
+              <small>PE {{ rupee(row.pe?.ltp) }}</small>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (snap.strategies?.length) {
+      <section class="rb-card" data-testid="research-strategies">
+        <h2>Ranked research setups</h2>
+        <ul class="rb-list">
+          @for (row of snap.strategies; track row.id) {
+            <li>
+              <div>
+                <b>{{ row.title }}</b>
+                <small>{{ row.sleeve }} · {{ row.instrument }}</small>
+              </div>
+              <div>
+                <strong>{{ row.score }}</strong>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="rb-card" data-testid="research-open">
+      <h2>Your Angel positions (read only)</h2>
+      @if (snap.open.length) {
+        <ul class="rb-list">
+          @for (row of snap.open; track row.symbol) {
+            <li>
+              <div>
+                <b>{{ row.name }}</b>
+                <small>{{ row.qty }} Qty · Avg {{ rupee(row.avg) }}</small>
+              </div>
+              <div [attr.data-tone]="tone(row.pnl)">
+                <strong>{{ rupee(row.pnl) }}</strong>
+                <small>({{ row.pnlPct }}%)</small>
+                <span>LTP: {{ row.ltp == null ? '—' : rupee(row.ltp) }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="rb-empty">No open Angel positions.</p>
+      }
+    </section>
+
+    <section class="rb-card" data-testid="research-closed">
+      <h2>Closed round trips</h2>
+      @if (snap.closed.length) {
+        <ul class="rb-list">
+          @for (row of snap.closed; track row.symbol + row.buy + row.sell) {
+            <li>
+              <div>
+                <b>{{ row.name }}</b>
+                <small>{{ row.qty }} Qty · {{ rupee(row.buy) }} → {{ rupee(row.sell) }}</small>
+              </div>
+              <div [attr.data-tone]="tone(row.pnl)">
+                <strong>{{ rupee(row.pnl) }}</strong>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="rb-empty">No closed round trips in today’s Angel trade book.</p>
+      }
+    </section>
+
+    <section class="rb-card" data-testid="research-fills">
+      <h2>Raw fills</h2>
+      @if (snap.fills.length) {
+        <ul class="rb-list">
+          @for (row of snap.fills; track row.orderId + row.side + row.time) {
+            <li>
+              <div>
+                <b>{{ row.name }}</b>
+                <small>{{ row.side }} {{ row.qty }} @ {{ rupee(row.px) }} · {{ row.time || '—' }}</small>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="rb-empty">No Angel fills yet today.</p>
+      }
+    </section>
+  }
+</div>

@@ -11,6 +11,7 @@ import { StoryShopComponent } from './features/stories/story-shop.component';
 import { AdminBooksPageComponent } from './features/admin/admin-books-page.component';
 import { HeatmapPageComponent } from './features/heatmap/heatmap-page.component';
 import { PaperLabComponent } from './features/paper-lab/paper-lab.component';
+import { ResearchBotComponent } from './features/research-bot/research-bot.component';
 
 describe('dashboard desk routes', () => {
   const dashboard = routes.find((r) => r.path === 'dashboard');
@@ -57,6 +58,10 @@ describe('dashboard desk routes', () => {
     const paper = children.find((r) => r.path === 'paper');
     expect(paper?.component).toBe(PaperLabComponent);
     expect(paper?.canActivate?.length).toBe(1);
+    expect(routes.find((r) => r.path === 'research')?.redirectTo).toBe('dashboard/research');
+    const research = children.find((r) => r.path === 'research');
+    expect(research?.component).toBe(ResearchBotComponent);
+    expect(research?.canActivate?.length).toBe(1);
   });
 
   it('opens a public stories shop and an admin books page', () => {
@@ -75,6 +80,7 @@ describe('dashboard desk routes', () => {
     expect(gap?.renderMode).toBe(RenderMode.Client);
     expect(serverRoutes.find((r) => r.path === 'dashboard/heatmap')?.renderMode).toBe(RenderMode.Client);
     expect(serverRoutes.find((r) => r.path === 'dashboard/paper')?.renderMode).toBe(RenderMode.Client);
+    expect(serverRoutes.find((r) => r.path === 'dashboard/research')?.renderMode).toBe(RenderMode.Client);
     const crudeBest = serverRoutes.find((r) => r.path === 'dashboard/crude-best');
     expect(crudeBest?.renderMode).toBe(RenderMode.Client);
     const crude = serverRoutes.find((r) => r.path === 'dashboard/crude-oil');

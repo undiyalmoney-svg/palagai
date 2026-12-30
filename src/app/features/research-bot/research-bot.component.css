@@ -1,0 +1,381 @@
+:host {
+  display: block;
+  color: var(--pg-ink);
+}
+
+.rb {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+  padding-bottom: 5rem;
+}
+
+.rb-banner {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: var(--pg-info-soft, #fff4e5);
+  color: var(--pg-ink);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.rb-banner a {
+  margin-left: 0.35rem;
+  color: inherit;
+  font-weight: 700;
+}
+
+.rb-banner[data-tone='down'] {
+  background: #ffe4e6;
+  color: #9f1239;
+}
+
+.rb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.rb-start,
+.rb-stop {
+  min-height: 42px;
+  min-width: 5.5rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rb-start {
+  background: #16a34a;
+}
+
+.rb-stop {
+  background: #e11d48;
+}
+
+.rb-status {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--pg-muted);
+}
+
+.rb-start:disabled,
+.rb-stop:disabled,
+.rb-ask button:disabled,
+.rb-chips button:disabled,
+.rb-findings button:disabled {
+  opacity: 0.55;
+}
+
+.rb-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.rb-stats div {
+  background: var(--pg-bg-elevated);
+  border: 1px solid var(--pg-line);
+  border-radius: 14px;
+  padding: 0.8rem 0.9rem;
+}
+
+.rb-stats strong {
+  display: block;
+  font-size: 1.05rem;
+  letter-spacing: -0.03em;
+}
+
+.rb-stats span {
+  color: var(--pg-muted);
+  font-size: 0.75rem;
+}
+
+.rb-stats [data-tone='up'] strong,
+.rb-list [data-tone='up'],
+.rb-list [data-tone='up'] strong,
+.rb-list [data-tone='up'] small {
+  color: #16a34a;
+}
+
+.rb-stats [data-tone='down'] strong,
+.rb-list [data-tone='down'],
+.rb-list [data-tone='down'] strong,
+.rb-list [data-tone='down'] small {
+  color: #e11d48;
+}
+
+.rb-card,
+.rb-best {
+  background: var(--pg-bg-elevated);
+  border: 1px solid var(--pg-line);
+  border-radius: 16px;
+  padding: 0.95rem 1rem;
+}
+
+.rb-best {
+  border-color: #2563eb;
+}
+
+.rb-card h2,
+.rb-best h2 {
+  margin: 0 0 0.7rem;
+  font-size: 0.95rem;
+}
+
+.rb-card h3 {
+  margin: 0.85rem 0 0.4rem;
+  font-size: 0.78rem;
+  color: var(--pg-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rb-kicker {
+  margin: 0 0 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pg-muted);
+}
+
+.rb-best-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.rb-best-row p {
+  margin: 0.2rem 0 0;
+  color: var(--pg-muted);
+  font-size: 0.8rem;
+}
+
+.rb-score {
+  font-size: 1.6rem;
+  letter-spacing: -0.04em;
+  color: #2563eb;
+}
+
+.rb-action {
+  margin: 0.55rem 0 0.4rem;
+  font-size: 0.88rem;
+}
+
+.rb-notes {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.rb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rb-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--pg-line);
+}
+
+.rb-list b,
+.rb-list small,
+.rb-list span,
+.rb-list strong {
+  display: block;
+}
+
+.rb-list small,
+.rb-list span {
+  color: var(--pg-muted);
+  font-size: 0.75rem;
+  margin-top: 0.15rem;
+}
+
+.rb-list li > div:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-empty,
+.rb-paper-line {
+  margin: 0;
+  color: var(--pg-muted);
+  font-size: 0.86rem;
+}
+
+.rb-findings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rb-findings li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--pg-line);
+}
+
+.rb-findings b,
+.rb-findings small {
+  display: block;
+}
+
+.rb-findings small {
+  margin-top: 0.25rem;
+  color: var(--pg-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.rb-finding-side {
+  text-align: right;
+  display: grid;
+  gap: 0.35rem;
+  justify-items: end;
+  flex: 0 0 auto;
+}
+
+.rb-findings button {
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.3rem 0.55rem;
+  cursor: pointer;
+}
+
+.rb-findings .rb-ghost {
+  background: transparent;
+  color: var(--pg-muted);
+  border: 1px solid var(--pg-line);
+}
+
+.rb-findings li[data-approved='yes'] {
+  opacity: 0.75;
+}
+
+.rb-findings li[data-dismissed='yes'] {
+  opacity: 0.45;
+}
+
+.rb-thread {
+  list-style: none;
+  margin: 0 0 0.7rem;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+  max-height: 280px;
+  overflow: auto;
+}
+
+.rb-thread li {
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  background: var(--pg-bg, #0f172a);
+}
+
+.rb-thread li[data-role='user'] {
+  background: #1e293b;
+}
+
+.rb-thread li[data-live='ban'] {
+  background: #4c0519;
+  color: #fecdd3;
+}
+
+.rb-thread b {
+  display: block;
+  font-size: 0.72rem;
+  margin-bottom: 0.2rem;
+  color: var(--pg-muted);
+}
+
+.rb-thread p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.rb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+}
+
+.rb-chips button {
+  border: 1px solid var(--pg-line);
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.rb-ask {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.rb-ask input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--pg-line);
+  background: var(--pg-bg, #0b1220);
+  color: inherit;
+  padding: 0 0.75rem;
+  font: inherit;
+}
+
+.rb-ask button {
+  min-height: 42px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (min-width: 640px) {
+  .rb-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
