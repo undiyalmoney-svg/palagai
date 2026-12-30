@@ -59,6 +59,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
     },
   ]);
   protected readonly chips = CHIPS;
+  protected readonly grantChecked = signal(false);
 
   private timer: ReturnType<typeof setInterval> | null = null;
   private tickLock = false;
@@ -72,6 +73,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
     if (isPlatformBrowser(this.platformId)) {
       this.paper.hydrate();
       this.memory.hydrate();
+      this.grantChecked.set(this.memory.paperGranted());
     }
   }
 
@@ -119,7 +121,12 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
       this.runs.set(n);
       const finding = findingFromView(snap, n);
       this.memory.prepend(finding);
-      this.push('bot', finding.summary);
+      if (this.memory.paperGranted()) {
+        const result = this.applyPaper(finding);
+        this.push('bot', `${finding.summary} Paper-tested under your all-grant. ${result}`);
+      } else {
+        this.push('bot', finding.summary);
+      }
     } catch (err) {
       this.error.set(this.err(err) || 'Could not read live Angel research data.');
     } finally {
@@ -129,20 +136,54 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
   }
 
   protected approve(finding: ResearchFinding): void {
-    if (finding.approved || finding.dismissed) return;
-    if (!finding.paper || finding.paper.px == null) {
-      this.note.set('This finding is tape-only. Approve does not send a live order. No paper fill without an Angel last price.');
-      this.memory.mark(finding.id, { approved: true });
-      return;
-    }
-    const result = this.paper.apply(finding.paper);
-    this.memory.mark(finding.id, { approved: true });
+    const result = this.applyPaper(finding);
+    if (!result) return;
     this.note.set(result);
     this.push('bot', `You approved research #${finding.n}. ${result}`);
   }
 
+  protected grantAllPaperTests(): void {
+    if (!this.grantChecked() || this.memory.paperGranted()) return;
+    this.memory.setPaperGranted(true);
+    const pending = [...this.memory.pending()].reverse();
+    const notes: string[] = [];
+    for (const finding of pending) {
+      const result = this.applyPaper(finding);
+      if (result) notes.push(`#${finding.n}`);
+    }
+    const result =
+      notes.length > 0
+        ? `All paper tests granted. Paper-tested ${notes.length} finding${notes.length === 1 ? '' : 's'} (${notes.join(', ')}). Future findings paper-test without asking. Live trade is not allowed.`
+        : 'All paper tests granted. Future findings will paper-test without asking. Live trade is not allowed.';
+    this.note.set(result);
+    this.push('bot', result);
+  }
+
+  protected onGrantCheck(ev: Event): void {
+    const on = (ev.target as HTMLInputElement).checked;
+    this.grantChecked.set(on);
+    if (!on && this.memory.paperGranted()) {
+      this.memory.setPaperGranted(false);
+      this.push(
+        'bot',
+        'Paper-test grant withdrawn. New findings wait for approval again. Live trade is not allowed.',
+      );
+    }
+  }
+
   protected dismiss(finding: ResearchFinding): void {
     this.memory.mark(finding.id, { dismissed: true });
+  }
+
+  private applyPaper(finding: ResearchFinding): string {
+    if (finding.approved || finding.dismissed) return '';
+    if (!finding.paper || finding.paper.px == null) {
+      this.memory.mark(finding.id, { approved: true });
+      return 'This finding is tape-only. Approve does not send a live order. No paper fill without an Angel last price.';
+    }
+    const result = this.paper.apply(finding.paper);
+    this.memory.mark(finding.id, { approved: true });
+    return result;
   }
 
   protected async ask(text?: string): Promise<void> {

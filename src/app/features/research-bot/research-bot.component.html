@@ -2,7 +2,7 @@
   <p class="rb-banner" data-testid="research-live-ban">
     Pure research bot — live Angel One data only (NSE, BSE, options, commodities, your book).
     <b>Live trade is not allowed.</b>
-    It does not touch other desks. Nothing runs until you press Start. Nothing else happens until you approve a finding.
+    It does not touch other desks. Nothing runs until you press Start. Nothing else happens until you approve a finding or grant all paper tests.
   </p>
 
   <div class="rb-controls" data-testid="research-controls">
@@ -18,11 +18,32 @@
     <button type="button" class="rb-stop" data-testid="research-stop" (click)="stop()" [disabled]="!running()">
       Stop
     </button>
+    <label class="ui-check rb-grant-check" data-testid="research-grant-label">
+      <input
+        type="checkbox"
+        data-testid="research-grant-check"
+        [checked]="grantChecked()"
+        (change)="onGrantCheck($event)"
+      />
+      Grant all paper tests
+    </label>
+    <button
+      type="button"
+      class="rb-grant"
+      data-testid="research-grant-all"
+      (click)="grantAllPaperTests()"
+      [disabled]="!grantChecked() || memory.paperGranted()"
+    >
+      All paper test granted
+    </button>
     <p class="rb-status" data-testid="research-status">
       @if (running()) {
         Running · research #{{ runs() }}{{ busy() ? ' · reading live tape…' : '' }}
       } @else {
         Stopped · {{ runs() }} research run{{ runs() === 1 ? '' : 's' }}
+      }
+      @if (memory.paperGranted()) {
+        · all paper tests granted
       }
     </p>
   </div>

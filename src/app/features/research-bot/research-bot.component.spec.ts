@@ -206,4 +206,44 @@ describe('ResearchBotComponent', () => {
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);
     cmp['stop']();
   });
+
+  it('All paper test granted stays off until the checkbox is ticked', () => {
+    const { el } = setup();
+    const grant = el.querySelector<HTMLButtonElement>('[data-testid="research-grant-all"]')!;
+    const check = el.querySelector<HTMLInputElement>('[data-testid="research-grant-check"]')!;
+    expect(grant.disabled).toBe(true);
+    expect(check.checked).toBe(false);
+    expect(el.textContent).toMatch(/Grant all paper tests/);
+    expect(el.textContent).toMatch(/All paper test granted/);
+  });
+
+  it('checkbox plus All paper test granted papers every pending finding and later ticks', async () => {
+    const { fixture, http, el, cmp } = setup();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
+    fixture.detectChanges();
+    http.expectOne((r) => r.url.includes('/angel/research') && r.method === 'GET').flush(SAMPLE);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-paper-book"]')).toBeNull();
+    const check = el.querySelector<HTMLInputElement>('[data-testid="research-grant-check"]')!;
+    check.checked = true;
+    check.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    const grant = el.querySelector<HTMLButtonElement>('[data-testid="research-grant-all"]')!;
+    expect(grant.disabled).toBe(false);
+    grant.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-paper-book"]')?.textContent).toMatch(/NIFTY01JAN2626200CE/);
+    expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/all paper tests granted/);
+    expect(grant.disabled).toBe(true);
+    expect(el.querySelector('[data-testid="research-approve"]')).toBeNull();
+    expect(el.textContent).not.toMatch(/Buy now|Place order/i);
+    const next = cmp['tick']();
+    http.expectOne((r) => r.url.includes('/angel/research') && r.method === 'GET').flush(SAMPLE);
+    await next;
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-findings"]')?.textContent).toMatch(/Research #2/);
+    expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/Paper-tested under your all-grant/);
+    cmp['stop']();
+  });
 });
