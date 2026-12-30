@@ -33,5 +33,13 @@ describe('ResearchMemoryStore', () => {
     expect(store.built()[0].count).toBe(1);
     store.mark(finding.id, { approved: true });
     expect(store.findings()[0].approved).toBe(true);
+    expect(store.paperGranted()).toBe(false);
+    store.setPaperGranted(true);
+    expect(store.paperGranted()).toBe(true);
+    const again = new ResearchMemoryStore();
+    again.hydrate();
+    expect(again.paperGranted()).toBe(true);
+    again.setPaperGranted(false);
+    expect(again.paperGranted()).toBe(false);
   });
 });

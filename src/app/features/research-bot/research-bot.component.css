@@ -40,7 +40,8 @@
 }
 
 .rb-start,
-.rb-stop {
+.rb-stop,
+.rb-grant {
   min-height: 42px;
   min-width: 5.5rem;
   padding: 0 1rem;
@@ -60,6 +61,14 @@
   background: #e11d48;
 }
 
+.rb-grant {
+  background: #2563eb;
+}
+
+.rb-grant-check {
+  margin: 0 0.15rem 0 0.35rem;
+}
+
 .rb-status {
   margin: 0;
   font-size: 0.82rem;
@@ -68,10 +77,12 @@
 
 .rb-start:disabled,
 .rb-stop:disabled,
+.rb-grant:disabled,
 .rb-ask button:disabled,
 .rb-chips button:disabled,
 .rb-findings button:disabled {
   opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .rb-stats {
