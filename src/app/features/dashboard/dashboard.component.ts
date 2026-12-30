@@ -120,6 +120,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       module: 'token',
       testId: 'paper-lab',
     },
+    {
+      label: 'Research bot',
+      shortLabel: 'Bot',
+      route: '/dashboard/research',
+      icon: 'flask',
+      module: 'token',
+      testId: 'research-bot',
+    },
   ];
 
   protected readonly extraDesks: NavItem[] = [
@@ -152,6 +160,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     '/dashboard/paper': {
       title: 'Paper Lab',
       subtitle: 'Paper stocks and CE/PE. Reset cash anytime. No Angel or Kite order.',
+    },
+    '/dashboard/research': {
+      title: 'Research bot',
+      subtitle: 'Angel One tape, your book, questions, and paper trades. Live trade is not allowed.',
     },
     '/dashboard/trade': {
       title: 'Trading Dashboard',

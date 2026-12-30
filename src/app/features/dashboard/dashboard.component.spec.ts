@@ -144,6 +144,7 @@ describe('DashboardComponent navigation', () => {
     expect(el.querySelector('[data-testid="nav-angel"]')?.textContent).toMatch(/Angel One Connection/i);
     expect(el.querySelector('[data-testid="nav-heatmap"]')?.textContent).toMatch(/Heatmap/i);
     expect(el.querySelector('[data-testid="nav-paper-lab"]')?.textContent).toMatch(/Paper Lab/i);
+    expect(el.querySelector('[data-testid="nav-research-bot"]')?.textContent).toMatch(/Research bot/i);
     expect(el.querySelector('[data-testid="nav-kite"]')).toBeNull();
     expect(el.querySelector('[data-testid="nav-trade"]')).toBeNull();
     expect(el.querySelector('[data-testid="nav-eod"]')).toBeNull();
