@@ -105,107 +105,105 @@ const SAMPLE = {
     title: 'Nifty 50 ATM CE continuation',
     sleeve: 'Options',
     instrument: 'NIFTY 26200 CE',
+    symbol: 'NIFTY01JAN2626200CE',
     right: 'CE',
     score: 82,
-    why: ['Nifty last 26240 vs prev 26000 (0.92%).', 'Research only. Live trade is not allowed.'],
+    why: ['Nifty last 26240 vs prev 26000 (0.92%).', 'Open PE is paying while open CE is red.', 'Research only. Live trade is not allowed.'],
     action: 'Paper-test ATM CE on Nifty 50. Do not send a live Angel order.',
     liveTrading: false,
     paperOnly: true,
+    ltp: 118.5,
+    lotSize: 65,
   },
   breadth: { up: 32, down: 18, pct: 64 },
 };
+
+function setup() {
+  TestBed.configureTestingModule({
+    imports: [ResearchBotComponent],
+    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+  });
+  const fixture = TestBed.createComponent(ResearchBotComponent);
+  const http = TestBed.inject(HttpTestingController);
+  fixture.detectChanges();
+  return { fixture, http, el: fixture.nativeElement as HTMLElement, cmp: fixture.componentInstance };
+}
 
 describe('ResearchBotComponent', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('shows Angel research, market tape, and never offers a live order', async () => {
-    TestBed.configureTestingModule({
-      imports: [ResearchBotComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
-    });
-    const fixture = TestBed.createComponent(ResearchBotComponent);
-    const http = TestBed.inject(HttpTestingController);
+  it('stays stopped and does not touch Angel until Start', () => {
+    const { http, el } = setup();
+    http.verify();
+    expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/Stopped/);
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/Live trade is not allowed/);
+    expect(el.querySelector('[data-testid="research-findings"]')?.textContent).toMatch(/No findings yet/);
+    expect(el.textContent).not.toMatch(/Buy now|Sell now|Place order/i);
+  });
+
+  it('Start researches live tape, tells the finding, and Stop halts', async () => {
+    const { fixture, http, el } = setup();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
     fixture.detectChanges();
     const req = http.expectOne((r) => r.url.includes('/angel/research') && r.method === 'GET');
     req.flush(SAMPLE);
     await fixture.whenStable();
     fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/Live trade is not allowed/);
-    expect(el.textContent).not.toMatch(/Buy now|Sell now|Place order/i);
+    expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/Running · research #1/);
+    expect(el.querySelector('[data-testid="research-findings"]')?.textContent).toMatch(/Research #1/);
+    expect(el.querySelector('[data-testid="research-findings"]')?.textContent).toMatch(/Nifty 50 ATM CE/);
     expect(el.querySelector('[data-testid="research-open"]')?.textContent).toMatch(/TATACONSUM JAN27 1100 PE/);
-    expect(el.querySelector('[data-testid="research-notes"]')?.textContent).toMatch(/PE is paying/);
-    expect(el.querySelector('[data-testid="research-summary"]')?.textContent).toMatch(/-220/);
-    expect(el.querySelector('[data-testid="research-best"]')?.textContent).toMatch(/Nifty 50 ATM CE/);
     expect(el.querySelector('[data-testid="research-market"]')?.textContent).toMatch(/Crude Mini/);
-    expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/Ask the bot/);
-    el.querySelector<HTMLButtonElement>('[data-testid="research-run"]')!.click();
+    expect(el.querySelector('[data-testid="research-notes"]')?.textContent).toMatch(/PE is paying/);
+    expect(el.querySelector('[data-testid="research-paper-book"]')).toBeNull();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-stop"]')!.click();
     fixture.detectChanges();
-    const again = http.expectOne((r) => r.url.includes('/angel/research') && r.method === 'GET');
-    expect(again.request.method).toBe('GET');
-    again.flush(SAMPLE);
+    expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/Stopped/);
+    http.verify();
   });
 
-  it('refuses a live trade question without calling ask', async () => {
-    TestBed.configureTestingModule({
-      imports: [ResearchBotComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
-    });
-    const fixture = TestBed.createComponent(ResearchBotComponent);
-    const http = TestBed.inject(HttpTestingController);
-    fixture.detectChanges();
-    http.expectOne((r) => r.url.includes('/angel/research') && r.method === 'GET').flush(SAMPLE);
-    await fixture.whenStable();
-    fixture.detectChanges();
-    const cmp = fixture.componentInstance;
-    await cmp['ask']('place a live nifty order');
+  it('refuses a live trade question without calling ask', () => {
+    const { fixture, http, el, cmp } = setup();
+    void cmp['ask']('place a live nifty order');
     fixture.detectChanges();
     http.verify();
-    const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/Live trade is not allowed/);
   });
 
-  it('paper-buys from the bot and shows the result', async () => {
-    TestBed.configureTestingModule({
-      imports: [ResearchBotComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
-    });
-    const fixture = TestBed.createComponent(ResearchBotComponent);
-    const http = TestBed.inject(HttpTestingController);
+  it('does not paper-trade from chat; Approve is required', async () => {
+    const { fixture, http, el, cmp } = setup();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
     fixture.detectChanges();
     http.expectOne((r) => r.url.includes('/angel/research') && r.method === 'GET').flush(SAMPLE);
     await fixture.whenStable();
     fixture.detectChanges();
-    const cmp = fixture.componentInstance;
     const pending = cmp['ask']('paper buy 1 lot nifty ce');
     fixture.detectChanges();
     const ask = http.expectOne((r) => r.url.includes('/angel/research/ask'));
-    expect(ask.request.method).toBe('POST');
-    expect(ask.request.body.question).toMatch(/paper buy/i);
     ask.flush({
       liveTrading: false,
       paperOnly: true,
       refusedLive: false,
-      answer: 'Paper option buy 65 NIFTY 26200 CE @ 118.50. Live trade is not allowed.',
+      answer: 'Paper option buy',
       paperIntent: {
         action: 'buy',
         symbol: 'NIFTY01JAN2626200CE',
         name: 'NIFTY 26200 CE',
         kind: 'option',
         qty: 65,
-        lots: 1,
-        lotSize: 65,
         px: 118.5,
-        right: 'CE',
       },
     });
     await pending;
     fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/Paper bought 65/);
+    expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/will not paper or live-trade on my own/i);
+    expect(el.querySelector('[data-testid="research-paper-book"]')).toBeNull();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-approve"]')!.click();
+    fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-paper-book"]')?.textContent).toMatch(/NIFTY01JAN2626200CE/);
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);
+    cmp['stop']();
   });
 });

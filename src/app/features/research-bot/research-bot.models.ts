@@ -170,3 +170,28 @@ export interface ResearchChatMessage {
   text: string;
   refusedLive?: boolean;
 }
+
+export interface ResearchFinding {
+  id: string;
+  n: number;
+  at: string;
+  title: string;
+  score: number;
+  sleeve: string;
+  instrument: string;
+  summary: string;
+  why: string[];
+  strategyId: string;
+  approved: boolean;
+  dismissed: boolean;
+  paper: ResearchPaperIntent | null;
+}
+
+export interface ResearchBuiltNote {
+  id: string;
+  title: string;
+  count: number;
+  avgScore: number;
+  lastAt: string;
+  note: string;
+}
