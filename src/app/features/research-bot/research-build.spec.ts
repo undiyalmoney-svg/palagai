@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { absorbBuilt, digestFromView, findingFromView, paperFromBest } from './research-build';
+import {
+  absorbBuilt,
+  digestFromView,
+  findingFromView,
+  paperFromBest,
+  paperTestsFromView,
+} from './research-build';
 import { ResearchView } from './research-bot.models';
 
 const view = {
@@ -128,5 +134,33 @@ describe('research-build', () => {
     expect(live.straddleHeadline).toBe('Buy both sides on RELIANCE');
     expect(live.straddleBody).toMatch(/Buy the 1600 call/);
     expect(live.straddleBody).toMatch(/1600 put/);
+  });
+
+  it('builds paper tests for a long straddle, an option, and a stock', () => {
+    const tests = paperTestsFromView({
+      ...view,
+      market: {
+        indices: [],
+        nse: [{ symbol: 'RELIANCE', label: 'RELIANCE', last: 1600, changePct: 1.2 }],
+        nseUp: [{ symbol: 'RELIANCE', label: 'RELIANCE', last: 1600, changePct: 1.2 }],
+        bse: [],
+        commodities: [],
+        options: [],
+        straddles: [
+          {
+            under: 'RELIANCE',
+            label: 'RELIANCE',
+            strike: 1600,
+            kind: 'long',
+            lotSize: 250,
+            ce: { symbol: 'RELIANCECE', ltp: 42 },
+            pe: { symbol: 'RELIANCEPE', ltp: 40 },
+          },
+        ],
+      },
+    } as unknown as ResearchView);
+    expect(tests.some((t) => t.action === 'straddle')).toBe(true);
+    expect(tests.some((t) => t.kind === 'option' && t.symbol === 'NIFTY01JAN2626200CE')).toBe(true);
+    expect(tests.some((t) => t.kind === 'stock' && t.symbol === 'RELIANCE')).toBe(true);
   });
 });

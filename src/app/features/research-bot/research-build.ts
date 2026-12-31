@@ -1,6 +1,7 @@
 import {
   ResearchBuiltNote,
   ResearchFinding,
+  ResearchMove,
   ResearchPaperIntent,
   ResearchStraddle,
   ResearchStrategy,
@@ -154,6 +155,98 @@ export function findingFromView(view: ResearchView, n: number, at = new Date().t
     dismissed: false,
     paper,
   };
+}
+
+export function paperFromStraddle(row: ResearchStraddle | null | undefined): ResearchPaperIntent | null {
+  if (!row || row.kind === 'short') return null;
+  return paperFromBest({
+    id: `${row.under || row.label}-straddle`,
+    title: `${row.label || row.under} ATM long straddle`,
+    sleeve: 'Straddle',
+    instrument: `${row.label || row.under} ${row.strike ?? ''} CE+PE`.trim(),
+    right: 'STRADDLE',
+    score: Number(row.score) || 0,
+    why: [],
+    action: 'Paper-test',
+    liveTrading: false,
+    paperOnly: true,
+    under: row.under,
+    strike: row.strike,
+    expiry: row.expiry,
+    lotSize: row.lotSize,
+    exchange: row.ce?.exchange,
+    ce: row.ce,
+    pe: row.pe,
+  });
+}
+
+export function paperFromStock(row: ResearchMove | null | undefined): ResearchPaperIntent | null {
+  if (!row) return null;
+  const symbol = String(row.symbol || '')
+    .toUpperCase()
+    .trim();
+  const px = Number(row.last);
+  if (!symbol || !(px > 0)) return null;
+  return {
+    action: 'buy',
+    symbol,
+    name: row.label || symbol,
+    kind: 'stock',
+    qty: 1,
+    px,
+    exchange: row.exchange,
+  };
+}
+
+export function paperTestsFromView(view: ResearchView | null): ResearchPaperIntent[] {
+  if (!view) return [];
+  const out: ResearchPaperIntent[] = [];
+  const long = (view.market?.straddles || []).find((row) => row.kind !== 'short');
+  const straddle = paperFromStraddle(long || null);
+  if (straddle) out.push(straddle);
+  const best = view.best;
+  if (best && best.sleeve !== 'Straddle' && best.right !== 'STRADDLE') {
+    const opt = paperFromBest(best);
+    if (opt) out.push(opt);
+  }
+  const stockRow = (view.market?.nseUp || view.market?.nse || [])[0];
+  const stock = paperFromStock(stockRow);
+  if (stock && !out.some((t) => t.kind === 'stock' && t.symbol === stock.symbol)) {
+    out.push(stock);
+  }
+  return out;
+}
+
+export function quotesFromView(view: ResearchView | null): Record<string, number> {
+  const out: Record<string, number> = {};
+  const put = (symbol: string | null | undefined, ltp: number | null | undefined) => {
+    const key = String(symbol || '')
+      .toUpperCase()
+      .trim();
+    const px = Number(ltp);
+    if (!key || !(px > 0)) return;
+    out[key] = px;
+  };
+  if (!view) return out;
+  for (const row of view.market?.indices || []) put(row.symbol, row.last);
+  for (const row of [...(view.market?.nse || []), ...(view.market?.bse || []), ...(view.market?.commodities || [])]) {
+    put(row.symbol, row.last);
+  }
+  for (const pack of view.market?.options || []) {
+    put(pack.ce?.symbol, pack.ce?.ltp);
+    put(pack.pe?.symbol, pack.pe?.ltp);
+  }
+  for (const pack of view.market?.straddles || []) {
+    put(pack.ce?.symbol, pack.ce?.ltp);
+    put(pack.pe?.symbol, pack.pe?.ltp);
+  }
+  if (view.best) {
+    put(view.best.symbol, view.best.ltp);
+    put(view.best.ce?.symbol, view.best.ce?.ltp);
+    put(view.best.pe?.symbol, view.best.pe?.ltp);
+  }
+  for (const row of view.open || []) put(row.symbol, row.ltp);
+  return out;
 }
 
 export function paperFromBest(best: ResearchView['best']): ResearchPaperIntent | null {

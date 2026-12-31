@@ -78,4 +78,44 @@ describe('ResearchPaperStore', () => {
     expect(store.book().positions).toEqual([]);
     expect(store.book().cashRs).toBe(RESEARCH_PAPER_START_RS);
   });
+
+  it('groups a straddle and reports margin and profit', () => {
+    store.apply({
+      action: 'straddle',
+      symbol: 'RELIANCECE',
+      px: 82,
+      qty: 250,
+      kind: 'option',
+      right: 'STRADDLE',
+      under: 'RELIANCE',
+      strike: 1600,
+      legs: [
+        {
+          action: 'buy',
+          symbol: 'RELIANCECE',
+          kind: 'option',
+          qty: 250,
+          px: 42,
+          right: 'CE',
+          under: 'RELIANCE',
+          strike: 1600,
+        },
+        {
+          action: 'buy',
+          symbol: 'RELIANCEPE',
+          kind: 'option',
+          qty: 250,
+          px: 40,
+          right: 'PE',
+          under: 'RELIANCE',
+          strike: 1600,
+        },
+      ],
+    });
+    store.setQuote('RELIANCECE', 50);
+    store.setQuote('RELIANCEPE', 38);
+    expect(store.marginRs()).toBe(250 * 82);
+    expect(store.tests()[0]?.kind).toBe('straddle');
+    expect(store.profitRs()).toBe(250 * (50 - 42) + 250 * (38 - 40));
+  });
 });
