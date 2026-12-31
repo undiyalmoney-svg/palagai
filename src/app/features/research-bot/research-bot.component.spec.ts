@@ -158,6 +158,8 @@ describe('ResearchBotComponent', () => {
     expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/Stopped/);
     expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/Live trade is not allowed/);
     expect(el.querySelector('[data-testid="research-findings"]')?.textContent).toMatch(/No findings yet/);
+    expect(el.querySelector('[data-testid="research-digest"]')?.textContent).toMatch(/Press Start/);
+    expect(el.querySelector('[data-testid="research-straddle-card"]')?.textContent).toMatch(/No straddle pick yet/);
     expect(el.textContent).not.toMatch(/Buy now|Sell now|Place order/i);
   });
 
@@ -170,13 +172,17 @@ describe('ResearchBotComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/Running · research #1/);
+    expect(el.querySelector('[data-testid="research-digest-found"]')?.textContent).toMatch(/Best idea/);
+    expect(el.querySelector('[data-testid="research-digest-found"]')?.textContent).toMatch(/Buy both sides on RELIANCE/);
+    expect(el.querySelector('[data-testid="research-straddle-headline"]')?.textContent).toMatch(/Buy both sides on RELIANCE/);
+    expect(el.querySelector('[data-testid="research-straddle-body"]')?.textContent).toMatch(/Buy the 1600 call/);
     expect(el.querySelector('[data-testid="research-findings"]')?.textContent).toMatch(/Research #1/);
     expect(el.querySelector('[data-testid="research-findings"]')?.textContent).toMatch(/Nifty 50 ATM CE/);
+    expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/What I found/);
     expect(el.querySelector('[data-testid="research-open"]')?.textContent).toMatch(/TATACONSUM JAN27 1100 PE/);
     expect(el.querySelector('[data-testid="research-market"]')?.textContent).toMatch(/Crude Mini/);
     expect(el.querySelector('[data-testid="research-straddles"]')?.textContent).toMatch(/RELIANCE/);
-    expect(el.querySelector('[data-testid="research-straddles"]')?.textContent).toMatch(/Long CE\+PE/);
-    expect(el.querySelector('[data-testid="research-notes"]')?.textContent).toMatch(/PE is paying/);
+    expect(el.querySelector('[data-testid="research-straddles"]')?.textContent).toMatch(/Buy call and put/);
     expect(el.querySelector('[data-testid="research-paper-book"]')).toBeNull();
     el.querySelector<HTMLButtonElement>('[data-testid="research-stop"]')!.click();
     fixture.detectChanges();

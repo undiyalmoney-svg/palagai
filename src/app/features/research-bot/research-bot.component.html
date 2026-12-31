@@ -61,6 +61,43 @@
     </p>
   }
 
+  <section class="rb-card rb-digest" data-testid="research-digest">
+    <h2>What the bot found</h2>
+    <p class="rb-kicker">What it is researching</p>
+    <p class="rb-plain" data-testid="research-digest-looking">{{ digest().looking }}</p>
+    <p class="rb-kicker">What it found</p>
+    <ul class="rb-notes" data-testid="research-digest-found">
+      @for (line of digest().found; track line) {
+        <li>{{ line }}</li>
+      }
+    </ul>
+  </section>
+
+  <section class="rb-card rb-straddle" data-testid="research-straddle-card">
+    <p class="rb-kicker">Straddle answer</p>
+    <h2 data-testid="research-straddle-headline">{{ digest().straddleHeadline }}</h2>
+    <p class="rb-plain" data-testid="research-straddle-body">{{ digest().straddleBody }}</p>
+    @if (view()?.market?.straddles?.length) {
+      <h3>F&amp;O stocks on this scan</h3>
+      <ul class="rb-list" data-testid="research-straddles">
+        @for (row of view()?.market?.straddles || []; track row.under + '-' + row.strike) {
+          <li>
+            <div>
+              <b>{{ row.label || row.under }} {{ row.strike }}</b>
+              <small>{{ row.kind === 'short' ? 'Quiet — study only' : 'Buy call and put' }} · cost {{ row.costPct }}% of the stock</small>
+            </div>
+            <div>
+              <strong>{{ row.score }}</strong>
+              <small>Call {{ rupee(row.ce?.ltp) }} · Put {{ rupee(row.pe?.ltp) }}</small>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="rb-empty" data-testid="research-straddles-empty">No F&amp;O stock yet has both a call and a put quote.</p>
+    }
+  </section>
+
   <section class="rb-card" data-testid="research-findings">
     <h2>Findings</h2>
     @if (memory.findings().length) {
@@ -105,7 +142,7 @@
 
   <section class="rb-card rb-chat" data-testid="research-chat">
     <h2>Ask the bot</h2>
-    <ul class="rb-thread">
+    <ul class="rb-thread" #thread>
       @for (msg of messages(); track $index) {
         <li [attr.data-role]="msg.role" [attr.data-live]="msg.refusedLive ? 'ban' : null">
           <b>{{ msg.role === 'user' ? 'You' : 'Bot' }}</b>
@@ -275,31 +312,12 @@
               <small>{{ row.expiry }}</small>
             </div>
             <div>
-              <strong>CE {{ rupee(row.ce?.ltp) }}</strong>
-              <small>PE {{ rupee(row.pe?.ltp) }}</small>
+              <strong>Call {{ rupee(row.ce?.ltp) }}</strong>
+              <small>Put {{ rupee(row.pe?.ltp) }}</small>
             </div>
           </li>
         }
       </ul>
-      <h3>Stocks for straddle</h3>
-      @if (snap.market?.straddles?.length) {
-        <ul class="rb-list" data-testid="research-straddles">
-          @for (row of snap.market?.straddles || []; track row.under + '-' + row.strike) {
-            <li>
-              <div>
-                <b>{{ row.label || row.under }} {{ row.strike }}</b>
-                <small>{{ row.kind === 'short' ? 'Short study' : 'Long CE+PE' }} · cost {{ row.costPct }}% · ratio {{ row.ratio }}</small>
-              </div>
-              <div>
-                <strong>{{ row.score }}</strong>
-                <small>CE {{ rupee(row.ce?.ltp) }} · PE {{ rupee(row.pe?.ltp) }}</small>
-              </div>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="rb-empty" data-testid="research-straddles-empty">No F&O stock yet has both ATM CE and PE quotes.</p>
-      }
     </section>
 
     @if (snap.strategies?.length) {

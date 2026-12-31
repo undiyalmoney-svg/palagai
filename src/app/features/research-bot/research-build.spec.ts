@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absorbBuilt, findingFromView, paperFromBest } from './research-build';
+import { absorbBuilt, digestFromView, findingFromView, paperFromBest } from './research-build';
 import { ResearchView } from './research-bot.models';
 
 const view = {
@@ -29,6 +29,8 @@ describe('research-build', () => {
     expect(finding.n).toBe(3);
     expect(finding.approved).toBe(false);
     expect(finding.summary).toMatch(/Research #3/);
+    expect(finding.summary).toMatch(/I looked at live Nifty/);
+    expect(finding.summary).toMatch(/What I found/);
     expect(finding.summary).toMatch(/Waiting for your approval/);
     expect(finding.summary).toMatch(/Live trade is not allowed/);
     expect(finding.paper?.symbol).toBe('NIFTY01JAN2626200CE');
@@ -92,5 +94,39 @@ describe('research-build', () => {
         pe: { symbol: 'RELIANCE02JAN261600PE', ltp: 30 },
       }),
     ).toBeNull();
+  });
+
+  it('explains in plain words what the bot is watching and the straddle pick', () => {
+    const idle = digestFromView(null);
+    expect(idle.looking).toMatch(/Press Start/);
+    expect(idle.straddleHeadline).toMatch(/No straddle pick yet/);
+    const live = digestFromView({
+      ...view,
+      market: {
+        indices: [{ symbol: 'NIFTY', label: 'Nifty 50', last: 26240, changePct: 0.92 }],
+        nse: [],
+        bse: [],
+        commodities: [],
+        options: [],
+        straddles: [
+          {
+            under: 'RELIANCE',
+            label: 'RELIANCE',
+            strike: 1600,
+            kind: 'long',
+            movePct: 2.2,
+            ce: { symbol: 'RELIANCECE', ltp: 42 },
+            pe: { symbol: 'RELIANCEPE', ltp: 40 },
+          },
+        ],
+      },
+      breadth: { up: 32, down: 18, pct: 64 },
+    } as unknown as ResearchView);
+    expect(live.looking).toMatch(/Watching live Angel tape/);
+    expect(live.found.join(' ')).toMatch(/Best idea/);
+    expect(live.found.join(' ')).toMatch(/Buy both sides on RELIANCE/);
+    expect(live.straddleHeadline).toBe('Buy both sides on RELIANCE');
+    expect(live.straddleBody).toMatch(/Buy the 1600 call/);
+    expect(live.straddleBody).toMatch(/1600 put/);
   });
 });
