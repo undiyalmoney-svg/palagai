@@ -12,7 +12,7 @@ import { ResearchPaperStore } from './research-paper.store';
 const LIVE_REFUSE =
   'Live trade is not allowed. This bot only reads live Angel One data and reports findings. It will not act without your approval.';
 
-const CHIPS = ['What did you find?', 'My Angel book', 'NSE BSE commodity options'];
+const CHIPS = ['What did you find?', 'Which stock for straddle?', 'My Angel book', 'NSE BSE commodity options'];
 
 function wantsLiveTrade(q: string): boolean {
   const s = String(q || '').toLowerCase();

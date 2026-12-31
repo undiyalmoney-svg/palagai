@@ -111,6 +111,14 @@ export class ResearchPaperStore {
     if (intent.action === 'sell') {
       return this.sellQuery(String(intent.query || intent.symbol || ''), intent.px);
     }
+    if (intent.action === 'straddle') {
+      const legs = (intent.legs || []).filter((leg) => leg.action === 'buy');
+      if (legs.length < 2) {
+        return 'Need ATM CE and PE last prices for a paper straddle. Live trade is not allowed.';
+      }
+      const notes = legs.map((leg) => this.buy(leg));
+      return `Paper straddle: ${notes.join(' ')}`;
+    }
     if (intent.action === 'buy' || intent.action === 'buy-best') {
       return this.buy(intent);
     }
@@ -152,7 +160,7 @@ export class ResearchPaperStore {
       kind: intent.kind === 'option' ? 'option' : 'stock',
       lots: intent.lots,
       lotSize: intent.lotSize,
-      right: intent.right,
+      right: intent.right === 'CE' || intent.right === 'PE' ? intent.right : undefined,
       strike: intent.strike,
       expiry: intent.expiry,
       under: intent.under,
