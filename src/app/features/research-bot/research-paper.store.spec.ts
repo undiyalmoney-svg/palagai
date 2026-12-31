@@ -116,6 +116,7 @@ describe('ResearchPaperStore', () => {
     store.setQuote('RELIANCEPE', 38);
     expect(store.marginRs()).toBe(250 * 82);
     expect(store.tests()[0]?.kind).toBe('straddle');
+    expect(store.tests()[0]?.group).toBe(true);
     expect(store.profitRs()).toBe(250 * (50 - 42) + 250 * (38 - 40));
   });
 });

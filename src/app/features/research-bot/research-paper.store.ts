@@ -40,6 +40,7 @@ export interface ResearchPaperBook {
 export interface PaperTestRow {
   id: string;
   kind: 'straddle' | 'option' | 'stock';
+  group: boolean;
   title: string;
   marginRs: number;
   pnlRs: number;
@@ -303,10 +304,11 @@ export function groupPaperRows(
     rows.push({
       id: `${ce.under || ce.symbol}-${ce.strike}-straddle`,
       kind: 'straddle',
-      title: `${ce.under || 'Straddle'} ${ce.strike ?? ''} straddle`.trim(),
+      group: true,
+      title: `${ce.under || 'Straddle'} ${ce.strike ?? ''}`.trim(),
       marginRs: ce.qty * ce.avg + pe.qty * pe.avg,
       pnlRs: ce.qty * (ltpCe - ce.avg) + pe.qty * (ltpPe - pe.avg),
-      detail: `Call ${ce.qty} @ ${ce.avg} · Put ${pe.qty} @ ${pe.avg}`,
+      detail: `Group straddle · call ${ce.qty} @ ₹${ce.avg} + put ${pe.qty} @ ₹${pe.avg}`,
     });
   }
   for (const p of positions) {
@@ -320,10 +322,14 @@ export function groupPaperRows(
     rows.push({
       id: p.symbol,
       kind: p.kind === 'option' ? 'option' : 'stock',
+      group: false,
       title,
       marginRs: p.qty * p.avg,
       pnlRs: p.qty * (ltp - p.avg),
-      detail: `${p.qty} Qty · Avg ${p.avg} · LTP ${ltp}`,
+      detail:
+        p.kind === 'option'
+          ? `Single option · ${p.qty} qty @ ₹${p.avg}`
+          : `Single stock · ${p.qty} share @ ₹${p.avg}`,
     });
   }
   return rows;

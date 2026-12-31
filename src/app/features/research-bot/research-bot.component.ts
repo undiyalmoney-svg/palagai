@@ -7,15 +7,13 @@ import {
   RESEARCH_TICK_MS,
   digestFromView,
   findingFromView,
-  paperFromBest,
-  paperFromStraddle,
   paperTestsFromView,
   quotesFromView,
+  strategyCardsFromView,
 } from './research-build';
 import {
   ResearchChatMessage,
   ResearchFinding,
-  ResearchMove,
   ResearchPaperIntent,
   ResearchView,
 } from './research-bot.models';
@@ -75,15 +73,14 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
   protected readonly messages = signal<ResearchChatMessage[]>([
     {
       role: 'bot',
-      text: 'I am stopped. Press Start to research live Angel One data. I will tell you every finding. I will not paper-trade, live-trade, or change other desks unless you approve. Live trade is not allowed.',
+      text: 'I am stopped. Press Start. I look for straddles, options and stocks, and show how much each paper test would use. Live trade is not allowed.',
     },
   ]);
   protected readonly chips = CHIPS;
   protected readonly grantChecked = signal(false);
   protected readonly tab = signal<ResearchTab>('research');
   protected readonly digest = computed(() => digestFromView(this.view()));
-  protected readonly straddleIntent = computed(() => paperFromStraddle(this.digest().straddle));
-  protected readonly bestIntent = computed(() => paperFromBest(this.view()?.best ?? null));
+  protected readonly strategies = computed(() => strategyCardsFromView(this.view()));
   private readonly thread = viewChild<ElementRef<HTMLUListElement>>('thread');
 
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -112,7 +109,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
     this.error.set('');
     this.push(
       'bot',
-      'Started. Research tab shows what I found, including straddle suggestions. Positions tab is where I paper-test straddles, stocks and options so we can see margin and profit. Live trade is not allowed.',
+      'Started. Research lists straddles, options and stocks with the amount used. Positions is paper tests. Live trade is not allowed.',
     );
     void this.tick();
     this.timer = setInterval(() => void this.tick(), RESEARCH_TICK_MS);
@@ -270,10 +267,6 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
     if (x > 0) return 'up';
     if (x < 0) return 'down';
     return 'flat';
-  }
-
-  protected movers(rows: ResearchMove[] | undefined, n = 5): ResearchMove[] {
-    return (rows || []).filter((r) => r.last != null).slice(0, n);
   }
 
   private tellFindings(): string {

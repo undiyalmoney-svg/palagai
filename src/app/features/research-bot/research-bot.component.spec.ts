@@ -160,8 +160,9 @@ describe('ResearchBotComponent', () => {
     expect(el.querySelector('[data-testid="research-findings"]')).toBeNull();
     expect(el.querySelector('[data-testid="research-tab-research"]')?.textContent).toMatch(/Research/);
     expect(el.querySelector('[data-testid="research-tab-positions"]')?.textContent).toMatch(/Positions/);
-    expect(el.querySelector('[data-testid="research-digest"]')?.textContent).toMatch(/Press Start/);
-    expect(el.querySelector('[data-testid="research-straddle-card"]')?.textContent).toMatch(/No straddle pick yet/);
+    expect(el.querySelector('[data-testid="research-digest-looking"]')?.textContent).toMatch(/Press Start/);
+    expect(el.querySelector('[data-testid="research-strategy-list"]')).toBeNull();
+    expect(el.querySelector('[data-testid="research-market"]')).toBeNull();
     expect(el.textContent).not.toMatch(/Buy now|Sell now|Place order/i);
   });
 
@@ -174,14 +175,14 @@ describe('ResearchBotComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/Running · research #1/);
-    expect(el.querySelector('[data-testid="research-digest-found"]')?.textContent).toMatch(/Best idea/);
-    expect(el.querySelector('[data-testid="research-digest-found"]')?.textContent).toMatch(/Buy both sides on RELIANCE/);
-    expect(el.querySelector('[data-testid="research-straddle-headline"]')?.textContent).toMatch(/Buy both sides on RELIANCE/);
-    expect(el.querySelector('[data-testid="research-straddle-body"]')?.textContent).toMatch(/Buy the 1600 call/);
+    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/RELIANCE 1600/);
+    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/Group straddle/);
+    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/Amount used/);
+    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/NIFTY 26200 CE/);
+    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/Single option/);
+    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/Single stock/);
     expect(el.querySelector('[data-testid="research-findings"]')).toBeNull();
-    expect(el.querySelector('[data-testid="research-market"]')?.textContent).toMatch(/Crude Mini/);
-    expect(el.querySelector('[data-testid="research-straddles"]')?.textContent).toMatch(/RELIANCE/);
-    expect(el.querySelector('[data-testid="research-straddles"]')?.textContent).toMatch(/Buy call and put/);
+    expect(el.querySelector('[data-testid="research-market"]')).toBeNull();
     expect(el.querySelector('[data-testid="research-paper-book"]')).toBeNull();
     el.querySelector<HTMLButtonElement>('[data-testid="research-tab-positions"]')!.click();
     fixture.detectChanges();
@@ -229,10 +230,10 @@ describe('ResearchBotComponent', () => {
     expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/will not paper or live-trade on my own/i);
     expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/paper-test a straddle/i);
     expect(el.querySelector('[data-testid="research-paper-book"]')).toBeNull();
-    el.querySelector<HTMLButtonElement>('[data-testid="research-paper-best"]')!.click();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-paper-option"]')!.click();
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-paper-book"]')?.textContent).toMatch(/NIFTY 26200 CE|NIFTY01JAN2626200CE|26200/);
-    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Margin used/);
+    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Amount used/);
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);
     cmp['stop']();
   });
@@ -244,7 +245,7 @@ describe('ResearchBotComponent', () => {
     expect(grant.disabled).toBe(true);
     expect(check.checked).toBe(false);
     expect(el.textContent).toMatch(/Grant all paper tests/);
-    expect(el.textContent).toMatch(/All paper test granted/);
+    expect(el.querySelector('[data-testid="research-grant-all"]')?.textContent).toMatch(/Grant/);
   });
 
   it('checkbox plus All paper test granted papers every pending finding and later ticks', async () => {
@@ -264,7 +265,7 @@ describe('ResearchBotComponent', () => {
     grant.click();
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-paper-book"]')?.textContent).toMatch(/straddle|NIFTY|RELIANCE/i);
-    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Margin used/);
+    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Amount used/);
     expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Profit/);
     expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/all paper tests granted/);
     expect(grant.disabled).toBe(true);
