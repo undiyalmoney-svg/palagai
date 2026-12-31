@@ -3,6 +3,8 @@ import { ResearchBuiltNote, ResearchFinding } from './research-bot.models';
 import { absorbBuilt } from './research-build';
 
 const KEY = 'palagai_research_memory_v1';
+const FINDINGS_KEEP = 12;
+const BUILT_KEEP = 8;
 
 interface Memory {
   findings: ResearchFinding[];
@@ -21,13 +23,52 @@ function load(): Memory {
     if (!raw) return empty();
     const parsed = JSON.parse(raw) as Memory;
     return {
-      findings: Array.isArray(parsed.findings) ? parsed.findings : [],
-      built: Array.isArray(parsed.built) ? parsed.built : [],
+      findings: Array.isArray(parsed.findings) ? parsed.findings.slice(0, FINDINGS_KEEP) : [],
+      built: Array.isArray(parsed.built) ? parsed.built.slice(0, BUILT_KEEP) : [],
       paperGranted: parsed.paperGranted === true,
     };
   } catch {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      /* ignore */
+    }
     return empty();
   }
+}
+
+function slimFinding(finding: ResearchFinding): ResearchFinding {
+  const paper = finding.paper
+    ? {
+        ...finding.paper,
+        legs: finding.paper.legs?.map((leg) => ({
+          action: leg.action,
+          symbol: leg.symbol,
+          name: leg.name,
+          kind: leg.kind,
+          qty: leg.qty,
+          px: leg.px,
+          right: leg.right,
+          strike: leg.strike,
+          under: leg.under,
+        })),
+      }
+    : null;
+  return {
+    id: finding.id,
+    n: finding.n,
+    at: finding.at,
+    title: finding.title,
+    score: finding.score,
+    sleeve: finding.sleeve,
+    instrument: finding.instrument,
+    summary: finding.summary.slice(0, 280),
+    why: [],
+    strategyId: finding.strategyId,
+    approved: finding.approved,
+    dismissed: finding.dismissed,
+    paper,
+  };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -41,11 +82,12 @@ export class ResearchMemoryStore {
     this.findings.set(mem.findings);
     this.built.set(mem.built);
     this.paperGranted.set(mem.paperGranted);
+    this.persist();
   }
 
   prepend(finding: ResearchFinding): void {
-    this.findings.update((list) => [finding, ...list].slice(0, 80));
-    this.built.update((list) => absorbBuilt(list, finding));
+    this.findings.update((list) => [finding, ...list].slice(0, FINDINGS_KEEP));
+    this.built.update((list) => absorbBuilt(list, finding).slice(0, BUILT_KEEP));
     this.persist();
   }
 
@@ -65,13 +107,26 @@ export class ResearchMemoryStore {
 
   private persist(): void {
     if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(
-      KEY,
-      JSON.stringify({
-        findings: this.findings(),
-        built: this.built(),
-        paperGranted: this.paperGranted(),
-      }),
-    );
+    const payload = JSON.stringify({
+      findings: this.findings().slice(0, FINDINGS_KEEP).map(slimFinding),
+      built: this.built().slice(0, BUILT_KEEP),
+      paperGranted: this.paperGranted(),
+    });
+    try {
+      localStorage.setItem(KEY, payload);
+    } catch {
+      this.dropFatAndRetry();
+    }
+  }
+
+  private dropFatAndRetry(): void {
+    try {
+      localStorage.removeItem(KEY);
+      localStorage.setItem(KEY, JSON.stringify({ paperGranted: this.paperGranted(), findings: [], built: [] }));
+    } catch {
+      /* quota — grant flag stays in memory this session */
+    }
   }
 }
+
+export { KEY as RESEARCH_MEMORY_KEY, FINDINGS_KEEP };
