@@ -162,7 +162,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       subtitle: 'Paper stocks and CE/PE. Reset cash anytime. No Angel or Kite order.',
     },
     '/dashboard/research': {
-      title: 'Research bot',
+      title: 'Research',
       subtitle: 'Straddles, options and stocks with amount used. Paper tests only. Live trade is not allowed.',
     },
     '/dashboard/trade': {

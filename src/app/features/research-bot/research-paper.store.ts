@@ -271,9 +271,21 @@ export class ResearchPaperStore {
   }
 
   private commit(next: ResearchPaperBook): void {
-    this.book.set(next);
+    const trimmed: ResearchPaperBook = {
+      ...next,
+      fills: next.fills.slice(-40),
+    };
+    this.book.set(trimmed);
     if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(KEY, JSON.stringify(next));
+    try {
+      localStorage.setItem(KEY, JSON.stringify(trimmed));
+    } catch {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ ...trimmed, fills: trimmed.fills.slice(-8) }));
+      } catch {
+        /* quota — paper book stays in memory this session */
+      }
+    }
   }
 
   private rupee(n: number): string {
