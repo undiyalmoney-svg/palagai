@@ -163,7 +163,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     },
     '/dashboard/research': {
       title: 'Research bot',
-      subtitle: 'Start/Stop live Angel research. Findings only. Nothing without your approval. Live trade is not allowed.',
+      subtitle: 'Straddles, options and stocks with amount used. Paper tests only. Live trade is not allowed.',
     },
     '/dashboard/trade': {
       title: 'Trading Dashboard',

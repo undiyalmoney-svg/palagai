@@ -6,6 +6,7 @@ export interface ResearchPaperPosition {
   kind: 'stock' | 'option';
   qty: number;
   avg: number;
+  name?: string;
   lots?: number;
   lotSize?: number;
   right?: 'CE' | 'PE';
@@ -34,6 +35,16 @@ export interface ResearchPaperBook {
   positions: ResearchPaperPosition[];
   fills: ResearchPaperFill[];
   realizedRs: number;
+}
+
+export interface PaperTestRow {
+  id: string;
+  kind: 'straddle' | 'option' | 'stock';
+  group: boolean;
+  title: string;
+  marginRs: number;
+  pnlRs: number;
+  detail: string;
 }
 
 const KEY = 'palagai_research_paper_v1';
@@ -70,6 +81,7 @@ export class ResearchPaperStore {
   readonly investedRs = computed(() =>
     this.book().positions.reduce((sum, p) => sum + p.qty * p.avg, 0),
   );
+  readonly marginRs = computed(() => this.investedRs());
   readonly mtmRs = computed(() =>
     this.book().positions.reduce((sum, p) => {
       const ltp = this.quotes()[p.symbol] ?? p.avg;
@@ -77,7 +89,9 @@ export class ResearchPaperStore {
     }, 0),
   );
   readonly unrealisedRs = computed(() => this.mtmRs() - this.investedRs());
+  readonly profitRs = computed(() => this.unrealisedRs() + this.book().realizedRs);
   readonly totalRs = computed(() => this.book().cashRs + this.mtmRs());
+  readonly tests = computed(() => groupPaperRows(this.book().positions, this.quotes()));
 
   hydrate(): void {
     this.book.set(load());
@@ -91,13 +105,31 @@ export class ResearchPaperStore {
       fills: this.book().fills,
       realizedRs: this.book().realizedRs,
       unrealisedRs: this.unrealisedRs(),
+      marginRs: this.marginRs(),
+      profitRs: this.profitRs(),
+      tests: this.tests(),
       totalRs: this.totalRs(),
     };
+  }
+
+  hasIntent(intent: ResearchPaperIntent | null): boolean {
+    if (!intent) return false;
+    const symbols =
+      intent.action === 'straddle'
+        ? (intent.legs || []).map((leg) => String(leg.symbol || '').toUpperCase())
+        : [String(intent.symbol || '').toUpperCase()];
+    return symbols.filter(Boolean).every((symbol) => this.book().positions.some((p) => p.symbol === symbol));
   }
 
   setQuote(symbol: string, ltp: number | null | undefined): void {
     if (!symbol || ltp == null || !(ltp > 0)) return;
     this.quotes.set({ ...this.quotes(), [symbol]: ltp });
+  }
+
+  mergeQuotes(map: Record<string, number>): void {
+    const keys = Object.keys(map || {});
+    if (!keys.length) return;
+    this.quotes.set({ ...this.quotes(), ...map });
   }
 
   apply(intent: ResearchPaperIntent | null): string {
@@ -158,6 +190,7 @@ export class ResearchPaperStore {
     const hit = positions.findIndex((p) => p.symbol === symbol);
     const extra: Omit<ResearchPaperPosition, 'symbol' | 'qty' | 'avg'> = {
       kind: intent.kind === 'option' ? 'option' : 'stock',
+      name: intent.name,
       lots: intent.lots,
       lotSize: intent.lotSize,
       right: intent.right === 'CE' || intent.right === 'PE' ? intent.right : undefined,
@@ -246,4 +279,58 @@ export class ResearchPaperStore {
   private rupee(n: number): string {
     return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
+}
+
+export function groupPaperRows(
+  positions: ResearchPaperPosition[],
+  quotes: Record<string, number>,
+): PaperTestRow[] {
+  const used = new Set<string>();
+  const rows: PaperTestRow[] = [];
+  const opts = positions.filter((p) => p.kind === 'option');
+  for (const ce of opts.filter((p) => p.right === 'CE')) {
+    const pe = opts.find(
+      (p) =>
+        p.right === 'PE' &&
+        p.under === ce.under &&
+        p.strike === ce.strike &&
+        !used.has(p.symbol),
+    );
+    if (!pe) continue;
+    used.add(ce.symbol);
+    used.add(pe.symbol);
+    const ltpCe = quotes[ce.symbol] ?? ce.avg;
+    const ltpPe = quotes[pe.symbol] ?? pe.avg;
+    rows.push({
+      id: `${ce.under || ce.symbol}-${ce.strike}-straddle`,
+      kind: 'straddle',
+      group: true,
+      title: `${ce.under || 'Straddle'} ${ce.strike ?? ''}`.trim(),
+      marginRs: ce.qty * ce.avg + pe.qty * pe.avg,
+      pnlRs: ce.qty * (ltpCe - ce.avg) + pe.qty * (ltpPe - pe.avg),
+      detail: `Group straddle · call ${ce.qty} @ ₹${ce.avg} + put ${pe.qty} @ ₹${pe.avg}`,
+    });
+  }
+  for (const p of positions) {
+    if (used.has(p.symbol)) continue;
+    const ltp = quotes[p.symbol] ?? p.avg;
+    const labeled = [p.under, p.strike, p.right].filter((bit) => bit != null && bit !== '').join(' ');
+    const title =
+      p.kind === 'option'
+        ? (p.under ? labeled : p.name || p.symbol)
+        : p.name || p.symbol;
+    rows.push({
+      id: p.symbol,
+      kind: p.kind === 'option' ? 'option' : 'stock',
+      group: false,
+      title,
+      marginRs: p.qty * p.avg,
+      pnlRs: p.qty * (ltp - p.avg),
+      detail:
+        p.kind === 'option'
+          ? `Single option · ${p.qty} qty @ ₹${p.avg}`
+          : `Single stock · ${p.qty} share @ ₹${p.avg}`,
+    });
+  }
+  return rows;
 }

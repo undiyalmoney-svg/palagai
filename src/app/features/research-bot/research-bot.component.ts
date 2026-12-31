@@ -3,8 +3,20 @@ import { Component, ElementRef, OnDestroy, OnInit, PLATFORM_ID, computed, inject
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BrokerProfileService } from '../../core/broker-profile/broker-profile.service';
-import { RESEARCH_TICK_MS, digestFromView, findingFromView } from './research-build';
-import { ResearchChatMessage, ResearchFinding, ResearchMove, ResearchView } from './research-bot.models';
+import {
+  RESEARCH_TICK_MS,
+  digestFromView,
+  findingFromView,
+  paperTestsFromView,
+  quotesFromView,
+  strategyCardsFromView,
+} from './research-build';
+import {
+  ResearchChatMessage,
+  ResearchFinding,
+  ResearchPaperIntent,
+  ResearchView,
+} from './research-bot.models';
 import { ResearchBotService } from './research-bot.service';
 import { ResearchMemoryStore } from './research-memory.store';
 import { ResearchPaperStore } from './research-paper.store';
@@ -12,7 +24,13 @@ import { ResearchPaperStore } from './research-paper.store';
 const LIVE_REFUSE =
   'Live trade is not allowed. This bot only reads live Angel One data and reports findings. It will not act without your approval.';
 
-const CHIPS = ['What did you find?', 'Which stock for straddle?', 'My Angel book', 'NSE BSE commodity options'];
+const CHIPS = [
+  'What did you find?',
+  'Which stock for straddle?',
+  'Paper tests profit?',
+  'My Angel book',
+];
+type ResearchTab = 'research' | 'positions';
 
 function wantsLiveTrade(q: string): boolean {
   const s = String(q || '').toLowerCase();
@@ -55,12 +73,14 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
   protected readonly messages = signal<ResearchChatMessage[]>([
     {
       role: 'bot',
-      text: 'I am stopped. Press Start to research live Angel One data. I will tell you every finding. I will not paper-trade, live-trade, or change other desks unless you approve. Live trade is not allowed.',
+      text: 'I am stopped. Press Start. I look for straddles, options and stocks, and show how much each paper test would use. Live trade is not allowed.',
     },
   ]);
   protected readonly chips = CHIPS;
   protected readonly grantChecked = signal(false);
+  protected readonly tab = signal<ResearchTab>('research');
   protected readonly digest = computed(() => digestFromView(this.view()));
+  protected readonly strategies = computed(() => strategyCardsFromView(this.view()));
   private readonly thread = viewChild<ElementRef<HTMLUListElement>>('thread');
 
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -89,7 +109,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
     this.error.set('');
     this.push(
       'bot',
-      'Started. I will keep researching live Angel tape and tell you each finding. Nothing else happens until you approve. Live trade is not allowed.',
+      'Started. Research lists straddles, options and stocks with the amount used. Positions is paper tests. Live trade is not allowed.',
     );
     void this.tick();
     this.timer = setInterval(() => void this.tick(), RESEARCH_TICK_MS);
@@ -119,15 +139,16 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
         return;
       }
       this.view.set(snap);
+      this.paper.mergeQuotes(quotesFromView(snap));
       const n = this.runs() + 1;
       this.runs.set(n);
       const finding = findingFromView(snap, n);
       this.memory.prepend(finding);
       if (this.memory.paperGranted()) {
-        const result = this.applyPaper(finding);
-        this.push('bot', `${finding.summary} Paper-tested under your all-grant. ${result}`);
-      } else {
-        this.push('bot', finding.summary);
+        const result = [this.applyPaper(finding), this.applyTests(paperTestsFromView(snap))]
+          .filter(Boolean)
+          .join(' ');
+        if (result) this.note.set(result);
       }
     } catch (err) {
       this.error.set(this.err(err) || 'Could not read live Angel research data.');
@@ -135,13 +156,6 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
       this.busy.set(false);
       this.tickLock = false;
     }
-  }
-
-  protected approve(finding: ResearchFinding): void {
-    const result = this.applyPaper(finding);
-    if (!result) return;
-    this.note.set(result);
-    this.push('bot', `You approved research #${finding.n}. ${result}`);
   }
 
   protected grantAllPaperTests(): void {
@@ -153,11 +167,26 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
       const result = this.applyPaper(finding);
       if (result) notes.push(`#${finding.n}`);
     }
+    const extra = this.applyTests(paperTestsFromView(this.view()));
     const result =
-      notes.length > 0
-        ? `All paper tests granted. Paper-tested ${notes.length} finding${notes.length === 1 ? '' : 's'} (${notes.join(', ')}). Future findings paper-test without asking. Live trade is not allowed.`
-        : 'All paper tests granted. Future findings will paper-test without asking. Live trade is not allowed.';
+      notes.length > 0 || extra
+        ? `All paper tests granted. I paper-tested straddles, stocks and options. Open the Positions tab for margin and profit. Live trade is not allowed.`
+        : 'All paper tests granted. Future tape picks paper-test without asking. Live trade is not allowed.';
     this.note.set(result);
+    this.tab.set('positions');
+    this.push('bot', result);
+  }
+
+  protected setTab(id: ResearchTab): void {
+    this.tab.set(id);
+  }
+
+  protected paperTest(intent: ResearchPaperIntent | null): void {
+    if (!intent || this.paper.hasIntent(intent)) return;
+    const result = this.applyTests([intent]);
+    if (!result) return;
+    this.note.set(result);
+    this.tab.set('positions');
     this.push('bot', result);
   }
 
@@ -173,19 +202,28 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected dismiss(finding: ResearchFinding): void {
-    this.memory.mark(finding.id, { dismissed: true });
-  }
-
   private applyPaper(finding: ResearchFinding): string {
     if (finding.approved || finding.dismissed) return '';
     if (!finding.paper || finding.paper.px == null) {
       this.memory.mark(finding.id, { approved: true });
-      return 'This finding is tape-only. Approve does not send a live order. No paper fill without an Angel last price.';
+      return '';
+    }
+    if (this.paper.hasIntent(finding.paper)) {
+      this.memory.mark(finding.id, { approved: true });
+      return '';
     }
     const result = this.paper.apply(finding.paper);
     this.memory.mark(finding.id, { approved: true });
     return result;
+  }
+
+  private applyTests(intents: ResearchPaperIntent[]): string {
+    const notes: string[] = [];
+    for (const intent of intents) {
+      if (!intent || this.paper.hasIntent(intent)) continue;
+      notes.push(this.paper.apply(intent));
+    }
+    return notes.join(' ');
   }
 
   protected async ask(text?: string): Promise<void> {
@@ -212,7 +250,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
       if (reply.paperIntent && reply.paperIntent.action !== 'results') {
         this.push(
           'bot',
-          'I will not paper or live-trade on my own. Start the bot, then approve a finding if you want a paper test. Live trade is not allowed.',
+          'I will not paper or live-trade on my own. Grant all paper tests, or paper-test a straddle / pick on the Research tab. Live trade is not allowed.',
         );
         return;
       }
@@ -229,10 +267,6 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
     if (x > 0) return 'up';
     if (x < 0) return 'down';
     return 'flat';
-  }
-
-  protected movers(rows: ResearchMove[] | undefined, n = 5): ResearchMove[] {
-    return (rows || []).filter((r) => r.last != null).slice(0, n);
   }
 
   private tellFindings(): string {

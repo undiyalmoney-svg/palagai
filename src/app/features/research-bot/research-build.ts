@@ -1,6 +1,7 @@
 import {
   ResearchBuiltNote,
   ResearchFinding,
+  ResearchMove,
   ResearchPaperIntent,
   ResearchStraddle,
   ResearchStrategy,
@@ -15,6 +16,16 @@ export interface ResearchDigest {
   straddle: ResearchStraddle | null;
   straddleHeadline: string;
   straddleBody: string;
+}
+
+export interface ResearchStrategyCard {
+  id: string;
+  kind: 'straddle' | 'option' | 'stock';
+  group: boolean;
+  title: string;
+  amountRs: number;
+  detail: string;
+  intent: ResearchPaperIntent | null;
 }
 
 function pct(n: number | null | undefined): string {
@@ -68,7 +79,7 @@ export function digestFromView(view: ResearchView | null): ResearchDigest {
   if (!view) {
     return {
       looking:
-        'Press Start. The bot will watch live Angel data: Nifty, NSE stocks, BSE, commodities, options, F&O straddles, and your Angel book.',
+        'Press Start. I look for straddles (call + put), options and stocks, and show how much each paper test would use.',
       found: ['Nothing yet. I have not started researching.'],
       straddle: null,
       straddleHeadline: 'No straddle pick yet',
@@ -76,7 +87,7 @@ export function digestFromView(view: ResearchView | null): ResearchDigest {
     };
   }
   const looking =
-    'Watching live Angel tape: Nifty and other indices, NSE stocks, BSE, commodities, ATM options, F&O straddles (buy call + put), and your Angel book. Research only — live trade is not allowed.';
+    'Watching straddles, options and stocks on live Angel tape. Amount used is the paper cash that trade would take. Live trade is not allowed.';
   const found: string[] = [];
   const best = view.best;
   if (best && best.id !== 'stand-down') {
@@ -154,6 +165,191 @@ export function findingFromView(view: ResearchView, n: number, at = new Date().t
     dismissed: false,
     paper,
   };
+}
+
+export function paperFromStraddle(row: ResearchStraddle | null | undefined): ResearchPaperIntent | null {
+  if (!row || row.kind === 'short') return null;
+  return paperFromBest({
+    id: `${row.under || row.label}-straddle`,
+    title: `${row.label || row.under} ATM long straddle`,
+    sleeve: 'Straddle',
+    instrument: `${row.label || row.under} ${row.strike ?? ''} CE+PE`.trim(),
+    right: 'STRADDLE',
+    score: Number(row.score) || 0,
+    why: [],
+    action: 'Paper-test',
+    liveTrading: false,
+    paperOnly: true,
+    under: row.under,
+    strike: row.strike,
+    expiry: row.expiry,
+    lotSize: row.lotSize,
+    exchange: row.ce?.exchange,
+    ce: row.ce,
+    pe: row.pe,
+  });
+}
+
+export function paperFromStock(row: ResearchMove | null | undefined): ResearchPaperIntent | null {
+  if (!row) return null;
+  const symbol = String(row.symbol || '')
+    .toUpperCase()
+    .trim();
+  const px = Number(row.last);
+  if (!symbol || !(px > 0)) return null;
+  return {
+    action: 'buy',
+    symbol,
+    name: row.label || symbol,
+    kind: 'stock',
+    qty: 1,
+    px,
+    exchange: row.exchange,
+  };
+}
+
+export function paperTestsFromView(view: ResearchView | null): ResearchPaperIntent[] {
+  if (!view) return [];
+  const out: ResearchPaperIntent[] = [];
+  const long = (view.market?.straddles || []).find((row) => row.kind !== 'short');
+  const straddle = paperFromStraddle(long || null);
+  if (straddle) out.push(straddle);
+  const best = view.best;
+  if (best && best.sleeve !== 'Straddle' && best.right !== 'STRADDLE') {
+    const opt = paperFromBest(best);
+    if (opt) out.push(opt);
+  }
+  const stockRow = (view.market?.nseUp || view.market?.nse || [])[0];
+  const stock = paperFromStock(stockRow);
+  if (stock && !out.some((t) => t.kind === 'stock' && t.symbol === stock.symbol)) {
+    out.push(stock);
+  }
+  return out;
+}
+
+function rupeePlain(n: number): string {
+  return n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+export function amountFromIntent(intent: ResearchPaperIntent | null | undefined): number {
+  if (!intent) return 0;
+  if (intent.action === 'straddle') {
+    return (intent.legs || []).reduce((sum, leg) => sum + Number(leg.qty || 0) * Number(leg.px || 0), 0);
+  }
+  return Number(intent.qty || 0) * Number(intent.px || 0);
+}
+
+function optionFromPack(view: ResearchView): ResearchPaperIntent | null {
+  const pack = (view.market?.options || [])[0];
+  const ce = pack?.ce;
+  const px = Number(ce?.ltp);
+  const symbol = String(ce?.symbol || '')
+    .toUpperCase()
+    .trim();
+  if (!pack || !symbol || !(px > 0)) return null;
+  const lot = Number(pack.lotSize) || 1;
+  return {
+    action: 'buy',
+    symbol,
+    name: `${pack.under || pack.label || ''} ${pack.strike ?? ''} CE`.trim(),
+    kind: 'option',
+    qty: lot,
+    lots: 1,
+    lotSize: lot,
+    px,
+    right: 'CE',
+    strike: pack.strike ?? undefined,
+    expiry: pack.expiry,
+    under: pack.under,
+    token: ce?.token,
+    exchange: ce?.exchange,
+  };
+}
+
+export function strategyCardsFromView(view: ResearchView | null): ResearchStrategyCard[] {
+  if (!view) return [];
+  const cards: ResearchStrategyCard[] = [];
+  for (const row of view.market?.straddles || []) {
+    const lot = Number(row.lotSize) || 1;
+    const ce = Number(row.ce?.ltp) || 0;
+    const pe = Number(row.pe?.ltp) || 0;
+    const intent = paperFromStraddle(row);
+    const amount = amountFromIntent(intent) || lot * (ce + pe);
+    cards.push({
+      id: `straddle-${row.under}-${row.strike}`,
+      kind: 'straddle',
+      group: true,
+      title: `${row.label || row.under} ${row.strike ?? ''}`.trim(),
+      amountRs: amount,
+      detail:
+        row.kind === 'short'
+          ? `Group straddle · study only · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)}`
+          : `Group straddle · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)} · ${lot} qty each`,
+      intent,
+    });
+  }
+  const best = view.best;
+  let option: ResearchPaperIntent | null = null;
+  if (best && best.sleeve !== 'Straddle' && best.right !== 'STRADDLE') {
+    option = paperFromBest(best);
+  }
+  if (!option) option = optionFromPack(view);
+  if (option) {
+    cards.push({
+      id: `option-${option.symbol}`,
+      kind: 'option',
+      group: false,
+      title: option.name || option.symbol || 'Option',
+      amountRs: amountFromIntent(option),
+      detail: `Single option · ${option.qty} qty @ ₹${rupeePlain(Number(option.px))}`,
+      intent: option,
+    });
+  }
+  const stock = paperFromStock((view.market?.nseUp || view.market?.nse || [])[0]);
+  if (stock) {
+    cards.push({
+      id: `stock-${stock.symbol}`,
+      kind: 'stock',
+      group: false,
+      title: stock.name || stock.symbol || 'Stock',
+      amountRs: amountFromIntent(stock),
+      detail: `Single stock · ${stock.qty} share @ ₹${rupeePlain(Number(stock.px))}`,
+      intent: stock,
+    });
+  }
+  return cards;
+}
+
+export function quotesFromView(view: ResearchView | null): Record<string, number> {
+  const out: Record<string, number> = {};
+  const put = (symbol: string | null | undefined, ltp: number | null | undefined) => {
+    const key = String(symbol || '')
+      .toUpperCase()
+      .trim();
+    const px = Number(ltp);
+    if (!key || !(px > 0)) return;
+    out[key] = px;
+  };
+  if (!view) return out;
+  for (const row of view.market?.indices || []) put(row.symbol, row.last);
+  for (const row of [...(view.market?.nse || []), ...(view.market?.bse || []), ...(view.market?.commodities || [])]) {
+    put(row.symbol, row.last);
+  }
+  for (const pack of view.market?.options || []) {
+    put(pack.ce?.symbol, pack.ce?.ltp);
+    put(pack.pe?.symbol, pack.pe?.ltp);
+  }
+  for (const pack of view.market?.straddles || []) {
+    put(pack.ce?.symbol, pack.ce?.ltp);
+    put(pack.pe?.symbol, pack.pe?.ltp);
+  }
+  if (view.best) {
+    put(view.best.symbol, view.best.ltp);
+    put(view.best.ce?.symbol, view.best.ce?.ltp);
+    put(view.best.pe?.symbol, view.best.pe?.ltp);
+  }
+  for (const row of view.open || []) put(row.symbol, row.ltp);
+  return out;
 }
 
 export function paperFromBest(best: ResearchView['best']): ResearchPaperIntent | null {
