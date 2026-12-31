@@ -82,6 +82,23 @@ export interface ResearchOptionPack {
   pe: ResearchOptionLeg | null;
 }
 
+export interface ResearchStraddle {
+  under: string;
+  label?: string;
+  strike: number | null;
+  expiry?: string;
+  lotSize?: number;
+  spot?: number | null;
+  ce: ResearchOptionLeg | null;
+  pe: ResearchOptionLeg | null;
+  combined?: number | null;
+  costPct?: number | null;
+  ratio?: number | null;
+  movePct?: number | null;
+  kind?: 'long' | 'short';
+  score?: number;
+}
+
 export interface ResearchMarket {
   connected?: boolean;
   needTotp?: boolean;
@@ -96,6 +113,7 @@ export interface ResearchMarket {
   bseDown?: ResearchMove[];
   commodities: ResearchMove[];
   options: ResearchOptionPack[];
+  straddles?: ResearchStraddle[];
 }
 
 export interface ResearchStrategy {
@@ -117,6 +135,9 @@ export interface ResearchStrategy {
   exchange?: string;
   ltp?: number | null;
   lotSize?: number;
+  peSymbol?: string;
+  ce?: ResearchOptionLeg | null;
+  pe?: ResearchOptionLeg | null;
 }
 
 export interface ResearchView {
@@ -139,7 +160,7 @@ export interface ResearchView {
 }
 
 export interface ResearchPaperIntent {
-  action: 'buy' | 'sell' | 'reset' | 'results' | 'buy-best';
+  action: 'buy' | 'sell' | 'reset' | 'results' | 'buy-best' | 'straddle';
   symbol?: string;
   name?: string;
   kind?: 'stock' | 'option';
@@ -147,13 +168,14 @@ export interface ResearchPaperIntent {
   lots?: number;
   lotSize?: number;
   px?: number | null;
-  right?: 'CE' | 'PE';
+  right?: 'CE' | 'PE' | 'STRADDLE';
   strike?: number;
   expiry?: string;
   under?: string;
   token?: string;
   exchange?: string;
   query?: string;
+  legs?: ResearchPaperIntent[];
 }
 
 export interface ResearchAskView {

@@ -85,6 +85,24 @@ const SAMPLE = {
         pe: { symbol: 'NIFTY01JAN2626200PE', ltp: 90 },
       },
     ],
+    straddles: [
+      {
+        under: 'RELIANCE',
+        label: 'RELIANCE',
+        strike: 1600,
+        expiry: '2026-01-02',
+        lotSize: 250,
+        spot: 1600,
+        kind: 'long',
+        score: 78,
+        costPct: 5.13,
+        ratio: 0.95,
+        movePct: 2.2,
+        combined: 82,
+        ce: { symbol: 'RELIANCE02JAN261600CE', ltp: 42 },
+        pe: { symbol: 'RELIANCE02JAN261600PE', ltp: 40 },
+      },
+    ],
   },
   strategies: [
     {
@@ -156,6 +174,8 @@ describe('ResearchBotComponent', () => {
     expect(el.querySelector('[data-testid="research-findings"]')?.textContent).toMatch(/Nifty 50 ATM CE/);
     expect(el.querySelector('[data-testid="research-open"]')?.textContent).toMatch(/TATACONSUM JAN27 1100 PE/);
     expect(el.querySelector('[data-testid="research-market"]')?.textContent).toMatch(/Crude Mini/);
+    expect(el.querySelector('[data-testid="research-straddles"]')?.textContent).toMatch(/RELIANCE/);
+    expect(el.querySelector('[data-testid="research-straddles"]')?.textContent).toMatch(/Long CE\+PE/);
     expect(el.querySelector('[data-testid="research-notes"]')?.textContent).toMatch(/PE is paying/);
     expect(el.querySelector('[data-testid="research-paper-book"]')).toBeNull();
     el.querySelector<HTMLButtonElement>('[data-testid="research-stop"]')!.click();

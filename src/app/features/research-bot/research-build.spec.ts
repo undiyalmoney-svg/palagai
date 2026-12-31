@@ -48,4 +48,49 @@ describe('research-build', () => {
   it('does not paper-fill a stand-down', () => {
     expect(paperFromBest({ ...(view.best as object), id: 'stand-down', ltp: 1, symbol: 'X' } as ResearchView['best'])).toBeNull();
   });
+
+  it('papers a long straddle as both CE and PE, not a short sell', () => {
+    const long = paperFromBest({
+      id: 'reliance-straddle',
+      title: 'RELIANCE ATM long straddle',
+      sleeve: 'Straddle',
+      instrument: 'RELIANCE 1600 CE+PE',
+      right: 'STRADDLE',
+      score: 78,
+      why: [],
+      action: 'Paper-test',
+      liveTrading: false,
+      paperOnly: true,
+      under: 'RELIANCE',
+      strike: 1600,
+      lotSize: 250,
+      exchange: 'NFO',
+      ce: { symbol: 'RELIANCE02JAN261600CE', ltp: 42, token: '21' },
+      pe: { symbol: 'RELIANCE02JAN261600PE', ltp: 40, token: '22' },
+    });
+    expect(long?.action).toBe('straddle');
+    expect(long?.legs?.map((l) => l.symbol)).toEqual([
+      'RELIANCE02JAN261600CE',
+      'RELIANCE02JAN261600PE',
+    ]);
+    expect(
+      paperFromBest({
+        id: 'reliance-short',
+        title: 'RELIANCE ATM short straddle',
+        sleeve: 'Straddle',
+        instrument: 'RELIANCE 1600 CE+PE',
+        right: 'STRADDLE',
+        score: 50,
+        why: [],
+        action: 'Study',
+        liveTrading: false,
+        paperOnly: true,
+        under: 'RELIANCE',
+        strike: 1600,
+        lotSize: 250,
+        ce: { symbol: 'RELIANCE02JAN261600CE', ltp: 28 },
+        pe: { symbol: 'RELIANCE02JAN261600PE', ltp: 30 },
+      }),
+    ).toBeNull();
+  });
 });

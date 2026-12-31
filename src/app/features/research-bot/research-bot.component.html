@@ -281,6 +281,25 @@
           </li>
         }
       </ul>
+      <h3>Stocks for straddle</h3>
+      @if (snap.market?.straddles?.length) {
+        <ul class="rb-list" data-testid="research-straddles">
+          @for (row of snap.market?.straddles || []; track row.under + '-' + row.strike) {
+            <li>
+              <div>
+                <b>{{ row.label || row.under }} {{ row.strike }}</b>
+                <small>{{ row.kind === 'short' ? 'Short study' : 'Long CE+PE' }} · cost {{ row.costPct }}% · ratio {{ row.ratio }}</small>
+              </div>
+              <div>
+                <strong>{{ row.score }}</strong>
+                <small>CE {{ rupee(row.ce?.ltp) }} · PE {{ rupee(row.pe?.ltp) }}</small>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="rb-empty" data-testid="research-straddles-empty">No F&O stock yet has both ATM CE and PE quotes.</p>
+      }
     </section>
 
     @if (snap.strategies?.length) {

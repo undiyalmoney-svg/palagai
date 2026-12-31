@@ -18,6 +18,7 @@ export function findingFromView(view: ResearchView, n: number, at = new Date().t
   const tape = [
     ...(view.market?.indices || []).slice(0, 3).map((r) => `${r.label} ${r.changePct ?? '—'}%`),
     ...(view.market?.commodities || []).slice(0, 2).map((r) => `${r.label} ${r.changePct ?? '—'}%`),
+    ...(view.market?.straddles || []).slice(0, 2).map((r) => `straddle ${r.label || r.under}`),
   ].join('; ');
   return {
     id: `r${n}-${at}`,
@@ -38,6 +39,50 @@ export function findingFromView(view: ResearchView, n: number, at = new Date().t
 
 export function paperFromBest(best: ResearchView['best']): ResearchPaperIntent | null {
   if (!best || best.id === 'stand-down') return null;
+  if (best.sleeve === 'Straddle' || best.right === 'STRADDLE') {
+    if (/short/i.test(best.title || '')) return null;
+    const ce = best.ce;
+    const pe = best.pe;
+    const lotSize = Number(best.lotSize) || 1;
+    const cePx = Number(ce?.ltp);
+    const pePx = Number(pe?.ltp);
+    const ceSym = String(ce?.symbol || '').toUpperCase().trim();
+    const peSym = String(pe?.symbol || best.peSymbol || '').toUpperCase().trim();
+    if (!ceSym || !peSym || !(cePx > 0) || !(pePx > 0)) return null;
+    const leg = (symbol: string, px: number, right: 'CE' | 'PE', token?: string): ResearchPaperIntent => ({
+      action: 'buy',
+      symbol,
+      name: `${best.under || ''} ${best.strike ?? ''} ${right}`.trim(),
+      kind: 'option',
+      qty: lotSize,
+      lots: 1,
+      lotSize,
+      px,
+      right,
+      strike: best.strike ?? undefined,
+      expiry: best.expiry,
+      under: best.under,
+      token,
+      exchange: best.exchange || ce?.exchange,
+    });
+    return {
+      action: 'straddle',
+      symbol: ceSym,
+      name: best.instrument || best.title,
+      kind: 'option',
+      qty: lotSize,
+      lots: 1,
+      lotSize,
+      px: cePx + pePx,
+      right: 'STRADDLE',
+      strike: best.strike ?? undefined,
+      expiry: best.expiry,
+      under: best.under,
+      token: ce?.token,
+      exchange: best.exchange || ce?.exchange,
+      legs: [leg(ceSym, cePx, 'CE', ce?.token), leg(peSym, pePx, 'PE', pe?.token)],
+    };
+  }
   const px = Number(best.ltp);
   const symbol = String(best.symbol || '').toUpperCase().trim();
   if (!symbol || !(px > 0)) return null;
