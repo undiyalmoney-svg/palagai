@@ -2,24 +2,143 @@ import {
   ResearchBuiltNote,
   ResearchFinding,
   ResearchPaperIntent,
+  ResearchStraddle,
+  ResearchStrategy,
   ResearchView,
 } from './research-bot.models';
 
 export const RESEARCH_TICK_MS = 30_000;
+
+export interface ResearchDigest {
+  looking: string;
+  found: string[];
+  straddle: ResearchStraddle | null;
+  straddleHeadline: string;
+  straddleBody: string;
+}
+
+function pct(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(Number(n))) return '—';
+  const x = Number(n);
+  return `${x > 0 ? '+' : ''}${x}%`;
+}
+
+function money(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(Number(n))) return '—';
+  return `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+}
+
+export function straddlePlain(row: ResearchStraddle | null | undefined): { headline: string; body: string } {
+  if (!row) {
+    return {
+      headline: 'No straddle pick yet',
+      body: 'No F&O stock yet has both a call and a put at the same strike. Start the bot — it keeps watching live Angel quotes.',
+    };
+  }
+  const name = row.label || row.under;
+  const strike = row.strike ?? 'ATM';
+  const ce = row.ce?.ltp != null ? money(row.ce.ltp) : '—';
+  const pe = row.pe?.ltp != null ? money(row.pe.ltp) : '—';
+  const move = row.movePct != null ? `${row.movePct}%` : '—';
+  if (row.kind === 'short') {
+    return {
+      headline: `${name} is quiet — study only`,
+      body: `${name} at ${strike}: call ${ce}, put ${pe}. The stock barely moved (${move}), so a short straddle is for study only. Do not sell live.`,
+    };
+  }
+  return {
+    headline: `Buy both sides on ${name}`,
+    body: `${name} looks best for a straddle. Buy the ${strike} call (${ce}) and the ${strike} put (${pe}). The stock moved ${move} today, so buying both sides is the research pick. Paper-test only — live trade is not allowed.`,
+  };
+}
+
+export function plainBest(best: ResearchStrategy | null | undefined): string {
+  if (!best || best.id === 'stand-down') return 'no clean setup this pass';
+  if (best.sleeve === 'Straddle' || best.right === 'STRADDLE') {
+    const name = best.under || best.title;
+    if (/short/i.test(best.title || '')) return `${name} is too quiet for a long straddle (study only)`;
+    return `buy both the call and the put on ${name} at ${best.strike ?? 'ATM'}`;
+  }
+  if (best.right === 'CE') return `${best.instrument || best.title} — the call side looks stronger`;
+  if (best.right === 'PE') return `${best.instrument || best.title} — the put side looks stronger`;
+  return best.title;
+}
+
+export function digestFromView(view: ResearchView | null): ResearchDigest {
+  if (!view) {
+    return {
+      looking:
+        'Press Start. The bot will watch live Angel data: Nifty, NSE stocks, BSE, commodities, options, F&O straddles, and your Angel book.',
+      found: ['Nothing yet. I have not started researching.'],
+      straddle: null,
+      straddleHeadline: 'No straddle pick yet',
+      straddleBody: 'Start the bot to scan F&O stocks for a call-and-put straddle.',
+    };
+  }
+  const looking =
+    'Watching live Angel tape: Nifty and other indices, NSE stocks, BSE, commodities, ATM options, F&O straddles (buy call + put), and your Angel book. Research only — live trade is not allowed.';
+  const found: string[] = [];
+  const best = view.best;
+  if (best && best.id !== 'stand-down') {
+    found.push(`Best idea: ${plainBest(best)}.`);
+  } else {
+    found.push('No clean setup this pass. I am still watching the tape.');
+  }
+  const topStraddle = (view.market?.straddles || [])[0] || null;
+  const straddleBits = straddlePlain(topStraddle);
+  if (topStraddle) {
+    found.push(`Best straddle: ${straddleBits.headline}.`);
+  } else {
+    found.push('Best straddle: none yet (need both a call and a put quote).');
+  }
+  const nifty = (view.market?.indices || []).find((i) => /nifty/i.test(`${i.label || ''} ${i.symbol || ''}`));
+  if (nifty) {
+    found.push(`Nifty: ${nifty.last ?? '—'} (${pct(nifty.changePct)}).`);
+  }
+  if (view.breadth) {
+    found.push(`${view.breadth.pct}% of scanned NSE names are up.`);
+  }
+  if (view.summary) {
+    const net = Number(view.summary.netRs || 0);
+    const dir = net > 0 ? 'up' : net < 0 ? 'down' : 'flat';
+    const open = Number(view.summary.openCount || 0);
+    found.push(
+      `Your Angel book is ${dir} ${money(Math.abs(net))} with ${open} open position${open === 1 ? '' : 's'}.`,
+    );
+  }
+  found.push('Nothing is traded live.');
+  return {
+    looking,
+    found,
+    straddle: topStraddle,
+    straddleHeadline: straddleBits.headline,
+    straddleBody: straddleBits.body,
+  };
+}
+
+export function findingSummaryFromView(view: ResearchView, n: number): string {
+  const d = digestFromView(view);
+  const idea = plainBest(view.best);
+  const straddle = d.straddle
+    ? d.straddle.kind === 'short'
+      ? `${d.straddle.label || d.straddle.under} is a quiet straddle (study only).`
+      : `${d.straddle.label || d.straddle.under} looks good for a straddle — buy both the ${d.straddle.strike} call and put.`
+    : '';
+  return [
+    `Research #${n}: I looked at live Nifty, stocks, options and commodities.`,
+    `What I found: ${idea}.`,
+    straddle,
+    'Waiting for your approval. Live trade is not allowed.',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
 
 export function findingFromView(view: ResearchView, n: number, at = new Date().toISOString()): ResearchFinding {
   const best = view.best;
   const title = best?.title || 'No clean setup';
   const score = Number(best?.score) || 0;
   const paper = paperFromBest(best);
-  const bookBits = view.summary
-    ? `Angel book net ₹${Number(view.summary.netRs || 0).toLocaleString('en-IN')}.`
-    : '';
-  const tape = [
-    ...(view.market?.indices || []).slice(0, 3).map((r) => `${r.label} ${r.changePct ?? '—'}%`),
-    ...(view.market?.commodities || []).slice(0, 2).map((r) => `${r.label} ${r.changePct ?? '—'}%`),
-    ...(view.market?.straddles || []).slice(0, 2).map((r) => `straddle ${r.label || r.under}`),
-  ].join('; ');
   return {
     id: `r${n}-${at}`,
     n,
@@ -29,7 +148,7 @@ export function findingFromView(view: ResearchView, n: number, at = new Date().t
     sleeve: best?.sleeve || 'Research',
     instrument: best?.instrument || '—',
     strategyId: best?.id || 'stand-down',
-    summary: `Research #${n}: ${title} (score ${score}) on live Angel tape${tape ? ` — ${tape}` : ''}. ${bookBits} Waiting for your approval. Live trade is not allowed.`.trim(),
+    summary: findingSummaryFromView(view, n),
     why: best?.why?.length ? best.why : view.notes || ['No finding this pass.'],
     approved: false,
     dismissed: false,

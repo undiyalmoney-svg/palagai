@@ -135,6 +135,30 @@
   border-color: #2563eb;
 }
 
+.rb-digest {
+  border-color: #0f766e;
+}
+
+.rb-straddle {
+  border-color: #d97706;
+}
+
+.rb-plain {
+  margin: 0 0 0.75rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.rb-digest .rb-kicker + .rb-plain,
+.rb-straddle .rb-kicker + h2 {
+  margin-top: 0;
+}
+
+.rb-digest h2,
+.rb-straddle h2 {
+  margin-bottom: 0.45rem;
+}
+
 .rb-card h2,
 .rb-best h2 {
   margin: 0 0 0.7rem;
@@ -298,7 +322,7 @@
   padding: 0;
   display: grid;
   gap: 0.55rem;
-  max-height: 280px;
+  max-height: 380px;
   overflow: auto;
 }
 

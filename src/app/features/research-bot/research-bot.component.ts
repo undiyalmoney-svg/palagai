@@ -1,9 +1,9 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Component, OnDestroy, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, PLATFORM_ID, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BrokerProfileService } from '../../core/broker-profile/broker-profile.service';
-import { RESEARCH_TICK_MS, findingFromView } from './research-build';
+import { RESEARCH_TICK_MS, digestFromView, findingFromView } from './research-build';
 import { ResearchChatMessage, ResearchFinding, ResearchMove, ResearchView } from './research-bot.models';
 import { ResearchBotService } from './research-bot.service';
 import { ResearchMemoryStore } from './research-memory.store';
@@ -60,6 +60,8 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
   ]);
   protected readonly chips = CHIPS;
   protected readonly grantChecked = signal(false);
+  protected readonly digest = computed(() => digestFromView(this.view()));
+  private readonly thread = viewChild<ElementRef<HTMLUListElement>>('thread');
 
   private timer: ReturnType<typeof setInterval> | null = null;
   private tickLock = false;
@@ -241,6 +243,10 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
 
   private push(role: 'user' | 'bot', text: string, refusedLive = false): void {
     this.messages.update((list) => [...list, { role, text, refusedLive }].slice(-40));
+    setTimeout(() => {
+      const el = this.thread()?.nativeElement;
+      if (el) el.scrollTop = el.scrollHeight;
+    });
   }
 
   private err(err: unknown): string {
