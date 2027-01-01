@@ -140,6 +140,7 @@
           <thead>
             <tr>
               <th>Day</th>
+              <th>Names</th>
               <th>P&amp;L</th>
             </tr>
           </thead>
@@ -147,6 +148,7 @@
             @for (row of tenK.dayRows; track row.date) {
               <tr [attr.data-tone]="tone(row.netRs)">
                 <td>{{ row.date }}</td>
+                <td>{{ row.names?.join(', ') }}</td>
                 <td>₹{{ rupee(row.netRs) }}</td>
               </tr>
             }
