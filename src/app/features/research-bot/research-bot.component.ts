@@ -82,6 +82,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
   protected readonly kicker = computed(() => {
     if (!this.running()) return 'Paper idle';
     if (this.view()?.histActive) return '5m candle research';
+    if (this.view()?.strategy?.lossCalc || this.view()?.lossCalc) return 'Loss calc';
     if (this.view()?.strategy?.lossLearner || this.view()?.lossLearner) return 'Loss-day lesson';
     if (this.view()?.strategy?.dailyMaker || this.view()?.dailyMaker) return 'Daily maker';
     if (this.view()?.strategy?.tapeFinding || this.view()?.tapeFinding) return 'Entry finding';

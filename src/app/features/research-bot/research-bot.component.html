@@ -70,6 +70,15 @@
         {{ hist }}
       </p>
     }
+    @if (view()?.strategy?.lossCalc?.text || view()?.lossCalc?.text; as calc) {
+      <p
+        class="rb-rule"
+        data-testid="research-loss-calc"
+        [attr.data-tone]="(view()?.strategy?.lossCalc?.missed?.netRs ?? view()?.lossCalc?.missed?.netRs ?? 0) > 0 ? 'up' : 'down'"
+      >
+        {{ calc }}
+      </p>
+    }
     @if (view()?.strategy?.lossLearner?.text || view()?.lossLearner?.text; as lesson) {
       <p
         class="rb-rule"
