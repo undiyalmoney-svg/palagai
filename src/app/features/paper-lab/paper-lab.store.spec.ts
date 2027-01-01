@@ -47,6 +47,19 @@ describe('PaperLabStore', () => {
     expect(store.book().cashRs).toBe(PAPER_START_RS - 65 * 80);
   });
 
+  it('closes one position and can exit a selected subset', () => {
+    expect(store.buy({ symbol: 'TCS', kind: 'stock', qty: 1, px: 3200 })).toBe(true);
+    expect(store.buy({ symbol: 'RELIANCE', kind: 'stock', qty: 1, px: 1400 })).toBe(true);
+    expect(store.buy({ symbol: 'INFY', kind: 'stock', qty: 1, px: 1500 })).toBe(true);
+    store.setQuotes([{ symbol: 'TCS', ltp: 3300 }]);
+    expect(store.closeOne('TCS')).toBe(true);
+    expect(store.book().positions.map((p) => p.symbol)).toEqual(['RELIANCE', 'INFY']);
+    expect(store.exitMany(['RELIANCE'])).toBe(1);
+    expect(store.book().positions.map((p) => p.symbol)).toEqual(['INFY']);
+    expect(store.exitAll()).toBe(1);
+    expect(store.book().positions).toEqual([]);
+  });
+
   it('resets cash and closes positions', () => {
     store.buy({ symbol: 'INFY', kind: 'stock', qty: 10, px: 1000 });
     store.reset(50_000);

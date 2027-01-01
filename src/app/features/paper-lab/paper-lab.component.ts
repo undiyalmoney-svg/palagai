@@ -20,7 +20,14 @@ export class PaperLabComponent implements OnInit, OnDestroy {
   private readonly profiles = inject(BrokerProfileService);
   protected readonly paper = inject(PaperLabStore);
 
+  protected readonly desk = signal<'order' | 'positions'>('positions');
   protected readonly kind = signal<PaperKind>('stock');
+  protected readonly searchOpen = signal(false);
+  protected readonly exitOpen = signal(false);
+  protected readonly omniQuery = signal('');
+  protected readonly omniHits = signal<PaperSearchHit[]>([]);
+  protected readonly omniBusy = signal(false);
+  protected readonly picked = signal<Record<string, boolean>>({});
   protected readonly stockQuery = signal('');
   protected readonly stockMenu = signal(false);
   protected readonly stockHits = signal<PaperSearchHit[]>([]);
@@ -72,6 +79,15 @@ export class PaperLabComponent implements OnInit, OnDestroy {
   });
 
   /** ATM plus five strikes above and five below, with CE and PE. */
+  protected readonly pickedCount = computed(
+    () => this.paper.book().positions.filter((p) => this.picked()[p.symbol]).length,
+  );
+
+  protected readonly allPicked = computed(() => {
+    const rows = this.paper.book().positions;
+    return !!rows.length && rows.every((p) => this.picked()[p.symbol]);
+  });
+
   protected readonly chainRows = computed(() => {
     const snap = this.chain();
     const rows = [...(snap?.rows || [])].sort((a, b) => a.strike - b.strike);
@@ -253,6 +269,129 @@ export class PaperLabComponent implements OnInit, OnDestroy {
     this.sheetOpen.set(true);
   }
 
+  protected closeOne(symbol: string): void {
+    this.paper.closeOne(symbol);
+  }
+
+  protected openSearch(): void {
+    this.searchOpen.set(true);
+    this.omniQuery.set('');
+    this.omniHits.set([]);
+  }
+
+  protected closeSearch(): void {
+    this.searchOpen.set(false);
+  }
+
+  protected typeOmni(query: string): void {
+    this.omniQuery.set(query);
+    this.scheduleOmni(query);
+  }
+
+  protected addHit(hit: PaperSearchHit, event?: Event): void {
+    event?.preventDefault();
+    event?.stopPropagation();
+    if (hit.kind === 'under') {
+      this.searchOpen.set(false);
+      this.desk.set('order');
+      this.kind.set('option');
+      this.pickUnderHit(hit);
+      return;
+    }
+    if (hit.kind === 'option') {
+      this.buyOption(hit);
+    } else {
+      if (!hit.ltp || hit.ltp <= 0) return;
+      this.paper.buy({
+        symbol: hit.symbol,
+        kind: 'stock',
+        qty: 1,
+        px: hit.ltp,
+        token: hit.token,
+        exchange: hit.exchange,
+      });
+      this.paper.setQuotes([{ symbol: hit.symbol, ltp: hit.ltp }]);
+    }
+    this.searchOpen.set(false);
+    this.desk.set('positions');
+  }
+
+  protected openExit(): void {
+    const next: Record<string, boolean> = {};
+    for (const p of this.paper.book().positions) next[p.symbol] = true;
+    this.picked.set(next);
+    this.exitOpen.set(true);
+  }
+
+  protected closeExit(): void {
+    this.exitOpen.set(false);
+  }
+
+  protected togglePick(symbol: string, on?: boolean): void {
+    const cur = { ...this.picked() };
+    cur[symbol] = on ?? !cur[symbol];
+    this.picked.set(cur);
+  }
+
+  protected selectAll(): void {
+    const next: Record<string, boolean> = {};
+    for (const p of this.paper.book().positions) next[p.symbol] = true;
+    this.picked.set(next);
+  }
+
+  protected confirmExit(): void {
+    const symbols = this.paper.book().positions.filter((p) => this.picked()[p.symbol]).map((p) => p.symbol);
+    if (!symbols.length) return;
+    this.paper.exitMany(symbols);
+    this.exitOpen.set(false);
+  }
+
+  protected posTitle(row: { symbol: string; kind?: PaperKind; under?: string; expiry?: string; strike?: number; right?: PaperRight }): string {
+    if (row.kind === 'option' && (row.under || row.strike)) {
+      return [row.under, this.expiryShort(row.expiry), row.strike, row.right].filter(Boolean).join(' ');
+    }
+    return this.labelOf(row.symbol);
+  }
+
+  protected posQtyLine(row: { qty: number; lots?: number; kind?: PaperKind }): string {
+    return `${row.qty} Qty (B). Active`;
+  }
+
+  protected hitTitle(hit: PaperSearchHit): string {
+    if (hit.kind === 'option') {
+      return [hit.under || hit.symbol, this.expiryShort(hit.expiry), hit.strike, hit.right].filter(Boolean).join(' ');
+    }
+    return hit.symbol;
+  }
+
+  protected hitVenue(hit: PaperSearchHit): string {
+    if (hit.kind === 'stock') return `${hit.exchange || 'NSE'} • Equity`;
+    if (hit.kind === 'under') return `${hit.exchange || 'NFO'} • Option chain`;
+    return `${hit.exchange || 'NFO'} • FNO`;
+  }
+
+  protected expiryShort(iso?: string): string {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return '';
+    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    return `${months[Number(m[2]) - 1]}${m[1].slice(2)}`;
+  }
+
+  protected pnlPct(symbol: string, qty: number, avg: number): number {
+    const cost = qty * avg;
+    if (!(cost > 0)) return 0;
+    return (this.pnlOf(symbol, qty, avg) / cost) * 100;
+  }
+
+  protected fmtPct(n: number): string {
+    const body = Math.abs(n).toFixed(2);
+    return n < 0 ? `-${body}` : body;
+  }
+
+  protected fmtPnl(n: number): string {
+    return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
   protected closeSheet(): void {
     this.sheetOpen.set(false);
   }
@@ -278,9 +417,7 @@ export class PaperLabComponent implements OnInit, OnDestroy {
 
   protected labelOf(symbol: string): string {
     const p = this.paper.book().positions.find((row) => row.symbol === symbol);
-    if (p?.kind === 'option' && p.under && p.strike && p.right) {
-      return `${p.under} ${p.strike} ${p.right}`;
-    }
+    if (p?.kind === 'option') return this.posTitle(p);
     return symbol;
   }
 
@@ -329,6 +466,42 @@ export class PaperLabComponent implements OnInit, OnDestroy {
   private scheduleSearch(kind: PaperKind, query: string): void {
     if (this.searchTimer) clearTimeout(this.searchTimer);
     this.searchTimer = setTimeout(() => void this.runSearch(kind, query), 250);
+  }
+
+  private scheduleOmni(query: string): void {
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => void this.runOmni(query), 250);
+  }
+
+  private async runOmni(query: string): Promise<void> {
+    const q = query.trim();
+    if (q.length < 2) {
+      this.omniHits.set([]);
+      return;
+    }
+    this.omniBusy.set(true);
+    try {
+      const [stocks, opts] = await Promise.all([
+        this.api.search('stock', q, this.accountId()),
+        this.api.search('option', q, this.accountId()),
+      ]);
+      this.needTotp.set(!!(stocks.needTotp || opts.needTotp));
+      this.connectNote.set(stocks.message || opts.message || this.connectNote());
+      const seen = new Set<string>();
+      const hits: PaperSearchHit[] = [];
+      for (const hit of [...(stocks.hits || []).filter((h) => h.kind === 'stock'), ...(opts.hits || [])]) {
+        const key = hit.token || hit.symbol;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        hits.push(hit);
+      }
+      this.omniHits.set(hits);
+      this.paper.setQuotes(hits.filter((h) => h.ltp).map((h) => ({ symbol: h.symbol, ltp: h.ltp })));
+    } catch (err) {
+      this.connectNote.set(this.err(err));
+    } finally {
+      this.omniBusy.set(false);
+    }
   }
 
   private async runSearch(kind: PaperKind, query: string): Promise<void> {

@@ -197,6 +197,50 @@ export class PaperLabStore {
     return true;
   }
 
+  closeOne(symbol: string): boolean {
+    const held = this.book().positions.find((p) => p.symbol === String(symbol || '').toUpperCase().trim());
+    if (!held) {
+      this.note.set('No paper long to close.');
+      return false;
+    }
+    const px = this.quotes()[held.symbol] ?? held.avg;
+    return this.sell(held.symbol, held.qty, px);
+  }
+
+  exitMany(symbols: string[]): number {
+    const want = new Set(
+      symbols.map((s) => String(s || '').toUpperCase().trim()).filter(Boolean),
+    );
+    if (!want.size) {
+      this.note.set('Select a position to exit.');
+      return 0;
+    }
+    const cur = this.book();
+    const quotes = this.quotes();
+    let cash = cur.cashRs;
+    const keep: PaperPosition[] = [];
+    let n = 0;
+    for (const p of cur.positions) {
+      if (!want.has(p.symbol)) {
+        keep.push(p);
+        continue;
+      }
+      cash += p.qty * (quotes[p.symbol] ?? p.avg);
+      n += 1;
+    }
+    if (!n) {
+      this.note.set('Select a position to exit.');
+      return 0;
+    }
+    this.commit({ cashRs: cash, positions: keep });
+    this.note.set(`Exited ${n} paper position${n === 1 ? '' : 's'}.`);
+    return n;
+  }
+
+  exitAll(): number {
+    return this.exitMany(this.book().positions.map((p) => p.symbol));
+  }
+
   private commit(next: PaperBook): void {
     this.book.set(next);
     if (typeof localStorage === 'undefined') return;
