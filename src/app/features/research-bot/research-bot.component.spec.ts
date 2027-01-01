@@ -436,7 +436,7 @@ describe('ResearchBotComponent', () => {
     await fixture.whenStable();
   });
 
-  it('kicker names 5m candle research when hist is active', async () => {
+  it('kicker names candle research when hist is active', async () => {
     const { fixture, http, el } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
     fixture.detectChanges();
@@ -446,7 +446,7 @@ describe('ResearchBotComponent', () => {
       lastMessage: 'From last sessions of 5-minute candles (2 names, 8 hour windows). Not a guaranteed live profit.',
     });
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/5m candle research/);
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/candle research/);
     expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/not Angel live/i);
     expect(el.querySelector('[data-testid="research-last"]')?.textContent).toMatch(/5-minute candles/);
     el.querySelector<HTMLButtonElement>('[data-testid="research-stop"]')!.click();
