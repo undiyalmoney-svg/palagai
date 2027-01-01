@@ -212,6 +212,25 @@ describe('ResearchBotComponent', () => {
     expect(el.textContent).not.toMatch(/Buy now|Sell now|Place order/i);
   });
 
+  it('kicker names 5m candle research when hist is active', async () => {
+    const { fixture, http, el } = setup();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
+    fixture.detectChanges();
+    await flushStart(http, fixture, {
+      ...SAMPLE,
+      histActive: true,
+      lastMessage: 'From last sessions of 5-minute candles (2 names, 8 hour windows). Not a guaranteed live profit.',
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/5m candle research/);
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/not Angel live/i);
+    expect(el.querySelector('[data-testid="research-last"]')?.textContent).toMatch(/5-minute candles/);
+    el.querySelector<HTMLButtonElement>('[data-testid="research-stop"]')!.click();
+    fixture.detectChanges();
+    flushStop(http);
+    await fixture.whenStable();
+  });
+
   it('Start researches live tape, tells the finding, and Stop halts', async () => {
     const { fixture, http, el } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();

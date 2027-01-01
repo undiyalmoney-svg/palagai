@@ -79,6 +79,11 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
   protected readonly lost = computed(() => lostRows(this.view()));
   protected readonly tested = computed(() => testedRows(this.view()));
   protected readonly plans = computed(() => planRows(this.view()));
+  protected readonly kicker = computed(() => {
+    if (!this.running()) return 'Paper idle';
+    if (this.view()?.histActive) return '5m candle research';
+    return 'LIVE paper · every second';
+  });
   protected readonly kindBadge = kindBadge;
   private readonly thread = viewChild<ElementRef<HTMLUListElement>>('thread');
 
