@@ -1,207 +1,112 @@
 <div class="rb" data-testid="research-bot">
-  <p class="rb-banner" data-testid="research-live-ban">
-    Research bot — paper trade is fully granted. Papers stocks, options, straddles and strangles after brokerage. Closing Chrome does not stop the droplet.
-    <b>Live trade is not allowed.</b> Not a guaranteed live profit.
-  </p>
-
-  <div class="rb-controls" data-testid="research-controls">
-    <button
-      type="button"
-      class="rb-start"
-      data-testid="research-start"
-      (click)="start()"
-      [disabled]="running() || busy()"
-    >
-      Start
-    </button>
-    <button type="button" class="rb-stop" data-testid="research-stop" (click)="stop()" [disabled]="!running()">
-      Stop
-    </button>
-    <label class="ui-check rb-grant-check" data-testid="research-grant-label">
-      <input
-        type="checkbox"
-        data-testid="research-grant-check"
-        [checked]="grantChecked()"
-        (change)="onGrantCheck($event)"
-      />
-      Grant all paper tests
-    </label>
-    <button
-      type="button"
-      class="rb-grant"
-      data-testid="research-grant-all"
-      (click)="grantAllPaperTests()"
-      [disabled]="!grantChecked() || memory.paperGranted()"
-    >
-      Grant
-    </button>
+  <section class="rb-live" data-testid="research-paper-stats" [attr.data-tone]="tone(paper.profitRs())">
+    <div class="rb-live-top">
+      <p class="rb-kicker" data-testid="research-live-ban">
+        <span class="rb-dot" [class.on]="running()"></span>
+        {{ running() ? 'LIVE paper' : 'Paper idle' }} · fake money · not Angel live
+      </p>
+      <div class="rb-controls" data-testid="research-controls">
+        <button
+          type="button"
+          class="rb-start"
+          data-testid="research-start"
+          (click)="start()"
+          [disabled]="running() || busy()"
+        >
+          Start
+        </button>
+        <button type="button" class="rb-stop" data-testid="research-stop" (click)="stop()" [disabled]="!running()">
+          Stop
+        </button>
+        <label class="ui-check rb-grant-check" data-testid="research-grant-label">
+          <input
+            type="checkbox"
+            data-testid="research-grant-check"
+            [checked]="grantChecked()"
+            (change)="onGrantCheck($event)"
+          />
+          Paper on
+        </label>
+        @if (!memory.paperGranted()) {
+          <button
+            type="button"
+            class="rb-grant"
+            data-testid="research-grant-all"
+            (click)="grantAllPaperTests()"
+            [disabled]="!grantChecked()"
+          >
+            Grant
+          </button>
+        }
+      </div>
+    </div>
+    <p class="rb-pnl">₹{{ rupee(paper.profitRs()) }}</p>
+    <p class="rb-pnl-label">Paper P&amp;L after brokerage</p>
+    <p class="rb-bits">
+      {{ paper.tests().length }} open
+      · cost ₹{{ rupee(paper.marginRs()) }}
+      · closed ₹{{ rupee(paper.book().realizedRs) }}
+      · brokerage ₹{{ rupee(paper.book().chargesRs) }}
+    </p>
     <p class="rb-status" data-testid="research-status">
       @if (running()) {
-        Running{{ view()?.dropletPlacing ? ' on droplet' : '' }} · research #{{ runs() }}{{ busy() ? ' · reading live tape…' : '' }}
+        Running{{ view()?.dropletPlacing ? ' on droplet' : '' }} · #{{ runs() }}{{ busy() ? ' · tape…' : '' }}
       } @else {
-        Stopped · {{ runs() }} research run{{ runs() === 1 ? '' : 's' }}
+        Stopped · {{ runs() }} run{{ runs() === 1 ? '' : 's' }}
       }
       @if (memory.paperGranted()) {
-        · all paper tests granted
+        · paper on
       }
     </p>
-  </div>
+  </section>
 
   @if (error()) {
-    <p class="rb-banner" data-tone="down">{{ error() }}</p>
+    <p class="rb-now" data-tone="down">{{ error() }}</p>
   }
-  @if (note()) {
-    <p class="rb-banner">{{ note() }}</p>
+  @if (view()?.lastMessage; as last) {
+    <p class="rb-now" [attr.data-tone]="tone(paper.profitRs())" data-testid="research-last">
+      {{ last }}
+    </p>
+  } @else {
+    <p class="rb-now" data-testid="research-digest-looking">{{ note() || digest().looking }}</p>
   }
   @if (view()?.needTotp || view()?.message) {
-    <p class="rb-banner" [attr.data-tone]="view()?.needTotp ? 'down' : null" data-testid="research-angel-note">
+    <p class="rb-now" [attr.data-tone]="view()?.needTotp ? 'down' : null" data-testid="research-angel-note">
       {{ view()?.message || 'Connect Angel One first.' }}
       <a routerLink="/dashboard/angel">Open Angel</a>
     </p>
   }
 
-  <div class="rb-tabs" role="tablist" data-testid="research-tabs">
-    <button
-      type="button"
-      class="rb-tab"
-      role="tab"
-      data-testid="research-tab-research"
-      [attr.aria-selected]="tab() === 'research'"
-      (click)="setTab('research')"
-    >
-      Research
-    </button>
-    <button
-      type="button"
-      class="rb-tab"
-      role="tab"
-      data-testid="research-tab-positions"
-      [attr.aria-selected]="tab() === 'positions'"
-      (click)="setTab('positions')"
-    >
-      Positions
-    </button>
-  </div>
-
-  @if (tab() === 'research') {
-    <section class="rb-card" data-testid="research-strategies">
-      <h2>Ranked after charges</h2>
-      <p class="rb-plain" data-testid="research-digest-looking">{{ digest().looking }}</p>
-      @if (view()?.lab?.marketMove?.text; as move) {
-        <p class="rb-plain" data-testid="research-hour-move">{{ move }}</p>
-      }
-      @if ((view()?.lab?.closedTrades || 0) > 0) {
-        <p class="rb-plain" data-testid="research-paper-count">
-          Paper: {{ view()?.lab?.profitableTrades || 0 }} of {{ view()?.lab?.closedTrades }} trades profitable after charges.
-        </p>
-      }
-      @if (strategies().length) {
-        <ul class="rb-trades" data-testid="research-strategy-list">
-          @for (row of strategies(); track row.id) {
-            <li
-              [attr.data-kind]="row.kind"
-              [attr.data-group]="row.group ? 'yes' : 'no'"
-              [attr.data-eat]="row.chargesEat ? 'yes' : 'no'"
-            >
-              <div>
-                <span class="rb-badge">{{ row.group ? 'Group' : 'Single' }}</span>
-                <b>{{ row.title }}</b>
-                <small>{{ row.detail }}</small>
-              </div>
-              <div [attr.data-tone]="row.chargesEat ? 'down' : row.expectedNetRs != null && row.expectedNetRs > 0 ? 'up' : null">
-                <strong>₹{{ rupee(row.amountRs) }}</strong>
-                <span>Amount used</span>
-                @if (row.expectedNetRs != null) {
-                  <small>Net after charges ₹{{ rupee(row.expectedNetRs) }}</small>
-                }
-                @if (row.intent; as intent) {
-                  <button
-                    type="button"
-                    class="rb-paper-btn"
-                    [attr.data-testid]="'research-paper-' + row.kind"
-                    (click)="paperTest(intent)"
-                    [disabled]="paper.hasIntent(intent)"
-                  >
-                    Paper-test
-                  </button>
-                } @else {
-                  <small>{{ row.chargesEat ? 'Charges eat this' : 'Study only' }}</small>
-                }
-              </div>
-            </li>
-          }
-        </ul>
-      }
-    </section>
-  } @else {
-    <section class="rb-stats rb-stats-3" data-testid="research-paper-stats">
-      <div>
-        <strong>₹{{ rupee(paper.book().cashRs) }}</strong>
-        <span>Paper cash</span>
-      </div>
-      <div>
-        <strong>₹{{ rupee(paper.marginRs()) }}</strong>
-        <span>Amount used</span>
-      </div>
-      <div [attr.data-tone]="tone(paper.profitRs())">
-        <strong>₹{{ rupee(paper.profitRs()) }}</strong>
-        <span>Profit after charges</span>
-      </div>
-    </section>
-
-    <section class="rb-card" data-testid="research-paper-book">
-      <h2>Paper tests</h2>
-      @if (paper.tests().length) {
-        <ul class="rb-trades" data-testid="research-paper-tests">
+  <section class="rb-card" data-testid="research-paper-book">
+    <h2>Open paper tests</h2>
+    @if (paper.tests().length) {
+      <table class="rb-table" data-testid="research-paper-tests">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Kind</th>
+            <th>Cost</th>
+            <th>P&amp;L</th>
+          </tr>
+        </thead>
+        <tbody>
           @for (row of paper.tests(); track row.id) {
-            <li [attr.data-kind]="row.kind" [attr.data-group]="row.group ? 'yes' : 'no'">
-              <div>
-                <span class="rb-badge">{{ row.group ? 'Group' : 'Single' }}</span>
-                <b>{{ row.title }}</b>
-                <small>{{ row.detail }}</small>
-              </div>
-              <div [attr.data-tone]="tone(row.pnlRs)">
-                <strong>₹{{ rupee(row.marginRs) }}</strong>
-                <span>Amount used</span>
-                <small>Profit after charges ₹{{ rupee(row.pnlRs) }}</small>
-              </div>
-            </li>
+            <tr [attr.data-kind]="row.kind" [attr.data-tone]="tone(row.pnlRs)">
+              <td>{{ row.title }}</td>
+              <td>{{ kindBadge(row.kind) }}</td>
+              <td>₹{{ rupee(row.marginRs) }}</td>
+              <td>₹{{ rupee(row.pnlRs) }}</td>
+            </tr>
           }
-        </ul>
-      } @else {
-        <p class="rb-empty">No paper tests yet. Start the bot — paper trade is fully granted.</p>
-      }
-    </section>
-
-    @if (view(); as snap) {
-      <section class="rb-card" data-testid="research-open">
-        <h2>Your Angel book</h2>
-        @if (snap.open.length) {
-          <ul class="rb-list">
-            @for (row of snap.open; track row.symbol) {
-              <li>
-                <div>
-                  <b>{{ row.name }}</b>
-                  <small>{{ row.qty }} Qty · Avg {{ rupee(row.avg) }}</small>
-                </div>
-                <div [attr.data-tone]="tone(row.pnl)">
-                  <strong>{{ rupee(row.pnl) }}</strong>
-                  <small>LTP {{ row.ltp == null ? '—' : rupee(row.ltp) }}</small>
-                </div>
-              </li>
-            }
-          </ul>
-        } @else {
-          <p class="rb-empty">No open Angel positions.</p>
-        }
-      </section>
+        </tbody>
+      </table>
     } @else {
-      <p class="rb-empty">Press Start so the bot can read your Angel book next to the paper tests.</p>
+      <p class="rb-empty" data-testid="research-strategies">Press Start — paper is on. Tests show up here.</p>
     }
-  }
+  </section>
 
   <section class="rb-card rb-chat" data-testid="research-chat">
-    <h2>Ask the bot</h2>
+    <h2>Ask</h2>
     <ul class="rb-thread" #thread>
       @for (msg of messages(); track $index) {
         <li [attr.data-role]="msg.role" [attr.data-live]="msg.refusedLive ? 'ban' : null">
@@ -210,11 +115,6 @@
         </li>
       }
     </ul>
-    <div class="rb-chips">
-      @for (chip of chips; track chip) {
-        <button type="button" (click)="ask(chip)" [disabled]="asking()">{{ chip }}</button>
-      }
-    </div>
     <form class="rb-ask" (submit)="$event.preventDefault(); ask()">
       <label class="sr">Question</label>
       <input
@@ -223,11 +123,11 @@
         data-testid="research-ask-input"
         [ngModel]="draft()"
         (ngModelChange)="draft.set($event)"
-        placeholder="Ask about strategies or amount used. Live trade is not allowed."
+        placeholder="Paper P&amp;L? What did you find?"
         autocomplete="off"
       />
       <button type="submit" data-testid="research-ask-send" [disabled]="asking() || !draft().trim()">
-        {{ asking() ? 'Thinking…' : 'Ask' }}
+        {{ asking() ? '…' : 'Ask' }}
       </button>
     </form>
   </section>

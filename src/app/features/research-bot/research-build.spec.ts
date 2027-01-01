@@ -38,7 +38,7 @@ describe('research-build', () => {
     expect(finding.summary).toMatch(/Research #3/);
     expect(finding.summary).toMatch(/I looked at live Nifty/);
     expect(finding.summary).toMatch(/What I found/);
-    expect(finding.summary).toMatch(/Waiting for your approval/);
+    expect(finding.summary).toMatch(/Paper is on/);
     expect(finding.summary).toMatch(/Live trade is not allowed/);
     expect(finding.paper?.symbol).toBe('NIFTY01JAN2626200CE');
     expect(finding.paper?.px).toBe(118.5);
@@ -51,7 +51,7 @@ describe('research-build', () => {
     const built = absorbBuilt(absorbBuilt(absorbBuilt([], a), b), c);
     expect(built[0].count).toBe(3);
     expect(built[0].note).toMatch(/keeps repeating/);
-    expect(built[0].note).toMatch(/will not act alone/);
+    expect(built[0].note).toMatch(/Paper is already testing this/);
   });
 
   it('does not paper-fill a stand-down', () => {
@@ -130,8 +130,8 @@ describe('research-build', () => {
       },
       breadth: { up: 32, down: 18, pct: 64 },
     } as unknown as ResearchView);
-    expect(live.looking).toMatch(/Watching stocks, options, straddles/);
-    expect(live.looking).toMatch(/charges/);
+    expect(live.looking).toMatch(/Watching live Angel tape/);
+    expect(live.looking).toMatch(/brokerage/);
     expect(live.found.join(' ')).toMatch(/Best idea/);
     expect(live.found.join(' ')).toMatch(/Buy both sides on RELIANCE/);
     expect(live.straddleHeadline).toBe('Buy both sides on RELIANCE');

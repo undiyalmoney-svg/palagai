@@ -344,7 +344,7 @@ export function groupPaperRows(
       marginRs: ce.qty * ce.avg + pe.qty * pe.avg,
       pnlRs: gross - charges,
       chargesRs: charges,
-      detail: `Group ${kind} · call ${ce.qty} @ ₹${ce.avg} + put ${pe.qty} @ ₹${pe.avg} · charges ₹${Math.round(charges)}`,
+      detail: `${kind === 'strangle' ? 'OTM call+put' : 'Call+put'} · call ${ce.qty} @ ₹${ce.avg} + put ${pe.qty} @ ₹${pe.avg} · charges ₹${Math.round(charges)}`,
     });
   }
   for (const p of positions) {
@@ -366,8 +366,8 @@ export function groupPaperRows(
       chargesRs: charges,
       detail:
         p.kind === 'option'
-          ? `Single option · ${p.qty} qty @ ₹${p.avg} · charges ₹${Math.round(charges)}`
-          : `Single stock · ${p.qty} share @ ₹${p.avg}`,
+          ? `Option · ${p.qty} qty @ ₹${p.avg} · charges ₹${Math.round(charges)}`
+          : `Stock · ${p.qty} share @ ₹${p.avg}`,
     });
   }
   return rows;

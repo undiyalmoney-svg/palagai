@@ -87,7 +87,7 @@ export function digestFromView(view: ResearchView | null): ResearchDigest {
   if (!view) {
     return {
       looking:
-        'Press Start. I keep researching on the droplet if Chrome closes. I paper-test stocks, options, straddles and strangles after brokerage — a small gross win can still be a loss.',
+        'Press Start. I paper-test stocks, options and straddles. Chrome can close — the droplet keeps going. Live trade is not allowed.',
       found: ['Nothing yet. I have not started researching.'],
       straddle: null,
       straddleHeadline: 'No straddle pick yet',
@@ -95,7 +95,7 @@ export function digestFromView(view: ResearchView | null): ResearchDigest {
     };
   }
   const looking =
-    'Watching stocks, options, straddles and strangles on live Angel tape. Rank is after Zerodha-style F&O charges. Closing Chrome does not stop the droplet. Live trade is not allowed.';
+    'Watching live Angel tape. Ideas below are after brokerage. Paper only — live trade is not allowed.';
   const found: string[] = [];
   const best = view.best;
   if (best && best.id !== 'stand-down') {
@@ -155,7 +155,7 @@ export function findingSummaryFromView(view: ResearchView, n: number): string {
     `Research #${n}: I looked at live Nifty, stocks, options and commodities.`,
     `What I found: ${idea}.`,
     straddle,
-    'Waiting for your approval. Live trade is not allowed.',
+    'Paper is on. Live trade is not allowed.',
   ]
     .filter(Boolean)
     .join(' ');
@@ -320,7 +320,7 @@ function labCard(row: ResearchLabIdea): ResearchStrategyCard {
     title: row.title,
     amountRs: Number(row.amountRs) || amountFromIntent(intent),
     detail: [
-      `Group ${kind}${String(row.kind || '').startsWith('impulse') ? ' · 5m mix' : ''}`,
+      `${kind === 'strangle' ? 'OTM call+put' : 'Call+put'}${String(row.kind || '').startsWith('impulse') ? ' · 5m mix' : ''}`,
       hour != null ? `1h ~${hour}% ${row.hourSide || ''}`.trim() : '',
       charges != null ? `charges ₹${rupeePlain(charges)}` : '',
       net != null ? `net ₹${rupeePlain(net)}` : '',
@@ -358,8 +358,8 @@ export function strategyCardsFromView(view: ResearchView | null): ResearchStrate
       amountRs: amount,
       detail:
         row.kind === 'short'
-          ? `Group straddle · study only · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)}`
-          : `Group straddle · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)} · ${lot} qty each`,
+          ? `Call+put · study only · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)}`
+          : `Call+put · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)} · ${lot} qty each`,
       intent,
     });
   }
@@ -395,8 +395,8 @@ export function strategyCardsFromView(view: ResearchView | null): ResearchStrate
       amountRs: amountFromIntent(skip) || lot * (ce + pe),
       detail:
         row.kind === 'short'
-          ? `Group strangle · study only · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)}`
-          : `Group strangle · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)} · ${lot} qty each`,
+          ? `OTM call+put · study only · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)}`
+          : `OTM call+put · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)} · ${lot} qty each`,
       intent: skip,
     });
   }
@@ -413,7 +413,7 @@ export function strategyCardsFromView(view: ResearchView | null): ResearchStrate
       group: false,
       title: option.name || option.symbol || 'Option',
       amountRs: amountFromIntent(option),
-      detail: `Single option · ${option.qty} qty @ ₹${rupeePlain(Number(option.px))}`,
+      detail: `Option · ${option.qty} qty @ ₹${rupeePlain(Number(option.px))}`,
       intent: option,
     });
   }
@@ -425,7 +425,7 @@ export function strategyCardsFromView(view: ResearchView | null): ResearchStrate
       group: false,
       title: stock.name || stock.symbol || 'Stock',
       amountRs: amountFromIntent(stock),
-      detail: `Single stock · ${stock.qty} share @ ₹${rupeePlain(Number(stock.px))}`,
+      detail: `Stock · ${stock.qty} share @ ₹${rupeePlain(Number(stock.px))}`,
       intent: stock,
     });
   }
@@ -551,7 +551,7 @@ export function absorbBuilt(list: ResearchBuiltNote[], finding: ResearchFinding)
         count: 1,
         avgScore: finding.score,
         lastAt: finding.at,
-        note: `Seen once on live tape (score ${finding.score}). Still waiting for your approval. Live trade is not allowed.`,
+        note: `Seen once on live tape (score ${finding.score}). Paper is on. Live trade is not allowed.`,
       },
       ...list,
     ].slice(0, 12);
@@ -566,8 +566,16 @@ export function absorbBuilt(list: ResearchBuiltNote[], finding: ResearchFinding)
     lastAt: finding.at,
     note:
       count >= 3
-        ? `${finding.title} keeps repeating (${count}×, avg score ${avgScore}). Self-built from live tape. Approve if you want a paper test — I will not act alone. Live trade is not allowed.`
-        : `${finding.title} seen ${count}×, avg score ${avgScore}. Waiting for your approval. Live trade is not allowed.`,
+        ? `${finding.title} keeps repeating (${count}×, avg score ${avgScore}). Paper is already testing this. Live trade is not allowed.`
+        : `${finding.title} seen ${count}×, avg score ${avgScore}. Paper is on. Live trade is not allowed.`,
   };
   return [next, ...list.filter((b) => b.id !== finding.strategyId)].slice(0, 12);
+}
+
+export function kindBadge(kind: string | null | undefined): string {
+  if (kind === 'straddle') return 'Call+Put';
+  if (kind === 'strangle') return 'OTM Call+Put';
+  if (kind === 'option') return 'Option';
+  if (kind === 'stock') return 'Stock';
+  return 'Idea';
 }
