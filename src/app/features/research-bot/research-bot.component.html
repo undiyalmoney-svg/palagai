@@ -61,6 +61,15 @@
     @if (view()?.strategy?.rule; as rule) {
       <p class="rb-rule" data-testid="research-strategy-rule">{{ rule }}</p>
     }
+    @if (view()?.strategy?.histCheck?.text || view()?.histCheck?.text; as hist) {
+      <p
+        class="rb-rule"
+        data-testid="research-hist-check"
+        [attr.data-tone]="(view()?.strategy?.histCheck?.agree ?? view()?.histCheck?.agree) ? 'up' : 'down'"
+      >
+        {{ hist }}
+      </p>
+    }
   </section>
 
   @if (error()) {

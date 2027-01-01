@@ -212,6 +212,36 @@ describe('ResearchBotComponent', () => {
     expect(el.textContent).not.toMatch(/Buy now|Sell now|Place order/i);
   });
 
+  it('shows a history check once a sleeve is identified', async () => {
+    const { fixture, http, el } = setup();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
+    fixture.detectChanges();
+    await flushStart(http, fixture, {
+      ...SAMPLE,
+      lastMessage: 'Confirmed on paper: NSE stock longs. History check: last sessions of 5m candles agree.',
+      strategy: {
+        id: 'confirmed-stock',
+        rule: 'Confirmed on paper: NSE stock longs (EICHERMOT EQ) paid ₹167.55 after brokerage (9 of 39 tests). Keep testing this sleeve. Not a guaranteed live profit.',
+        confirmed: { kind: 'stock', label: 'NSE stock longs', netRs: 167.55, wins: 9, trades: 39, bestName: 'EICHERMOT EQ' },
+        histCheck: {
+          kind: 'stock',
+          agree: true,
+          netRs: 420,
+          trades: 12,
+          wins: 8,
+          text: 'History check: last sessions of 5m candles agree — NSE stock longs paid ₹420 after brokerage (8 of 12 hour windows). Not a guaranteed live profit.',
+        },
+      },
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/History check/);
+    expect(el.querySelector('[data-testid="research-hist-check"]')?.textContent).toMatch(/5m candles agree/);
+    el.querySelector<HTMLButtonElement>('[data-testid="research-stop"]')!.click();
+    fixture.detectChanges();
+    flushStop(http);
+    await fixture.whenStable();
+  });
+
   it('kicker names 5m candle research when hist is active', async () => {
     const { fixture, http, el } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();

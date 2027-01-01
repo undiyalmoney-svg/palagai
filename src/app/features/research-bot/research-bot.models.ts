@@ -270,6 +270,26 @@ export interface ResearchView {
     } | null;
     ruledOut?: { kind?: string; label?: string; netRs?: number; trades?: number }[];
     testing?: string[];
+    histCheck?: {
+      kind?: string;
+      label?: string;
+      agree?: boolean;
+      netRs?: number;
+      trades?: number;
+      wins?: number;
+      bestName?: string;
+      text?: string;
+    } | null;
+  } | null;
+  histCheck?: {
+    kind?: string;
+    label?: string;
+    agree?: boolean;
+    netRs?: number;
+    trades?: number;
+    wins?: number;
+    bestName?: string;
+    text?: string;
   } | null;
 }
 
