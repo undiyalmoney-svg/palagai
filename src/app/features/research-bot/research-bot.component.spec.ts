@@ -382,6 +382,8 @@ describe('ResearchBotComponent', () => {
         pass: [],
         marketMove: { side: 'chop', text: 'Next hour looks choppy.' },
       },
+      plans: [],
+      tested: [],
     });
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-profitable"]')?.textContent).toMatch(/Profitable strategy/i);
@@ -390,6 +392,9 @@ describe('ResearchBotComponent', () => {
     expect(el.querySelector('[data-testid="research-ruled-out"]')?.textContent).toMatch(/ATM straddles/i);
     expect(el.querySelector('[data-testid="research-tested"]')?.textContent).toMatch(/Tested/i);
     expect(el.querySelector('[data-testid="research-plans"]')?.textContent).toMatch(/Upcoming strategy plans/i);
+    expect(el.querySelector('[data-testid="research-plans"]')?.textContent).toMatch(/No unused tape names/i);
+    expect(el.querySelector('[data-testid="research-plans"]')?.textContent).not.toMatch(/Press Start/i);
+    expect(el.querySelector('[data-testid="research-ruled-out"]')?.textContent).not.toMatch(/NESTLEIND/i);
     expect(el.querySelector('[data-testid="research-last"]')?.getAttribute('data-tone')).toBeNull();
     expect(el.querySelector('[data-testid="research-paper-tests"]')?.textContent).toMatch(/RELIANCE|NIFTY/i);
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);

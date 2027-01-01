@@ -301,7 +301,7 @@ describe('research-build', () => {
       ...view,
       strategy: {
         confirmed: { kind: 'strangle', label: 'OTM strangles', netRs: 773.43, wins: 5, trades: 9, bestName: 'AXISBANK' },
-        ruledOut: [{ kind: 'straddle', label: 'ATM straddles', netRs: -8997.5, trades: 2 }],
+        ruledOut: [{ kind: 'straddle', label: 'ATM straddles', netRs: -8997.5, trades: 2, bestName: 'NESTLEIND 1300 CE' }],
       },
       tested: [
         { id: 'AXISBANK-strangle', title: 'AXISBANK', kind: 'strangle', trades: 9, wins: 5, netRs: 773.43 },
@@ -311,7 +311,9 @@ describe('research-build', () => {
     } as unknown as ResearchView;
     expect(profitableRows(snap)[0]?.title).toMatch(/AXISBANK/);
     expect(lostRows(snap)[0]?.title).toMatch(/ATM straddles/);
+    expect(lostRows(snap)[0]?.title).not.toMatch(/NESTLEIND|AXISBANK/);
     expect(testedRows(snap).map((r) => r.title)).toEqual(['AXISBANK', 'RELIANCE']);
     expect(planRows(snap)[0]?.title).toBe('TCS');
+    expect(planRows({ ...snap, plans: [] })).toEqual([]);
   });
 });

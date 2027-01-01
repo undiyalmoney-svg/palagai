@@ -157,6 +157,8 @@
           </li>
         }
       </ul>
+    } @else if (running() || view()?.dropletPlacing) {
+      <p class="rb-empty">No unused tape names this pass. Next hour’s ideas land here.</p>
     } @else {
       <p class="rb-empty">Press Start — next paper plans show up from the tape.</p>
     }
