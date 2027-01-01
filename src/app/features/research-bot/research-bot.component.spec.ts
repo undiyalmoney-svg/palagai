@@ -354,4 +354,36 @@ describe('ResearchBotComponent', () => {
     expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Paper P/);
     expect(el.textContent).not.toMatch(/guaranteed live profit will/i);
   });
+
+  it('shows the stand-down rule and does not spray paper tests in chop', async () => {
+    const { fixture, http, el, cmp } = setup();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
+    fixture.detectChanges();
+    await flushStart(http, fixture, {
+      ...SAMPLE,
+      paper: {
+        cashRs: 10_000_000,
+        startRs: 10_000_000,
+        realizedRs: -616,
+        chargesRs: 788,
+        positions: [],
+        fills: [],
+      },
+      strategy: {
+        id: 'stand-down-chop',
+        rule: 'If the next hour is chop and call+put ideas lose after brokerage, stand down.',
+      },
+      lab: {
+        ranked: [],
+        pass: [],
+        marketMove: { side: 'chop', text: 'Next hour looks choppy.' },
+      },
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-strategy-rule"]')?.textContent).toMatch(/stand down/i);
+    expect(el.querySelector('[data-testid="research-paper-tests"]')).toBeNull();
+    expect(el.textContent).not.toMatch(/Buy now|Place order/i);
+    cmp['stop']();
+    flushStop(http);
+  });
 });

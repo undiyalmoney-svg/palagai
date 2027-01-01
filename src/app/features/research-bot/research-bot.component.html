@@ -58,6 +58,9 @@
         · paper on
       }
     </p>
+    @if (view()?.strategy?.rule; as rule) {
+      <p class="rb-rule" data-testid="research-strategy-rule">{{ rule }}</p>
+    }
   </section>
 
   @if (error()) {

@@ -10,6 +10,7 @@ import {
   kindBadge,
   paperTestsFromView,
   quotesFromView,
+  shouldPaperFromTape,
 } from './research-build';
 import {
   ResearchChatMessage,
@@ -133,7 +134,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
       this.runs.set(n);
       const finding = findingFromView(snap, n);
       this.memory.prepend(finding);
-      if (this.memory.paperGranted()) {
+      if (this.memory.paperGranted() && shouldPaperFromTape(snap)) {
         const result = [this.applyPaper(finding), this.applyTests(paperTestsFromView(snap))]
           .filter(Boolean)
           .join(' ');

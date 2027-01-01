@@ -224,8 +224,16 @@ export function paperFromStock(row: ResearchMove | null | undefined): ResearchPa
   };
 }
 
+export function shouldPaperFromTape(view: ResearchView | null): boolean {
+  if (!view) return false;
+  if (view.strategy?.id === 'stand-down-chop') return false;
+  const lab = view.lab;
+  if (lab?.marketMove?.side === 'chop' && !(lab.pass || []).length) return false;
+  return true;
+}
+
 export function paperTestsFromView(view: ResearchView | null): ResearchPaperIntent[] {
-  if (!view) return [];
+  if (!view || !shouldPaperFromTape(view)) return [];
   const out: ResearchPaperIntent[] = [];
   const long = (view.market?.straddles || []).find((row) => row.kind !== 'short');
   const straddle = paperFromStraddle(long || null);

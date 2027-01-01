@@ -228,6 +228,7 @@ export interface ResearchView {
   dropletPlacing?: boolean;
   ticks?: number;
   lastMessage?: string | null;
+  strategy?: { id?: string; rule?: string; why?: string; learnedAt?: string } | null;
 }
 
 export interface ResearchPaperIntent {

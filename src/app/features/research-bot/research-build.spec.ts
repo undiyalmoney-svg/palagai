@@ -5,6 +5,7 @@ import {
   findingFromView,
   paperFromBest,
   paperTestsFromView,
+  shouldPaperFromTape,
   strategyCardsFromView,
 } from './research-build';
 import { ResearchView } from './research-bot.models';
@@ -137,6 +138,32 @@ describe('research-build', () => {
     expect(live.straddleHeadline).toBe('Buy both sides on RELIANCE');
     expect(live.straddleBody).toMatch(/Buy the 1600 call/);
     expect(live.straddleBody).toMatch(/1600 put/);
+  });
+
+  it('does not paper from tape in chop after the stand-down rule', () => {
+    expect(
+      shouldPaperFromTape({
+        ...view,
+        strategy: { id: 'stand-down-chop', rule: 'stand down' },
+        lab: { ranked: [], pass: [], marketMove: { side: 'chop' } },
+      } as unknown as ResearchView),
+    ).toBe(false);
+    expect(
+      paperTestsFromView({
+        ...view,
+        strategy: { id: 'stand-down-chop' },
+        lab: { ranked: [], pass: [], marketMove: { side: 'chop' } },
+        market: {
+          indices: [],
+          nse: [{ symbol: 'RELIANCE', label: 'RELIANCE', last: 1600, changePct: 0.1 }],
+          nseUp: [],
+          bse: [],
+          commodities: [],
+          options: [],
+          straddles: [],
+        },
+      } as unknown as ResearchView),
+    ).toEqual([]);
   });
 
   it('builds paper tests for a long straddle, an option, and a stock', () => {
