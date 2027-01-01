@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { ResearchPaperIntent } from './research-bot.models';
+import { optionRoundTripCharges } from '../../core/paper-desk/option-charges.util';
+import { ResearchPaperBookView, ResearchPaperIntent } from './research-bot.models';
 
 export interface ResearchPaperPosition {
   symbol: string;
@@ -15,6 +16,7 @@ export interface ResearchPaperPosition {
   under?: string;
   token?: string;
   exchange?: string;
+  strategyId?: string;
 }
 
 export interface ResearchPaperFill {
@@ -35,23 +37,25 @@ export interface ResearchPaperBook {
   positions: ResearchPaperPosition[];
   fills: ResearchPaperFill[];
   realizedRs: number;
+  chargesRs: number;
 }
 
 export interface PaperTestRow {
   id: string;
-  kind: 'straddle' | 'option' | 'stock';
+  kind: 'straddle' | 'strangle' | 'option' | 'stock';
   group: boolean;
   title: string;
   marginRs: number;
   pnlRs: number;
+  chargesRs: number;
   detail: string;
 }
 
 const KEY = 'palagai_research_paper_v1';
-export const RESEARCH_PAPER_START_RS = 100_000;
+export const RESEARCH_PAPER_START_RS = 10_000_000;
 
 function emptyBook(cashRs = RESEARCH_PAPER_START_RS): ResearchPaperBook {
-  return { cashRs, startRs: cashRs, positions: [], fills: [], realizedRs: 0 };
+  return { cashRs, startRs: cashRs, positions: [], fills: [], realizedRs: 0, chargesRs: 0 };
 }
 
 function load(): ResearchPaperBook {
@@ -67,6 +71,7 @@ function load(): ResearchPaperBook {
       positions: Array.isArray(parsed.positions) ? parsed.positions : [],
       fills: Array.isArray(parsed.fills) ? parsed.fills : [],
       realizedRs: Number(parsed.realizedRs) || 0,
+      chargesRs: Number(parsed.chargesRs) || 0,
     };
   } catch {
     return emptyBook();
@@ -89,12 +94,26 @@ export class ResearchPaperStore {
     }, 0),
   );
   readonly unrealisedRs = computed(() => this.mtmRs() - this.investedRs());
-  readonly profitRs = computed(() => this.unrealisedRs() + this.book().realizedRs);
+  readonly profitRs = computed(
+    () => this.tests().reduce((sum, row) => sum + row.pnlRs, 0) + this.book().realizedRs,
+  );
   readonly totalRs = computed(() => this.book().cashRs + this.mtmRs());
   readonly tests = computed(() => groupPaperRows(this.book().positions, this.quotes()));
 
   hydrate(): void {
     this.book.set(load());
+  }
+
+  hydrateServer(paper: ResearchPaperBookView | null | undefined): void {
+    if (!paper || !Number.isFinite(Number(paper.cashRs))) return;
+    this.book.set({
+      cashRs: Number(paper.cashRs),
+      startRs: Number(paper.startRs) || RESEARCH_PAPER_START_RS,
+      positions: Array.isArray(paper.positions) ? (paper.positions as ResearchPaperPosition[]) : [],
+      fills: Array.isArray(paper.fills) ? (paper.fills as ResearchPaperFill[]) : [],
+      realizedRs: Number(paper.realizedRs) || 0,
+      chargesRs: Number(paper.chargesRs) || 0,
+    });
   }
 
   snapshot() {
@@ -138,7 +157,7 @@ export class ResearchPaperStore {
     }
     if (intent.action === 'reset') {
       this.commit(emptyBook());
-      return 'Paper book reset to ₹1,00,000. Live trade is not allowed.';
+      return 'Paper book reset. Ranking is uncapped. Live trade is not allowed.';
     }
     if (intent.action === 'sell') {
       return this.sellQuery(String(intent.query || intent.symbol || ''), intent.px);
@@ -183,9 +202,6 @@ export class ResearchPaperStore {
     }
     const cost = qty * px;
     const cur = this.book();
-    if (cur.cashRs < cost) {
-      return `Not enough paper cash (need ₹${this.rupee(cost)}, have ₹${this.rupee(cur.cashRs)}). Live trade is not allowed.`;
-    }
     const positions = [...cur.positions];
     const hit = positions.findIndex((p) => p.symbol === symbol);
     const extra: Omit<ResearchPaperPosition, 'symbol' | 'qty' | 'avg'> = {
@@ -199,6 +215,7 @@ export class ResearchPaperStore {
       under: intent.under,
       token: intent.token,
       exchange: intent.exchange,
+      strategyId: intent.strategyId,
     };
     if (hit >= 0) {
       const p = positions[hit]!;
@@ -227,7 +244,8 @@ export class ResearchPaperStore {
       cur.positions.find((p) => p.symbol.includes(q) || q.includes(p.symbol));
     if (!row) return `No paper position matches ${query || 'that name'}. Live trade is not allowed.`;
     const px = Number(pxHint) > 0 ? Number(pxHint) : this.quotes()[row.symbol] || row.avg;
-    const realized = (px - row.avg) * row.qty;
+    const charges = row.kind === 'option' ? optionRoundTripCharges(row.avg, px, row.qty, 'NSE') : 0;
+    const realized = (px - row.avg) * row.qty - charges;
     const positions = cur.positions.filter((p) => p.symbol !== row.symbol);
     const fill = this.fill(
       'SELL',
@@ -236,13 +254,14 @@ export class ResearchPaperStore {
       px,
       row.kind,
       realized,
-      `Paper sold ${row.qty} ${row.symbol} @ ${px} · realized ₹${this.rupee(realized)}`,
+      `Paper sold ${row.qty} ${row.symbol} @ ${px} · realized ₹${this.rupee(realized)}${charges ? ` after charges ₹${this.rupee(charges)}` : ''}`,
     );
     this.commit({
       ...cur,
-      cashRs: cur.cashRs + row.qty * px,
+      cashRs: cur.cashRs + row.qty * px - charges,
       positions,
       realizedRs: cur.realizedRs + realized,
+      chargesRs: (cur.chargesRs || 0) + charges,
       fills: [...cur.fills, fill],
     });
     return `${fill.note}. Paper cash ₹${this.rupee(this.book().cashRs)}. Live trade is not allowed.`;
@@ -305,7 +324,7 @@ export function groupPaperRows(
       (p) =>
         p.right === 'PE' &&
         p.under === ce.under &&
-        p.strike === ce.strike &&
+        (p.strategyId && ce.strategyId ? p.strategyId === ce.strategyId : p.strike === ce.strike || !used.has(p.symbol)) &&
         !used.has(p.symbol),
     );
     if (!pe) continue;
@@ -313,19 +332,25 @@ export function groupPaperRows(
     used.add(pe.symbol);
     const ltpCe = quotes[ce.symbol] ?? ce.avg;
     const ltpPe = quotes[pe.symbol] ?? pe.avg;
+    const charges =
+      optionRoundTripCharges(ce.avg, ltpCe, ce.qty, 'NSE') + optionRoundTripCharges(pe.avg, ltpPe, pe.qty, 'NSE');
+    const gross = ce.qty * (ltpCe - ce.avg) + pe.qty * (ltpPe - pe.avg);
+    const kind = ce.strike === pe.strike ? 'straddle' : 'strangle';
     rows.push({
-      id: `${ce.under || ce.symbol}-${ce.strike}-straddle`,
-      kind: 'straddle',
+      id: `${ce.under || ce.symbol}-${ce.strike}-${kind}`,
+      kind,
       group: true,
-      title: `${ce.under || 'Straddle'} ${ce.strike ?? ''}`.trim(),
+      title: `${ce.under || (kind === 'strangle' ? 'Strangle' : 'Straddle')} ${ce.strike ?? ''}`.trim(),
       marginRs: ce.qty * ce.avg + pe.qty * pe.avg,
-      pnlRs: ce.qty * (ltpCe - ce.avg) + pe.qty * (ltpPe - pe.avg),
-      detail: `Group straddle · call ${ce.qty} @ ₹${ce.avg} + put ${pe.qty} @ ₹${pe.avg}`,
+      pnlRs: gross - charges,
+      chargesRs: charges,
+      detail: `Group ${kind} · call ${ce.qty} @ ₹${ce.avg} + put ${pe.qty} @ ₹${pe.avg} · charges ₹${Math.round(charges)}`,
     });
   }
   for (const p of positions) {
     if (used.has(p.symbol)) continue;
     const ltp = quotes[p.symbol] ?? p.avg;
+    const charges = p.kind === 'option' ? optionRoundTripCharges(p.avg, ltp, p.qty, 'NSE') : 0;
     const labeled = [p.under, p.strike, p.right].filter((bit) => bit != null && bit !== '').join(' ');
     const title =
       p.kind === 'option'
@@ -337,10 +362,11 @@ export function groupPaperRows(
       group: false,
       title,
       marginRs: p.qty * p.avg,
-      pnlRs: p.qty * (ltp - p.avg),
+      pnlRs: p.qty * (ltp - p.avg) - charges,
+      chargesRs: charges,
       detail:
         p.kind === 'option'
-          ? `Single option · ${p.qty} qty @ ₹${p.avg}`
+          ? `Single option · ${p.qty} qty @ ₹${p.avg} · charges ₹${Math.round(charges)}`
           : `Single stock · ${p.qty} share @ ₹${p.avg}`,
     });
   }

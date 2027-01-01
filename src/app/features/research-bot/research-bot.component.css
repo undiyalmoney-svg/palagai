@@ -244,6 +244,15 @@
   color: #fde68a;
 }
 
+.rb-trades li[data-eat='yes'] {
+  opacity: 0.78;
+}
+
+.rb-trades li[data-kind='strangle'] .rb-badge {
+  background: #1e3a5f;
+  color: #bfdbfe;
+}
+
 .rb-list {
   list-style: none;
   margin: 0;

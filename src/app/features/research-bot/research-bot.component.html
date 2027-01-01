@@ -1,7 +1,7 @@
 <div class="rb" data-testid="research-bot">
   <p class="rb-banner" data-testid="research-live-ban">
-    Research bot — straddles, options and stocks from live Angel data.
-    <b>Live trade is not allowed.</b>
+    Research bot — ranks straddles and strangles after brokerage. Closing Chrome does not stop the droplet.
+    <b>Live trade is not allowed.</b> Not a guaranteed live profit.
   </p>
 
   <div class="rb-controls" data-testid="research-controls">
@@ -37,7 +37,7 @@
     </button>
     <p class="rb-status" data-testid="research-status">
       @if (running()) {
-        Running · research #{{ runs() }}{{ busy() ? ' · reading live tape…' : '' }}
+        Running{{ view()?.dropletPlacing ? ' on droplet' : '' }} · research #{{ runs() }}{{ busy() ? ' · reading live tape…' : '' }}
       } @else {
         Stopped · {{ runs() }} research run{{ runs() === 1 ? '' : 's' }}
       }
@@ -85,20 +85,35 @@
 
   @if (tab() === 'research') {
     <section class="rb-card" data-testid="research-strategies">
-      <h2>Strategies</h2>
+      <h2>Ranked after charges</h2>
       <p class="rb-plain" data-testid="research-digest-looking">{{ digest().looking }}</p>
+      @if (view()?.lab?.marketMove?.text; as move) {
+        <p class="rb-plain" data-testid="research-hour-move">{{ move }}</p>
+      }
+      @if ((view()?.lab?.closedTrades || 0) > 0) {
+        <p class="rb-plain" data-testid="research-paper-count">
+          Paper: {{ view()?.lab?.profitableTrades || 0 }} of {{ view()?.lab?.closedTrades }} trades profitable after charges.
+        </p>
+      }
       @if (strategies().length) {
         <ul class="rb-trades" data-testid="research-strategy-list">
           @for (row of strategies(); track row.id) {
-            <li [attr.data-kind]="row.kind" [attr.data-group]="row.group ? 'yes' : 'no'">
+            <li
+              [attr.data-kind]="row.kind"
+              [attr.data-group]="row.group ? 'yes' : 'no'"
+              [attr.data-eat]="row.chargesEat ? 'yes' : 'no'"
+            >
               <div>
                 <span class="rb-badge">{{ row.group ? 'Group' : 'Single' }}</span>
                 <b>{{ row.title }}</b>
                 <small>{{ row.detail }}</small>
               </div>
-              <div>
+              <div [attr.data-tone]="row.chargesEat ? 'down' : row.expectedNetRs != null && row.expectedNetRs > 0 ? 'up' : null">
                 <strong>₹{{ rupee(row.amountRs) }}</strong>
                 <span>Amount used</span>
+                @if (row.expectedNetRs != null) {
+                  <small>Net after charges ₹{{ rupee(row.expectedNetRs) }}</small>
+                }
                 @if (row.intent; as intent) {
                   <button
                     type="button"
@@ -110,7 +125,7 @@
                     Paper-test
                   </button>
                 } @else {
-                  <small>Study only</small>
+                  <small>{{ row.chargesEat ? 'Charges eat this' : 'Study only' }}</small>
                 }
               </div>
             </li>
@@ -130,7 +145,7 @@
       </div>
       <div [attr.data-tone]="tone(paper.profitRs())">
         <strong>₹{{ rupee(paper.profitRs()) }}</strong>
-        <span>Profit</span>
+        <span>Profit after charges</span>
       </div>
     </section>
 
@@ -148,7 +163,7 @@
               <div [attr.data-tone]="tone(row.pnlRs)">
                 <strong>₹{{ rupee(row.marginRs) }}</strong>
                 <span>Amount used</span>
-                <small>Profit ₹{{ rupee(row.pnlRs) }}</small>
+                <small>Profit after charges ₹{{ rupee(row.pnlRs) }}</small>
               </div>
             </li>
           }

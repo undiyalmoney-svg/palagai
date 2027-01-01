@@ -73,7 +73,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
   protected readonly messages = signal<ResearchChatMessage[]>([
     {
       role: 'bot',
-      text: 'I am stopped. Press Start. I look for straddles, options and stocks, and show how much each paper test would use. Live trade is not allowed.',
+      text: 'I am stopped. Press Start. I rank straddles and strangles after brokerage, paper-test many trades, and keep going on the droplet if Chrome closes. Live trade is not allowed. Not a guaranteed live profit.',
     },
   ]);
   protected readonly chips = CHIPS;
@@ -96,11 +96,12 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
       this.paper.hydrate();
       this.memory.hydrate();
       this.grantChecked.set(this.memory.paperGranted());
+      void this.resumeIfDroplet();
     }
   }
 
   ngOnDestroy(): void {
-    this.stop();
+    this.clearPoll();
   }
 
   protected start(): void {
@@ -109,21 +110,18 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
     this.error.set('');
     this.push(
       'bot',
-      'Started. Research lists straddles, options and stocks with the amount used. Positions is paper tests. Live trade is not allowed.',
+      'Started on the droplet. I paper-test straddles, strangles and 5m mixes, rank them after brokerage, and keep going if Chrome closes. A small gross win can still be a loss. Not a guaranteed live profit. Live trade is not allowed.',
     );
-    void this.tick();
-    this.timer = setInterval(() => void this.tick(), RESEARCH_TICK_MS);
+    void this.armAndPoll();
   }
 
   protected stop(): void {
-    if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
-    }
+    this.clearPoll();
     if (this.running()) {
       this.running.set(false);
       this.push('bot', `Stopped after ${this.runs()} research run${this.runs() === 1 ? '' : 's'}. Live trade is not allowed.`);
     }
+    void this.api.stop().catch(() => undefined);
   }
 
   protected async tick(): Promise<void> {
@@ -139,6 +137,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
         return;
       }
       this.view.set(snap);
+      if (snap.paper) this.paper.hydrateServer(snap.paper);
       this.paper.mergeQuotes(quotesFromView(snap));
       const n = this.runs() + 1;
       this.runs.set(n);
@@ -200,6 +199,46 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
         'Paper-test grant withdrawn. New findings wait for approval again. Live trade is not allowed.',
       );
     }
+  }
+
+  private beginPoll(): void {
+    if (this.timer) return;
+    this.timer = setInterval(() => void this.tick(), RESEARCH_TICK_MS);
+  }
+
+  private clearPoll(): void {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  }
+
+  private async resumeIfDroplet(): Promise<void> {
+    try {
+      const st = await this.api.status();
+      if (!st?.dropletPlacing) return;
+      this.running.set(true);
+      this.push(
+        'bot',
+        'Droplet is still researching after Chrome closed. Paper-only. Rank is after charges. Live trade is not allowed.',
+      );
+      this.beginPoll();
+      void this.tick();
+    } catch {
+      /* idle until Start */
+    }
+  }
+
+  private async armAndPoll(): Promise<void> {
+    try {
+      await this.api.start(this.profiles.selectedId());
+    } catch (err) {
+      this.error.set(this.err(err) || 'Could not arm droplet research.');
+      this.running.set(false);
+      return;
+    }
+    this.beginPoll();
+    await this.tick();
   }
 
   private applyPaper(finding: ResearchFinding): string {
