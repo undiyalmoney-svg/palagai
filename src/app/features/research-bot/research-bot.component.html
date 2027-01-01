@@ -125,6 +125,37 @@
     </p>
   }
 
+  @if (view()?.strategy?.tenK || view()?.tenK; as tenK) {
+    <section class="rb-card" data-testid="research-tenk">
+      <h2>₹10,000 book</h2>
+      @if (tenK.text) {
+        <p class="rb-lead">{{ tenK.text }}</p>
+      }
+      <p class="rb-bits">
+        Start ₹{{ rupee(tenK.capitalRs) }} · end ₹{{ rupee(tenK.endRs) }} · net ₹{{ rupee(tenK.netRs) }}
+        · {{ tenK.wins }}/{{ tenK.trades }} fills · {{ tenK.names?.join(', ') }}
+      </p>
+      @if (tenK.dayRows?.length) {
+        <table class="rb-table" data-testid="research-tenk-days">
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>P&amp;L</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of tenK.dayRows; track row.date) {
+              <tr [attr.data-tone]="tone(row.netRs)">
+                <td>{{ row.date }}</td>
+                <td>₹{{ rupee(row.netRs) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+
   <div class="rb-pair">
     <section class="rb-card" data-testid="research-profitable">
       <h2>Profitable strategy</h2>

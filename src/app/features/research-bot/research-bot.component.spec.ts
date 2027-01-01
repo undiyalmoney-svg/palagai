@@ -242,6 +242,53 @@ describe('ResearchBotComponent', () => {
     await fixture.whenStable();
   });
 
+  it('shows the ₹10,000 stock book day by day', async () => {
+    const { fixture, http, el } = setup();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
+    fixture.detectChanges();
+    await flushStart(http, fixture, {
+      ...SAMPLE,
+      lastMessage: '₹10,000 book: after buyers entered, buy, exit at the opposite open.',
+      tenK: {
+        capitalRs: 10_000,
+        endRs: 10_420,
+        netRs: 420,
+        trades: 8,
+        wins: 5,
+        names: ['RELIANCE', 'TCS'],
+        text: '₹10,000 book: after buyers entered, buy, exit at the opposite open. RELIANCE, TCS. 4 of 5 days green · net ₹420 · end ₹10420. One stock at a time. Not a guaranteed live profit.',
+        dayRows: [
+          { date: '2026-12-29', netRs: 120, green: true },
+          { date: '2026-12-30', netRs: -40, green: false },
+          { date: '2026-12-31', netRs: 340, green: true },
+        ],
+      },
+      strategy: {
+        id: 'tenk',
+        rule: '₹10,000 book.',
+        tenK: {
+          capitalRs: 10_000,
+          endRs: 10_420,
+          netRs: 420,
+          text: '₹10,000 book: after buyers entered, buy, exit at the opposite open. RELIANCE, TCS. 4 of 5 days green · net ₹420 · end ₹10420. One stock at a time. Not a guaranteed live profit.',
+          dayRows: [
+            { date: '2026-12-29', netRs: 120, green: true },
+            { date: '2026-12-30', netRs: -40, green: false },
+            { date: '2026-12-31', netRs: 340, green: true },
+          ],
+        },
+      },
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/₹10k book|10k book/);
+    expect(el.querySelector('[data-testid="research-tenk"]')?.textContent).toMatch(/10,000 book/);
+    expect(el.querySelector('[data-testid="research-tenk-days"]')?.textContent).toMatch(/2026-12-29/);
+    el.querySelector<HTMLButtonElement>('[data-testid="research-stop"]')!.click();
+    fixture.detectChanges();
+    flushStop(http);
+    await fixture.whenStable();
+  });
+
   it('shows a loss calc from a missed mark, not a new prediction', async () => {
     const { fixture, http, el } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
