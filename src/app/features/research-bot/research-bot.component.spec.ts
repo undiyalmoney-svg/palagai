@@ -242,6 +242,47 @@ describe('ResearchBotComponent', () => {
     await fixture.whenStable();
   });
 
+  it('shows a daily profit maker from one entry and exit', async () => {
+    const { fixture, http, el } = setup();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
+    fixture.detectChanges();
+    await flushStart(http, fixture, {
+      ...SAMPLE,
+      lastMessage: 'Daily profit maker: after sellers entered, sell, 9:15–10:30 IST.',
+      dailyMaker: {
+        id: 'sell-seller-entry-exit-opposite+open',
+        label: 'after sellers entered, sell, exit on the opposite print or trap, 9:15–10:30 IST',
+        days: 5,
+        greenDays: 5,
+        greenPct: 100,
+        netRs: 900,
+        trades: 20,
+        wins: 14,
+        winPct: 70,
+        avgDayRs: 180,
+        text: 'Daily profit maker: after sellers entered, sell, exit on the opposite print or trap, 9:15–10:30 IST. Green 5 of 5 days (100%). Paid ₹900 after brokerage (14 of 20, 70%). Avg ₹180/day on this 5m sample. Not a guaranteed live profit.',
+      },
+      strategy: {
+        id: 'confirmed-sell',
+        rule: 'Daily profit maker.',
+        dailyMaker: {
+          id: 'sell-seller-entry-exit-opposite+open',
+          netRs: 900,
+          greenDays: 5,
+          days: 5,
+          text: 'Daily profit maker: after sellers entered, sell, exit on the opposite print or trap, 9:15–10:30 IST. Green 5 of 5 days (100%). Paid ₹900 after brokerage (14 of 20, 70%). Avg ₹180/day on this 5m sample. Not a guaranteed live profit.',
+        },
+      },
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/Daily maker/);
+    expect(el.querySelector('[data-testid="research-daily-maker"]')?.textContent).toMatch(/Daily profit maker/);
+    el.querySelector<HTMLButtonElement>('[data-testid="research-stop"]')!.click();
+    fixture.detectChanges();
+    flushStop(http);
+    await fixture.whenStable();
+  });
+
   it('shows an entry finding from buyer/seller traps', async () => {
     const { fixture, http, el } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
