@@ -242,7 +242,8 @@ export interface ResearchTenKBook {
   greenPct?: number;
   avgDayRs?: number;
   text?: string;
-  dayRows?: { date: string; netRs: number; green: boolean }[];
+  chargesRs?: number;
+  dayRows?: { date: string; netRs: number; green: boolean; names?: string[]; trades?: number; chargesRs?: number }[];
 }
 
 export interface ResearchLossCalc {
