@@ -140,7 +140,7 @@ describe('research-build', () => {
     expect(live.straddleBody).toMatch(/1600 put/);
   });
 
-  it('skips both-sides in chop and still hunts a directional stock', () => {
+  it('skips both-sides in chop and still papers a directional stock', () => {
     expect(
       shouldPaperFromTape({
         ...view,

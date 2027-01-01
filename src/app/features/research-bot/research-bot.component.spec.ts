@@ -355,7 +355,7 @@ describe('ResearchBotComponent', () => {
     expect(el.textContent).not.toMatch(/guaranteed live profit will/i);
   });
 
-  it('shows the hunt rule and still papers a directional name in chop', async () => {
+  it('shows a confirmed sleeve and still papers a directional name in chop', async () => {
     const { fixture, http, el, cmp } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
     fixture.detectChanges();
@@ -364,14 +364,16 @@ describe('ResearchBotComponent', () => {
       paper: {
         cashRs: 10_000_000,
         startRs: 10_000_000,
-        realizedRs: -616,
-        chargesRs: 788,
+        realizedRs: 420,
+        chargesRs: 12,
         positions: [],
         fills: [],
       },
       strategy: {
-        id: 'hunt-directional-chop',
-        rule: 'If the next hour is chop, skip call+put. Keep hunting a directional stock or option. Do not sit dump.',
+        id: 'confirmed-stock',
+        rule: 'Confirmed on paper: NSE stock longs (RELIANCE) paid ₹420 after brokerage (1 of 1 tests). Keep testing this sleeve.',
+        confirmed: { kind: 'stock', label: 'NSE stock longs', netRs: 420, wins: 1, trades: 1, bestName: 'RELIANCE' },
+        ruledOut: [{ kind: 'straddle', label: 'ATM straddles', netRs: -1120, trades: 2 }],
       },
       lab: {
         ranked: [],
@@ -380,7 +382,9 @@ describe('ResearchBotComponent', () => {
       },
     });
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="research-strategy-rule"]')?.textContent).toMatch(/sit dump/i);
+    expect(el.querySelector('[data-testid="research-confirmed"]')?.textContent).toMatch(/Confirmed/i);
+    expect(el.querySelector('[data-testid="research-confirmed"]')?.textContent).toMatch(/RELIANCE/);
+    expect(el.querySelector('[data-testid="research-ruled-out"]')?.textContent).toMatch(/ATM straddles/i);
     expect(el.querySelector('[data-testid="research-paper-tests"]')?.textContent).toMatch(/RELIANCE|NIFTY/i);
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);
     cmp['stop']();

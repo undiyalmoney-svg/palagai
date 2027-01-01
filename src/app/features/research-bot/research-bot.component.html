@@ -42,6 +42,20 @@
     </div>
     <p class="rb-pnl">₹{{ rupee(paper.profitRs()) }}</p>
     <p class="rb-pnl-label">Paper P&amp;L after brokerage</p>
+    @if (view()?.strategy?.confirmed; as c) {
+      <p class="rb-confirm" data-testid="research-confirmed" data-tone="up">
+        Confirmed: {{ c.label }}{{ c.bestName ? ' · ' + c.bestName : '' }} · ₹{{ rupee(c.netRs) }} ·
+        {{ c.wins }}/{{ c.trades }} tests
+      </p>
+    }
+    @if (view()?.strategy?.ruledOut?.length) {
+      <p class="rb-out" data-testid="research-ruled-out">
+        Ruled out:
+        @for (row of view()!.strategy!.ruledOut!; track row.kind; let last = $last) {
+          {{ row.label }} ₹{{ rupee(row.netRs) }}{{ last ? '' : ', ' }}
+        }
+      </p>
+    }
     <p class="rb-bits">
       {{ paper.tests().length }} open
       · cost ₹{{ rupee(paper.marginRs()) }}
@@ -126,7 +140,7 @@
         data-testid="research-ask-input"
         [ngModel]="draft()"
         (ngModelChange)="draft.set($event)"
-        placeholder="Paper P&amp;L? What did you find?"
+        placeholder="What paid after brokerage?"
         autocomplete="off"
       />
       <button type="submit" data-testid="research-ask-send" [disabled]="asking() || !draft().trim()">

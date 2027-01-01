@@ -78,6 +78,20 @@
   color: var(--pg-ink);
 }
 
+.rb-confirm {
+  margin: 0.55rem 0 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--pg-bull-deep, #0b7a44);
+}
+
+.rb-out {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: var(--pg-muted);
+}
+
 .rb-live[data-tone='up'] {
   background: var(--pg-bull-soft, #e8f8ef);
   border-color: #86efac;

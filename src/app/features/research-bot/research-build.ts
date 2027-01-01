@@ -101,7 +101,7 @@ export function digestFromView(view: ResearchView | null): ResearchDigest {
   if (best && best.id !== 'stand-down') {
     found.push(`Best idea: ${plainBest(best)}.`);
   } else {
-    found.push('Still hunting a directional name after brokerage. Do not sit dump.');
+    found.push('Still discovering. Paper-test, then confirm the sleeve that pays after brokerage.');
   }
   const topStraddle = (view.market?.straddles || [])[0] || null;
   const straddleBits = straddlePlain(topStraddle);
@@ -163,7 +163,7 @@ export function findingSummaryFromView(view: ResearchView, n: number): string {
 
 export function findingFromView(view: ResearchView, n: number, at = new Date().toISOString()): ResearchFinding {
   const best = view.best;
-  const title = best?.title || 'Hunting a directional name';
+  const title = best?.title || 'Discovering a sleeve';
   const score = Number(best?.score) || 0;
   const bothSides = best?.sleeve === 'Straddle' || best?.sleeve === 'Strangle' || best?.right === 'STRADDLE' || best?.right === 'STRANGLE';
   const paper = skipBothSidesInChop(view) && bothSides ? null : paperFromBest(best);
@@ -226,10 +226,14 @@ export function paperFromStock(row: ResearchMove | null | undefined): ResearchPa
   };
 }
 
-/** Chop skips both-sides. Keep hunting a directional name. Never sit dump. */
+/** Chop skips both-sides. Ruled-out sleeves stay skipped. Keep discovering. */
 export function skipBothSidesInChop(view: ResearchView | null): boolean {
   if (!view) return false;
   return view.lab?.marketMove?.side === 'chop' && !(view.lab.pass || []).length;
+}
+
+export function ruledOutKind(view: ResearchView | null, kind: string): boolean {
+  return (view?.strategy?.ruledOut || []).some((row) => row.kind === kind);
 }
 
 export function shouldPaperFromTape(view: ResearchView | null): boolean {
@@ -238,7 +242,7 @@ export function shouldPaperFromTape(view: ResearchView | null): boolean {
 
 export function paperTestsFromView(view: ResearchView | null): ResearchPaperIntent[] {
   if (!view) return [];
-  const skipBoth = skipBothSidesInChop(view);
+  const skipBoth = skipBothSidesInChop(view) || ruledOutKind(view, 'straddle') || ruledOutKind(view, 'strangle');
   const out: ResearchPaperIntent[] = [];
   if (!skipBoth) {
     const long = (view.market?.straddles || []).find((row) => row.kind !== 'short');
@@ -247,10 +251,11 @@ export function paperTestsFromView(view: ResearchView | null): ResearchPaperInte
   }
   const best = view.best;
   const bothSides = best?.sleeve === 'Straddle' || best?.sleeve === 'Strangle' || best?.right === 'STRADDLE' || best?.right === 'STRANGLE';
-  if (best && !bothSides) {
+  if (best && !bothSides && !ruledOutKind(view, 'option')) {
     const opt = paperFromBest(best);
     if (opt) out.push(opt);
   }
+  if (ruledOutKind(view, 'stock')) return out;
   const stockRow = (view.market?.nseUp || view.market?.nse || [])[0];
   const stock = paperFromStock(stockRow);
   if (stock && !out.some((t) => t.kind === 'stock' && t.symbol === stock.symbol)) {
