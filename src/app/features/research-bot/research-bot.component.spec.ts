@@ -384,9 +384,12 @@ describe('ResearchBotComponent', () => {
       },
     });
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="research-confirmed"]')?.textContent).toMatch(/Confirmed/i);
+    expect(el.querySelector('[data-testid="research-profitable"]')?.textContent).toMatch(/Profitable strategy/i);
     expect(el.querySelector('[data-testid="research-confirmed"]')?.textContent).toMatch(/RELIANCE/);
+    expect(el.querySelector('[data-testid="research-lost"]')?.textContent).toMatch(/Lost strategy/i);
     expect(el.querySelector('[data-testid="research-ruled-out"]')?.textContent).toMatch(/ATM straddles/i);
+    expect(el.querySelector('[data-testid="research-tested"]')?.textContent).toMatch(/Tested/i);
+    expect(el.querySelector('[data-testid="research-plans"]')?.textContent).toMatch(/Upcoming strategy plans/i);
     expect(el.querySelector('[data-testid="research-last"]')?.getAttribute('data-tone')).toBeNull();
     expect(el.querySelector('[data-testid="research-paper-tests"]')?.textContent).toMatch(/RELIANCE|NIFTY/i);
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);

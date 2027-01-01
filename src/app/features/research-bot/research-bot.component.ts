@@ -8,9 +8,13 @@ import {
   digestFromView,
   findingFromView,
   kindBadge,
+  lostRows,
   paperTestsFromView,
+  planRows,
+  profitableRows,
   quotesFromView,
   shouldPaperFromTape,
+  testedRows,
 } from './research-build';
 import {
   ResearchChatMessage,
@@ -71,6 +75,10 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
   ]);
   protected readonly grantChecked = signal(true);
   protected readonly digest = computed(() => digestFromView(this.view()));
+  protected readonly profitable = computed(() => profitableRows(this.view()));
+  protected readonly lost = computed(() => lostRows(this.view()));
+  protected readonly tested = computed(() => testedRows(this.view()));
+  protected readonly plans = computed(() => planRows(this.view()));
   protected readonly kindBadge = kindBadge;
   private readonly thread = viewChild<ElementRef<HTMLUListElement>>('thread');
 

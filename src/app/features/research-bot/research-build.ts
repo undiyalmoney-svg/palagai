@@ -4,8 +4,10 @@ import {
   ResearchLabIdea,
   ResearchMove,
   ResearchPaperIntent,
+  ResearchPlanRow,
   ResearchStraddle,
   ResearchStrategy,
+  ResearchTestedRow,
   ResearchView,
 } from './research-bot.models';
 
@@ -596,9 +598,69 @@ export function absorbBuilt(list: ResearchBuiltNote[], finding: ResearchFinding)
 }
 
 export function kindBadge(kind: string | null | undefined): string {
-  if (kind === 'straddle') return 'Call+Put';
-  if (kind === 'strangle') return 'OTM Call+Put';
+  if (kind === 'straddle' || kind === 'impulse-straddle') return 'Call+Put';
+  if (kind === 'strangle' || kind === 'impulse-strangle') return 'OTM Call+Put';
   if (kind === 'option') return 'Option';
   if (kind === 'stock') return 'Stock';
   return 'Idea';
+}
+
+function sleeveRow(
+  row: { kind?: string; label?: string; bestName?: string; netRs?: number; wins?: number; trades?: number } | null | undefined,
+  id: string,
+): ResearchTestedRow | null {
+  if (!row) return null;
+  return {
+    id,
+    title: [row.label || kindBadge(row.kind), row.bestName].filter(Boolean).join(' · '),
+    kind: row.kind,
+    trades: Number(row.trades) || 0,
+    wins: Number(row.wins) || 0,
+    netRs: Number(row.netRs) || 0,
+  };
+}
+
+export function profitableRows(view: ResearchView | null): ResearchTestedRow[] {
+  const hit = sleeveRow(view?.strategy?.confirmed, 'profitable');
+  return hit ? [hit] : [];
+}
+
+export function lostRows(view: ResearchView | null): ResearchTestedRow[] {
+  return (view?.strategy?.ruledOut || [])
+    .map((row, i) => sleeveRow(row, `lost-${row.kind || i}`))
+    .filter((row): row is ResearchTestedRow => !!row);
+}
+
+export function testedRows(view: ResearchView | null): ResearchTestedRow[] {
+  if (view?.tested?.length) return view.tested;
+  return (view?.lab?.ranked || [])
+    .filter((row) => Number(row.paperTrades) > 0)
+    .map((row) => ({
+      id: row.id,
+      title: row.title,
+      kind: row.kind,
+      trades: Number(row.paperTrades) || 0,
+      wins: Number(row.paperWins) || 0,
+      losses: Number(row.paperLosses) || 0,
+      netRs: Number(row.paperNetRs) || 0,
+      chargesRs: Number(row.paperChargesRs) || 0,
+    }));
+}
+
+export function planRows(view: ResearchView | null): ResearchPlanRow[] {
+  if (view?.plans?.length) return view.plans;
+  const seen = new Set(testedRows(view).map((row) => row.id));
+  return strategyCardsFromView(view)
+    .filter((card) => !card.chargesEat && !seen.has(card.id))
+    .slice(0, 12)
+    .map((card) => ({
+      id: card.id,
+      title: card.title,
+      kind: card.kind,
+      expectedNetRs: card.expectedNetRs ?? null,
+      chargesRs: card.chargesRs ?? null,
+      hourMovePct: card.hourMovePct ?? null,
+      hourSide: card.hourSide,
+      detail: card.detail,
+    }));
 }

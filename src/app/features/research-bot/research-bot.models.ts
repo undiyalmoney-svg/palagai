@@ -179,6 +179,7 @@ export interface ResearchLabIdea {
   paperWins?: number;
   paperLosses?: number;
   paperNetRs?: number;
+  paperChargesRs?: number;
 }
 
 export interface ResearchLab {
@@ -206,6 +207,28 @@ export interface ResearchPaperBookView {
   marginRs?: number;
 }
 
+export interface ResearchTestedRow {
+  id: string;
+  title: string;
+  kind?: string;
+  trades?: number;
+  wins?: number;
+  losses?: number;
+  netRs?: number;
+  chargesRs?: number;
+}
+
+export interface ResearchPlanRow {
+  id: string;
+  title: string;
+  kind?: string;
+  expectedNetRs?: number | null;
+  chargesRs?: number | null;
+  hourMovePct?: number | null;
+  hourSide?: string;
+  detail?: string;
+}
+
 export interface ResearchView {
   status?: string;
   paperOnly: boolean;
@@ -228,6 +251,8 @@ export interface ResearchView {
   dropletPlacing?: boolean;
   ticks?: number;
   lastMessage?: string | null;
+  tested?: ResearchTestedRow[];
+  plans?: ResearchPlanRow[];
   strategy?: {
     id?: string;
     rule?: string;
