@@ -6,7 +6,11 @@ import {
   paperFromBest,
   paperTestsFromView,
   shouldPaperFromTape,
+  lostRows,
+  planRows,
+  profitableRows,
   strategyCardsFromView,
+  testedRows,
 } from './research-build';
 import { ResearchView } from './research-bot.models';
 
@@ -290,5 +294,24 @@ describe('research-build', () => {
     expect(cards[1]?.chargesEat).toBe(true);
     expect(cards[1]?.intent).toBeNull();
     expect(cards[1]?.detail).toMatch(/charges eat this/i);
+  });
+
+  it('splits profitable, lost, tested and upcoming plans', () => {
+    const snap = {
+      ...view,
+      strategy: {
+        confirmed: { kind: 'strangle', label: 'OTM strangles', netRs: 773.43, wins: 5, trades: 9, bestName: 'AXISBANK' },
+        ruledOut: [{ kind: 'straddle', label: 'ATM straddles', netRs: -8997.5, trades: 2 }],
+      },
+      tested: [
+        { id: 'AXISBANK-strangle', title: 'AXISBANK', kind: 'strangle', trades: 9, wins: 5, netRs: 773.43 },
+        { id: 'RELIANCE-straddle', title: 'RELIANCE', kind: 'straddle', trades: 2, wins: 0, netRs: -1120 },
+      ],
+      plans: [{ id: 'TCS-stock', title: 'TCS', kind: 'stock', expectedNetRs: 210, hourSide: 'up' }],
+    } as unknown as ResearchView;
+    expect(profitableRows(snap)[0]?.title).toMatch(/AXISBANK/);
+    expect(lostRows(snap)[0]?.title).toMatch(/ATM straddles/);
+    expect(testedRows(snap).map((r) => r.title)).toEqual(['AXISBANK', 'RELIANCE']);
+    expect(planRows(snap)[0]?.title).toBe('TCS');
   });
 });

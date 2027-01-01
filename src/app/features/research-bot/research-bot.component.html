@@ -42,20 +42,6 @@
     </div>
     <p class="rb-pnl">₹{{ rupee(paper.profitRs()) }}</p>
     <p class="rb-pnl-label">Paper P&amp;L after brokerage</p>
-    @if (view()?.strategy?.confirmed; as c) {
-      <p class="rb-confirm" data-testid="research-confirmed" data-tone="up">
-        Confirmed: {{ c.label }}{{ c.bestName ? ' · ' + c.bestName : '' }} · ₹{{ rupee(c.netRs) }} ·
-        {{ c.wins }}/{{ c.trades }} tests
-      </p>
-    }
-    @if (view()?.strategy?.ruledOut?.length) {
-      <p class="rb-out" data-testid="research-ruled-out">
-        Ruled out:
-        @for (row of view()!.strategy!.ruledOut!; track row.kind; let last = $last) {
-          {{ row.label }} ₹{{ rupee(row.netRs) }}{{ last ? '' : ', ' }}
-        }
-      </p>
-    }
     <p class="rb-bits">
       {{ paper.tests().length }} open
       · cost ₹{{ rupee(paper.marginRs()) }}
@@ -93,6 +79,88 @@
       <a routerLink="/dashboard/angel">Open Angel</a>
     </p>
   }
+
+  <div class="rb-pair">
+    <section class="rb-card" data-testid="research-profitable">
+      <h2>Profitable strategy</h2>
+      @if (profitable().length) {
+        @for (row of profitable(); track row.id) {
+          <p class="rb-lead" data-testid="research-confirmed" data-tone="up">
+            {{ row.title }}
+          </p>
+          <p class="rb-bits">
+            ₹{{ rupee(row.netRs) }} after brokerage · {{ row.wins }}/{{ row.trades }} tests
+          </p>
+        }
+      } @else {
+        <p class="rb-empty">None yet. Paper a sleeve until it pays after brokerage.</p>
+      }
+    </section>
+    <section class="rb-card" data-testid="research-lost">
+      <h2>Lost strategy</h2>
+      @if (lost().length) {
+        <ul class="rb-list" data-testid="research-ruled-out">
+          @for (row of lost(); track row.id) {
+            <li>
+              <span>{{ row.title }}</span>
+              <b data-tone="down">₹{{ rupee(row.netRs) }}</b>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="rb-empty">None yet. A sleeve is lost after two red tests.</p>
+      }
+    </section>
+  </div>
+
+  <section class="rb-card" data-testid="research-tested">
+    <h2>Tested</h2>
+    @if (tested().length) {
+      <table class="rb-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Kind</th>
+            <th>Tests</th>
+            <th>Net</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of tested(); track row.id) {
+            <tr [attr.data-tone]="tone(row.netRs)">
+              <td>{{ row.title }}</td>
+              <td>{{ kindBadge(row.kind) }}</td>
+              <td>{{ row.wins }}/{{ row.trades }}</td>
+              <td>₹{{ rupee(row.netRs) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="rb-empty">No closed tests yet. Open names sit for one hour, then land here.</p>
+    }
+  </section>
+
+  <section class="rb-card" data-testid="research-plans">
+    <h2>Upcoming strategy plans</h2>
+    @if (plans().length) {
+      <ul class="rb-list">
+        @for (row of plans(); track row.id) {
+          <li>
+            <span>
+              {{ row.title }}
+              <small>{{ kindBadge(row.kind) }}{{ row.hourSide ? ' · 1h ' + row.hourSide : '' }}</small>
+            </span>
+            <b [attr.data-tone]="tone(row.expectedNetRs)">
+              {{ row.expectedNetRs == null ? 'next' : '₹' + rupee(row.expectedNetRs) }}
+            </b>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="rb-empty">Press Start — next paper plans show up from the tape.</p>
+    }
+  </section>
 
   <section class="rb-card" data-testid="research-paper-book">
     <h2>Open paper tests</h2>
