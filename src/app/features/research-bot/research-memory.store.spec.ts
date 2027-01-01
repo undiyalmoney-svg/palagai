@@ -33,14 +33,14 @@ describe('ResearchMemoryStore', () => {
     expect(store.built()[0].count).toBe(1);
     store.mark(finding.id, { approved: true });
     expect(store.findings()[0].approved).toBe(true);
-    expect(store.paperGranted()).toBe(false);
-    store.setPaperGranted(true);
     expect(store.paperGranted()).toBe(true);
+    store.setPaperGranted(false);
+    expect(store.paperGranted()).toBe(false);
     const again = new ResearchMemoryStore();
     again.hydrate();
-    expect(again.paperGranted()).toBe(true);
-    again.setPaperGranted(false);
     expect(again.paperGranted()).toBe(false);
+    again.setPaperGranted(true);
+    expect(again.paperGranted()).toBe(true);
   });
 
   it('persists a slim blob, not 80 full findings', () => {

@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { ResearchBuiltNote, ResearchFinding } from './research-bot.models';
 import { absorbBuilt } from './research-build';
 
-const KEY = 'palagai_research_memory_v1';
+const KEY = 'palagai_research_memory_v2';
 const FINDINGS_KEEP = 12;
 const BUILT_KEEP = 8;
 
@@ -13,7 +13,7 @@ interface Memory {
 }
 
 function empty(): Memory {
-  return { findings: [], built: [], paperGranted: false };
+  return { findings: [], built: [], paperGranted: true };
 }
 
 function load(): Memory {
@@ -25,7 +25,7 @@ function load(): Memory {
     return {
       findings: Array.isArray(parsed.findings) ? parsed.findings.slice(0, FINDINGS_KEEP) : [],
       built: Array.isArray(parsed.built) ? parsed.built.slice(0, BUILT_KEEP) : [],
-      paperGranted: parsed.paperGranted === true,
+      paperGranted: parsed.paperGranted !== false,
     };
   } catch {
     try {
@@ -75,7 +75,7 @@ function slimFinding(finding: ResearchFinding): ResearchFinding {
 export class ResearchMemoryStore {
   readonly findings = signal<ResearchFinding[]>([]);
   readonly built = signal<ResearchBuiltNote[]>([]);
-  readonly paperGranted = signal(false);
+  readonly paperGranted = signal(true);
 
   hydrate(): void {
     const mem = load();
