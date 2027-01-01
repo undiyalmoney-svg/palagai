@@ -242,6 +242,40 @@ describe('ResearchBotComponent', () => {
     await fixture.whenStable();
   });
 
+  it('shows a loss-day lesson from the red days of the locked pair', async () => {
+    const { fixture, http, el } = setup();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
+    fixture.detectChanges();
+    await flushStart(http, fixture, {
+      ...SAMPLE,
+      lastMessage: 'Loss-day lesson: 4 red days are the sample.',
+      lossLearner: {
+        redDays: 4,
+        redDates: ['2026-12-14', '2026-12-22', '2026-12-24', '2026-12-29'],
+        text: 'Loss-day lesson: 4 red days of after sellers entered, sell, 13:00–15:30 IST are the sample. On those days, after buyers entered, buy paid ₹400 after brokerage. Not a guaranteed live profit.',
+        lesson: { id: 'buy-buyer-entry-exit-3bar', label: 'after buyers entered, buy', netRs: 400, trades: 20, wins: 12 },
+        learned: { netRs: 900, days: 14, greenDays: 11, greenPct: 78.57, avgDayRs: 64 },
+      },
+      strategy: {
+        id: 'confirmed-sell',
+        rule: 'Loss-day lesson.',
+        lossLearner: {
+          redDays: 4,
+          text: 'Loss-day lesson: 4 red days of after sellers entered, sell, 13:00–15:30 IST are the sample. On those days, after buyers entered, buy paid ₹400 after brokerage. Not a guaranteed live profit.',
+          lesson: { netRs: 400 },
+          learned: { netRs: 900 },
+        },
+      },
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/Loss-day lesson/);
+    expect(el.querySelector('[data-testid="research-loss-learner"]')?.textContent).toMatch(/red days/);
+    el.querySelector<HTMLButtonElement>('[data-testid="research-stop"]')!.click();
+    fixture.detectChanges();
+    flushStop(http);
+    await fixture.whenStable();
+  });
+
   it('shows a daily profit maker from one entry and exit', async () => {
     const { fixture, http, el } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();

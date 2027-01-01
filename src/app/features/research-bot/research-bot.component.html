@@ -70,6 +70,15 @@
         {{ hist }}
       </p>
     }
+    @if (view()?.strategy?.lossLearner?.text || view()?.lossLearner?.text; as lesson) {
+      <p
+        class="rb-rule"
+        data-testid="research-loss-learner"
+        [attr.data-tone]="(view()?.strategy?.lossLearner?.learned?.netRs ?? view()?.lossLearner?.learned?.netRs ?? view()?.strategy?.lossLearner?.lesson?.netRs ?? view()?.lossLearner?.lesson?.netRs ?? 0) > 0 ? 'up' : 'down'"
+      >
+        {{ lesson }}
+      </p>
+    }
     @if (view()?.strategy?.dailyMaker?.text || view()?.dailyMaker?.text; as maker) {
       <p
         class="rb-rule"

@@ -229,6 +229,32 @@ export interface ResearchPlanRow {
   detail?: string;
 }
 
+export interface ResearchLossLearner {
+  redDates?: string[];
+  redDays?: number;
+  text?: string;
+  lesson?: {
+    id?: string;
+    label?: string;
+    netRs?: number;
+    trades?: number;
+    wins?: number;
+    days?: number;
+    greenDays?: number;
+    greenPct?: number;
+  } | null;
+  learned?: {
+    id?: string;
+    label?: string;
+    netRs?: number;
+    days?: number;
+    greenDays?: number;
+    greenPct?: number;
+    avgDayRs?: number;
+  } | null;
+  warn?: { id?: string; label?: string; caught?: number; of?: number } | null;
+}
+
 export interface ResearchView {
   status?: string;
   paperOnly: boolean;
@@ -304,7 +330,9 @@ export interface ResearchView {
       avgDayRs?: number;
       text?: string;
     } | null;
+    lossLearner?: ResearchLossLearner | null;
   } | null;
+  lossLearner?: ResearchLossLearner | null;
   dailyMaker?: {
     id?: string;
     label?: string;
