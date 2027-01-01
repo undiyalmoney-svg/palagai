@@ -221,6 +221,8 @@ describe('ResearchBotComponent', () => {
     expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/Running/);
     expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/#1/);
     expect(el.querySelector('[data-testid="research-last"]')?.textContent).toMatch(/Paper loss/);
+    expect(el.querySelector('[data-testid="research-last"]')?.getAttribute('data-tone')).toBeNull();
+    expect(el.querySelector('[data-testid="research-paper-stats"]')?.getAttribute('data-tone')).toBe('down');
     expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/fake money/i);
     expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Paper P/);
     expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/brokerage/i);
@@ -385,6 +387,7 @@ describe('ResearchBotComponent', () => {
     expect(el.querySelector('[data-testid="research-confirmed"]')?.textContent).toMatch(/Confirmed/i);
     expect(el.querySelector('[data-testid="research-confirmed"]')?.textContent).toMatch(/RELIANCE/);
     expect(el.querySelector('[data-testid="research-ruled-out"]')?.textContent).toMatch(/ATM straddles/i);
+    expect(el.querySelector('[data-testid="research-last"]')?.getAttribute('data-tone')).toBeNull();
     expect(el.querySelector('[data-testid="research-paper-tests"]')?.textContent).toMatch(/RELIANCE|NIFTY/i);
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);
     cmp['stop']();
