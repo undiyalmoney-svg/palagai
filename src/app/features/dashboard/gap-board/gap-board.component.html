@@ -30,6 +30,9 @@
 
   <p class="gb-tape" [attr.data-kind]="tape().kind" data-testid="gap-tape">
     {{ tapeLine() }}
+    @if (tape().kind === 'disconnected') {
+      <a routerLink="/dashboard/angel">Angel One credentials</a>
+    }
   </p>
 
   <section class="gb-indices" data-testid="gap-indices">

@@ -95,6 +95,11 @@
   font-size: 0.92rem;
 }
 
+.gb-tape a {
+  color: inherit;
+  font-weight: 700;
+}
+
 .gb-tape[data-kind='faded'],
 .gb-tape[data-kind='waiting'],
 .gb-tape[data-kind='disconnected'] {

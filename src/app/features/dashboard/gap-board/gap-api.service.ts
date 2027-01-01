@@ -81,11 +81,20 @@ export class GapApiService {
       this.view.set(next);
       this.note.set(next.message || '');
     } catch (err) {
-      const msg =
+      const body =
         err && typeof err === 'object' && 'error' in err
-          ? String((err as { error?: { message?: string } }).error?.message || '')
-          : '';
-      this.note.set(msg || (err instanceof Error ? err.message : 'Could not load gaps.'));
+          ? ((err as { error?: { message?: string; needTotp?: boolean; status?: number } }).error || {})
+          : {};
+      const status =
+        err && typeof err === 'object' && 'status' in err
+          ? Number((err as { status?: number }).status || 0)
+          : 0;
+      const msg = String(body.message || (err instanceof Error ? err.message : '') || 'Could not load gaps.');
+      const needTotp = !!body.needTotp || status === 401 || /totp|session expired/i.test(msg);
+      if (needTotp) {
+        this.view.set({ ...idle, needTotp: true, connected: false, message: msg });
+      }
+      this.note.set(msg);
     } finally {
       this.busy.set(false);
     }
