@@ -242,6 +242,35 @@ describe('ResearchBotComponent', () => {
     await fixture.whenStable();
   });
 
+  it('shows a loss calc from a missed mark, not a new prediction', async () => {
+    const { fixture, http, el } = setup();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
+    fixture.detectChanges();
+    await flushStart(http, fixture, {
+      ...SAMPLE,
+      lastMessage: 'Loss calc: 15 minutes was marked as 20 minutes.',
+      lossCalc: {
+        text: 'Loss calc: the red days are a mark, not a new entry. 15 minutes was scored as 20 minutes (one extra 5m bar). Not a prediction. Not a guaranteed live profit.',
+        missed: { id: 'hold20', label: '15 minutes was marked as 20 minutes', recovered: 3, netRs: 400 },
+      },
+      strategy: {
+        id: 'confirmed-sell',
+        rule: 'Loss calc.',
+        lossCalc: {
+          text: 'Loss calc: the red days are a mark, not a new entry. 15 minutes was scored as 20 minutes (one extra 5m bar). Not a prediction. Not a guaranteed live profit.',
+          missed: { id: 'hold20', netRs: 400 },
+        },
+      },
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/Loss calc/);
+    expect(el.querySelector('[data-testid="research-loss-calc"]')?.textContent).toMatch(/mark/);
+    el.querySelector<HTMLButtonElement>('[data-testid="research-stop"]')!.click();
+    fixture.detectChanges();
+    flushStop(http);
+    await fixture.whenStable();
+  });
+
   it('shows a loss-day lesson from the red days of the locked pair', async () => {
     const { fixture, http, el } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();

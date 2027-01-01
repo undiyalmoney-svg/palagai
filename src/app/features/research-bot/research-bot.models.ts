@@ -229,6 +229,19 @@ export interface ResearchPlanRow {
   detail?: string;
 }
 
+export interface ResearchLossCalc {
+  text?: string;
+  missed?: {
+    id?: string;
+    label?: string;
+    recovered?: number;
+    netRs?: number;
+    redDays?: number;
+    days?: number;
+  } | null;
+  marks?: { id?: string; label?: string; netRs?: number; redDays?: number; recovered?: number }[];
+}
+
 export interface ResearchLossLearner {
   redDates?: string[];
   redDays?: number;
@@ -331,8 +344,10 @@ export interface ResearchView {
       text?: string;
     } | null;
     lossLearner?: ResearchLossLearner | null;
+    lossCalc?: ResearchLossCalc | null;
   } | null;
   lossLearner?: ResearchLossLearner | null;
+  lossCalc?: ResearchLossCalc | null;
   dailyMaker?: {
     id?: string;
     label?: string;
