@@ -1,4 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
+import { optionRoundTripCharges } from '../../core/paper-desk/option-charges.util';
 import { RESEARCH_PAPER_START_RS, ResearchPaperStore } from './research-paper.store';
 
 describe('ResearchPaperStore', () => {
@@ -27,10 +28,13 @@ describe('ResearchPaperStore', () => {
     expect(store.book().cashRs).toBe(RESEARCH_PAPER_START_RS - 6500);
     store.setQuote('NIFTY01JAN2626200CE', 120);
     const sold = store.apply({ action: 'sell', query: 'NIFTY01JAN2626200CE', px: 120 });
-    expect(sold).toMatch(/realized ₹1,300/);
+    const charges = optionRoundTripCharges(100, 120, 65, 'NSE');
+    const net = 1300 - charges;
+    expect(sold).toMatch(/after charges/);
     expect(store.book().positions).toEqual([]);
-    expect(store.book().realizedRs).toBe(1300);
-    expect(store.book().cashRs).toBe(RESEARCH_PAPER_START_RS + 1300);
+    expect(store.book().realizedRs).toBeCloseTo(net, 6);
+    expect(store.book().cashRs).toBeCloseTo(RESEARCH_PAPER_START_RS + net, 6);
+    expect(net).toBeLessThan(1300);
   });
 
   it('paper-buys both ATM legs of a straddle', () => {
@@ -117,6 +121,25 @@ describe('ResearchPaperStore', () => {
     expect(store.marginRs()).toBe(250 * 82);
     expect(store.tests()[0]?.kind).toBe('straddle');
     expect(store.tests()[0]?.group).toBe(true);
-    expect(store.profitRs()).toBe(250 * (50 - 42) + 250 * (38 - 40));
+    const charges =
+      optionRoundTripCharges(42, 50, 250, 'NSE') + optionRoundTripCharges(40, 38, 250, 'NSE');
+    const gross = 250 * (50 - 42) + 250 * (38 - 40);
+    expect(store.tests()[0]?.pnlRs).toBeCloseTo(gross - charges, 6);
+    expect(store.profitRs()).toBeCloseTo(gross - charges, 6);
+    expect(store.tests()[0]?.detail).toMatch(/charges/);
+  });
+
+  it('a tiny option pop is a paper loss after brokerage', () => {
+    store.apply({
+      action: 'buy',
+      symbol: 'TINYCE',
+      kind: 'option',
+      qty: 250,
+      px: 20,
+      right: 'CE',
+    });
+    const sold = store.apply({ action: 'sell', query: 'TINYCE', px: 20.2 });
+    expect(store.book().realizedRs).toBeLessThan(0);
+    expect(sold).toMatch(/after charges/);
   });
 });

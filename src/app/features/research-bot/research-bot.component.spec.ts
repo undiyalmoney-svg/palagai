@@ -136,7 +136,7 @@ const SAMPLE = {
   breadth: { up: 32, down: 18, pct: 64 },
 };
 
-function setup() {
+function setup(status: { dropletPlacing?: boolean; liveTrading?: boolean; paperOnly?: boolean } = {}) {
   TestBed.configureTestingModule({
     imports: [ResearchBotComponent],
     providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -144,7 +144,42 @@ function setup() {
   const fixture = TestBed.createComponent(ResearchBotComponent);
   const http = TestBed.inject(HttpTestingController);
   fixture.detectChanges();
+  http.expectOne((r) => r.url.includes('/angel/research/status') && r.method === 'GET').flush({
+    paperOnly: true,
+    liveTrading: false,
+    dropletPlacing: false,
+    ...status,
+  });
+  fixture.detectChanges();
   return { fixture, http, el: fixture.nativeElement as HTMLElement, cmp: fixture.componentInstance };
+}
+
+async function flushStart(
+  http: HttpTestingController,
+  fixture: { whenStable: () => Promise<unknown> },
+  sample: object = SAMPLE,
+) {
+  http.expectOne((r) => r.url.includes('/angel/research/start') && r.method === 'POST').flush({
+    status: 'ok',
+    paperOnly: true,
+    liveTrading: false,
+    dropletPlacing: true,
+  });
+  await fixture.whenStable();
+  http
+    .expectOne(
+      (r) =>
+        r.url.includes('/angel/research') &&
+        r.method === 'GET' &&
+        !r.url.includes('/status') &&
+        !r.url.includes('/start'),
+    )
+    .flush(sample);
+}
+
+function flushStop(http: HttpTestingController) {
+  const req = http.expectOne((r) => r.url.includes('/angel/research/stop') && r.method === 'POST');
+  req.flush({ paperOnly: true, liveTrading: false, dropletPlacing: false });
 }
 
 describe('ResearchBotComponent', () => {
@@ -157,6 +192,8 @@ describe('ResearchBotComponent', () => {
     http.verify();
     expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/Stopped/);
     expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/Live trade is not allowed/);
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/Chrome/);
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/brokerage/);
     expect(el.querySelector('[data-testid="research-findings"]')).toBeNull();
     expect(el.querySelector('[data-testid="research-tab-research"]')?.textContent).toMatch(/Research/);
     expect(el.querySelector('[data-testid="research-tab-positions"]')?.textContent).toMatch(/Positions/);
@@ -170,9 +207,7 @@ describe('ResearchBotComponent', () => {
     const { fixture, http, el } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
     fixture.detectChanges();
-    const req = http.expectOne((r) => r.url.includes('/angel/research') && r.method === 'GET');
-    req.flush(SAMPLE);
-    await fixture.whenStable();
+    await flushStart(http, fixture);
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/Running · research #1/);
     expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/RELIANCE 1600/);
@@ -189,7 +224,16 @@ describe('ResearchBotComponent', () => {
     expect(el.querySelector('[data-testid="research-open"]')?.textContent).toMatch(/TATACONSUM JAN27 1100 PE/);
     el.querySelector<HTMLButtonElement>('[data-testid="research-stop"]')!.click();
     fixture.detectChanges();
+    flushStop(http);
+    await fixture.whenStable();
+    fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/Stopped/);
+    http.verify();
+  });
+
+  it('destroying the tab does not stop the droplet worker', () => {
+    const { fixture, http } = setup();
+    fixture.destroy();
     http.verify();
   });
 
@@ -205,8 +249,7 @@ describe('ResearchBotComponent', () => {
     const { fixture, http, el, cmp } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
     fixture.detectChanges();
-    http.expectOne((r) => r.url.includes('/angel/research') && r.method === 'GET').flush(SAMPLE);
-    await fixture.whenStable();
+    await flushStart(http, fixture);
     fixture.detectChanges();
     const pending = cmp['ask']('paper buy 1 lot nifty ce');
     fixture.detectChanges();
@@ -236,6 +279,7 @@ describe('ResearchBotComponent', () => {
     expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Amount used/);
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);
     cmp['stop']();
+    flushStop(http);
   });
 
   it('All paper test granted stays off until the checkbox is ticked', () => {
@@ -252,8 +296,7 @@ describe('ResearchBotComponent', () => {
     const { fixture, http, el, cmp } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
     fixture.detectChanges();
-    http.expectOne((r) => r.url.includes('/angel/research') && r.method === 'GET').flush(SAMPLE);
-    await fixture.whenStable();
+    await flushStart(http, fixture);
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-paper-book"]')).toBeNull();
     const check = el.querySelector<HTMLInputElement>('[data-testid="research-grant-check"]')!;
@@ -266,16 +309,62 @@ describe('ResearchBotComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-paper-book"]')?.textContent).toMatch(/straddle|NIFTY|RELIANCE/i);
     expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Amount used/);
-    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Profit/);
+    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Profit after charges/);
     expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/all paper tests granted/);
     expect(grant.disabled).toBe(true);
     expect(el.querySelector('[data-testid="research-findings"]')).toBeNull();
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);
     const next = cmp['tick']();
-    http.expectOne((r) => r.url.includes('/angel/research') && r.method === 'GET').flush(SAMPLE);
+    http
+      .expectOne((r) => r.url.includes('/angel/research') && r.method === 'GET' && !r.url.includes('/status'))
+      .flush(SAMPLE);
     await next;
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/paper tests granted/i);
     cmp['stop']();
+    flushStop(http);
+  });
+
+  it('shows 1h rank after charges when the droplet lab is present', async () => {
+    const { fixture, http, el } = setup();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
+    fixture.detectChanges();
+    await flushStart(http, fixture, {
+      ...SAMPLE,
+      dropletPlacing: true,
+      lab: {
+        ranked: [
+          {
+            id: 'reliance-straddle',
+            kind: 'straddle',
+            title: 'RELIANCE straddle',
+            under: 'RELIANCE',
+            long: true,
+            chargesEat: false,
+            expectedNetRs: 2100,
+            chargesRs: 190,
+            hourMovePct: 1.4,
+            hourSide: 'up',
+            amountRs: 20500,
+            paperWins: 2,
+            paperTrades: 3,
+            lotSize: 250,
+            ce: { symbol: 'RELIANCE02JAN261600CE', ltp: 42 },
+            pe: { symbol: 'RELIANCE02JAN261600PE', ltp: 40 },
+          },
+        ],
+        marketMove: { text: 'Next hour looks up (1.4% recent range, Nifty 0.92%).', side: 'up' },
+        closedTrades: 3,
+        profitableTrades: 2,
+        disclaimer: 'Paper rank after charges. Not a guaranteed live profit.',
+      },
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-hour-move"]')?.textContent).toMatch(/Next hour looks up/);
+    expect(el.querySelector('[data-testid="research-paper-count"]')?.textContent).toMatch(/2 of 3/);
+    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/Net after charges/);
+    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/RELIANCE straddle/);
+    expect(el.textContent).not.toMatch(/guaranteed live profit will/i);
   });
 });

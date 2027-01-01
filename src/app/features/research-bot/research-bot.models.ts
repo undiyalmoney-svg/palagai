@@ -86,6 +86,8 @@ export interface ResearchStraddle {
   under: string;
   label?: string;
   strike: number | null;
+  ceStrike?: number | null;
+  peStrike?: number | null;
   expiry?: string;
   lotSize?: number;
   spot?: number | null;
@@ -114,6 +116,7 @@ export interface ResearchMarket {
   commodities: ResearchMove[];
   options: ResearchOptionPack[];
   straddles?: ResearchStraddle[];
+  strangles?: ResearchStraddle[];
 }
 
 export interface ResearchStrategy {
@@ -138,6 +141,69 @@ export interface ResearchStrategy {
   peSymbol?: string;
   ce?: ResearchOptionLeg | null;
   pe?: ResearchOptionLeg | null;
+  ceStrike?: number | null;
+  peStrike?: number | null;
+}
+
+export type ResearchLabKind = 'straddle' | 'strangle' | 'impulse-straddle' | 'impulse-strangle';
+
+export interface ResearchLabIdea {
+  id: string;
+  kind: ResearchLabKind | string;
+  sleeve?: string;
+  title: string;
+  under?: string;
+  label?: string;
+  strike?: number | null;
+  ceStrike?: number | null;
+  peStrike?: number | null;
+  expiry?: string;
+  lotSize?: number;
+  combined?: number | null;
+  ce?: ResearchOptionLeg | null;
+  pe?: ResearchOptionLeg | null;
+  hourMovePct?: number | null;
+  hourSide?: string;
+  impulse?: boolean;
+  expectedGrossRs?: number;
+  chargesRs?: number;
+  expectedNetRs?: number;
+  chargesEat?: boolean;
+  amountRs?: number;
+  score?: number;
+  long?: boolean;
+  paperOnly?: boolean;
+  liveTrading?: boolean;
+  why?: string[];
+  paperTrades?: number;
+  paperWins?: number;
+  paperLosses?: number;
+  paperNetRs?: number;
+}
+
+export interface ResearchLab {
+  ranked: ResearchLabIdea[];
+  pass?: ResearchLabIdea[];
+  best?: ResearchLabIdea | null;
+  marketMove?: {
+    side?: string;
+    hourMovePct?: number | null;
+    niftyPct?: number | null;
+    text?: string;
+  } | null;
+  closedTrades?: number;
+  profitableTrades?: number;
+  disclaimer?: string;
+}
+
+export interface ResearchPaperBookView {
+  cashRs: number;
+  startRs?: number;
+  positions?: unknown[];
+  fills?: unknown[];
+  realizedRs?: number;
+  chargesRs?: number;
+  marginRs?: number;
 }
 
 export interface ResearchView {
@@ -157,6 +223,11 @@ export interface ResearchView {
   strategies?: ResearchStrategy[];
   best?: ResearchStrategy | null;
   breadth?: { up: number; down: number; pct: number };
+  lab?: ResearchLab | null;
+  paper?: ResearchPaperBookView | null;
+  dropletPlacing?: boolean;
+  ticks?: number;
+  lastMessage?: string | null;
 }
 
 export interface ResearchPaperIntent {
@@ -168,7 +239,8 @@ export interface ResearchPaperIntent {
   lots?: number;
   lotSize?: number;
   px?: number | null;
-  right?: 'CE' | 'PE' | 'STRADDLE';
+  right?: 'CE' | 'PE' | 'STRADDLE' | 'STRANGLE';
+  strategyId?: string;
   strike?: number;
   expiry?: string;
   under?: string;

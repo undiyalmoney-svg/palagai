@@ -107,6 +107,7 @@ describe('research-build', () => {
     const idle = digestFromView(null);
     expect(idle.looking).toMatch(/Press Start/);
     expect(idle.looking).toMatch(/straddles/);
+    expect(idle.looking).toMatch(/Chrome/);
     const live = digestFromView({
       ...view,
       market: {
@@ -129,7 +130,8 @@ describe('research-build', () => {
       },
       breadth: { up: 32, down: 18, pct: 64 },
     } as unknown as ResearchView);
-    expect(live.looking).toMatch(/Watching straddles, options and stocks/);
+    expect(live.looking).toMatch(/Watching straddles, strangles/);
+    expect(live.looking).toMatch(/charges/);
     expect(live.found.join(' ')).toMatch(/Best idea/);
     expect(live.found.join(' ')).toMatch(/Buy both sides on RELIANCE/);
     expect(live.straddleHeadline).toBe('Buy both sides on RELIANCE');
@@ -197,5 +199,59 @@ describe('research-build', () => {
     expect(option?.amountRs).toBe(65 * 118.5);
     expect(stock?.group).toBe(false);
     expect(stock?.amountRs).toBe(1600);
+  });
+
+  it('ranks lab ideas after charges and skips ones brokerage would eat', () => {
+    const cards = strategyCardsFromView({
+      ...view,
+      lab: {
+        ranked: [
+          {
+            id: 'reliance-straddle',
+            kind: 'impulse-straddle',
+            title: '5m impulse + RELIANCE straddle',
+            under: 'RELIANCE',
+            long: true,
+            chargesEat: false,
+            expectedNetRs: 4200,
+            chargesRs: 180,
+            hourMovePct: 1.8,
+            hourSide: 'up',
+            amountRs: 20500,
+            paperWins: 3,
+            paperTrades: 5,
+            lotSize: 250,
+            ce: { symbol: 'RCE', ltp: 42 },
+            pe: { symbol: 'RPE', ltp: 40 },
+          },
+          {
+            id: 'tcs-strangle',
+            kind: 'strangle',
+            title: 'TCS strangle',
+            under: 'TCS',
+            long: true,
+            chargesEat: true,
+            expectedNetRs: -90,
+            chargesRs: 160,
+            amountRs: 8000,
+            ce: { symbol: 'TCE', ltp: 12 },
+            pe: { symbol: 'TPE', ltp: 11 },
+          },
+        ],
+        marketMove: { text: 'Next hour looks up (1.8% recent range, Nifty 0.92%).', side: 'up' },
+        closedTrades: 5,
+        profitableTrades: 3,
+        disclaimer: 'Paper rank after charges. Not a guaranteed live profit.',
+      },
+    } as unknown as ResearchView);
+    expect(cards[0]?.kind).toBe('straddle');
+    expect(cards[0]?.detail).toMatch(/5m mix/);
+    expect(cards[0]?.detail).toMatch(/charges/);
+    expect(cards[0]?.detail).toMatch(/3\/5 profitable/);
+    expect(cards[0]?.intent?.action).toBe('straddle');
+    expect(cards[1]?.kind).toBe('strangle');
+    expect(cards[1]?.chargesEat).toBe(true);
+    expect(cards[1]?.intent).toBeNull();
+    expect(cards[1]?.detail).toMatch(/charges eat this/i);
   });
 });
