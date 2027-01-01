@@ -248,7 +248,7 @@ describe('ResearchBotComponent', () => {
     fixture.detectChanges();
     await flushStart(http, fixture, {
       ...SAMPLE,
-      lastMessage: '₹10,000 book: after buyers got trapped, sell, exit at the opposite open.',
+      lastMessage: '₹10,000 book: after buyers entered on a strong impulse, buy, exit at the opposite open.',
       tenK: {
         capitalRs: 10_000,
         endRs: 10_420,
@@ -256,7 +256,7 @@ describe('ResearchBotComponent', () => {
         trades: 8,
         wins: 5,
         names: ['RELIANCE', 'TCS'],
-        text: '₹10,000 book: after buyers got trapped, sell, exit at the opposite open. RELIANCE, TCS. 4 of 5 days green · net ₹420 · end ₹10420. One stock at a time. Not a guaranteed live profit.',
+        text: '₹10,000 book: after buyers entered on a strong impulse, buy, exit at the opposite open. RELIANCE, TCS. 4 of 5 days green · net ₹420 · end ₹10420. One stock at a time. Not a guaranteed live profit.',
         dayRows: [
           { date: '2026-12-29', netRs: 120, green: true, names: ['RELIANCE'] },
           { date: '2026-12-30', netRs: -40, green: false, names: ['TCS'] },
@@ -270,7 +270,7 @@ describe('ResearchBotComponent', () => {
           capitalRs: 10_000,
           endRs: 10_420,
           netRs: 420,
-          text: '₹10,000 book: after buyers got trapped, sell, exit at the opposite open. RELIANCE, TCS. 4 of 5 days green · net ₹420 · end ₹10420. One stock at a time. Not a guaranteed live profit.',
+          text: '₹10,000 book: after buyers entered on a strong impulse, buy, exit at the opposite open. RELIANCE, TCS. 4 of 5 days green · net ₹420 · end ₹10420. One stock at a time. Not a guaranteed live profit.',
           dayRows: [
             { date: '2026-12-29', netRs: 120, green: true, names: ['RELIANCE'] },
             { date: '2026-12-30', netRs: -40, green: false, names: ['TCS'] },
