@@ -130,6 +130,29 @@
 
   <p class="nd-note">{{ desk.note() }} · {{ profiles.selected().label }} · {{ desk.capitalLabel() }}</p>
 
+  <div class="nd-ticket" data-testid="nifty-ticket">
+    <article class="nd-kpi" data-testid="nifty-ticket-trend">
+      <span>Trend</span>
+      <strong>{{ ticket().trend }}</strong>
+      <small>{{ ticket().live ? 'Live' : 'Paper' }} · {{ ticket().status }}</small>
+    </article>
+    <article class="nd-kpi" data-testid="nifty-ticket-instrument">
+      <span>Selected instrument</span>
+      <strong>{{ ticket().instrument }}</strong>
+      <small>{{ ticket().side }}</small>
+    </article>
+    <article class="nd-kpi" data-testid="nifty-ticket-entry">
+      <span>Entry</span>
+      <strong>{{ ticket().entryLabel }}</strong>
+      <small>{{ ticket().entryPx != null ? (desk.config().entry === 'A' ? '10:35 Top 10' : 'VWAP filter') : 'Selected entry rule' }}</small>
+    </article>
+    <article class="nd-kpi" data-testid="nifty-ticket-exit">
+      <span>Exit</span>
+      <strong>{{ ticket().exitLabel }}</strong>
+      <small>{{ desk.selectedExit().hint }}</small>
+    </article>
+  </div>
+
   <div class="nd-kpis">
     @for (kpi of kpis(); track kpi.label) {
       <article class="nd-kpi">
@@ -159,12 +182,12 @@
     <article class="nd-card">
       <h2>Entry analysis</h2>
       <ul class="nd-list">
-        <li>Direction: pending 10:35 IST</li>
-        <li>Top 10 NIFTY 50: not scored yet</li>
+        <li>Trend: {{ ticket().trend }}</li>
+        <li>Selected instrument: {{ ticket().instrument }}</li>
+        <li>Entry: {{ ticket().entryLabel }}</li>
+        <li>Exit: {{ ticket().exitLabel }}</li>
         <li>Entry variant: {{ desk.config().entry === 'A' ? 'Existing 10:35' : 'VWAP-filtered' }}</li>
-        <li>VWAP confirm: not wired (skip vs wait is still open)</li>
-        <li>Option: delta 0.55–0.60 · skip same-day expiry</li>
-        <li>BUY CE / BUY PE / NO TRADE: —</li>
+        <li>BUY CE / BUY PE / NO TRADE: {{ ticket().open || ticket().entryPx != null ? ticket().side : '—' }}</li>
       </ul>
     </article>
 
@@ -189,14 +212,28 @@
     <article class="nd-card nd-pos">
       <div class="nd-pos-head">
         <h2>Current position</h2>
-        <span class="nd-badge">No position</span>
+        <span class="nd-badge">{{ ticket().status }}</span>
       </div>
-      <p class="nd-muted">Signal price, intended entry, and broker fill stay separate when the engine is live.</p>
+      <p class="nd-muted">
+        Selected instrument, entry premium, and exit (open SL/TP or last fill) for Paper and Live.
+      </p>
       <dl class="nd-dl">
-        <div><dt>Instrument</dt><dd>—</dd></div>
-        <div><dt>Fill</dt><dd>—</dd></div>
-        <div><dt>Mark</dt><dd>—</dd></div>
-        <div><dt>P&L</dt><dd>—</dd></div>
+        <div><dt>Instrument</dt><dd>{{ ticket().instrument }}</dd></div>
+        <div><dt>Entry</dt><dd>{{ ticket().entryLabel }}</dd></div>
+        <div><dt>Exit</dt><dd>{{ ticket().exitLabel }}</dd></div>
+        <div>
+          <dt>Mark / P&amp;L</dt>
+          <dd>
+            @if (ticket().mark != null) {
+              ₹{{ ticket().mark | number: '1.2-2' }}
+              @if (ticket().pnl != null) {
+                · ₹{{ ticket().pnl | number: '1.0-0' }}
+              }
+            } @else {
+              —
+            }
+          </dd>
+        </div>
       </dl>
     </article>
   </div>
@@ -238,6 +275,12 @@
 
   <article class="nd-card">
     <h2>Trade history</h2>
-    <p class="nd-muted">Empty until the first paper session records a fill. Times will be IST.</p>
+    @if (ticket().entryPx != null) {
+      <p class="nd-muted">
+        Last ticket {{ ticket().instrument }} · in {{ ticket().entryLabel }} · out {{ ticket().exitLabel }}
+      </p>
+    } @else {
+      <p class="nd-muted">Empty until the first paper or live fill. Times are IST.</p>
+    }
   </article>
 </section>
