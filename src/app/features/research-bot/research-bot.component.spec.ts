@@ -355,7 +355,7 @@ describe('ResearchBotComponent', () => {
     expect(el.textContent).not.toMatch(/guaranteed live profit will/i);
   });
 
-  it('shows the stand-down rule and does not spray paper tests in chop', async () => {
+  it('shows the hunt rule and still papers a directional name in chop', async () => {
     const { fixture, http, el, cmp } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
     fixture.detectChanges();
@@ -370,8 +370,8 @@ describe('ResearchBotComponent', () => {
         fills: [],
       },
       strategy: {
-        id: 'stand-down-chop',
-        rule: 'If the next hour is chop and call+put ideas lose after brokerage, stand down.',
+        id: 'hunt-directional-chop',
+        rule: 'If the next hour is chop, skip call+put. Keep hunting a directional stock or option. Do not sit dump.',
       },
       lab: {
         ranked: [],
@@ -380,8 +380,8 @@ describe('ResearchBotComponent', () => {
       },
     });
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="research-strategy-rule"]')?.textContent).toMatch(/stand down/i);
-    expect(el.querySelector('[data-testid="research-paper-tests"]')).toBeNull();
+    expect(el.querySelector('[data-testid="research-strategy-rule"]')?.textContent).toMatch(/sit dump/i);
+    expect(el.querySelector('[data-testid="research-paper-tests"]')?.textContent).toMatch(/RELIANCE|NIFTY/i);
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);
     cmp['stop']();
     flushStop(http);

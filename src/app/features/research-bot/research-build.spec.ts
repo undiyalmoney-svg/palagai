@@ -140,30 +140,40 @@ describe('research-build', () => {
     expect(live.straddleBody).toMatch(/1600 put/);
   });
 
-  it('does not paper from tape in chop after the stand-down rule', () => {
+  it('skips both-sides in chop and still hunts a directional stock', () => {
     expect(
       shouldPaperFromTape({
         ...view,
-        strategy: { id: 'stand-down-chop', rule: 'stand down' },
+        strategy: { id: 'hunt-directional-chop', rule: 'hunt' },
         lab: { ranked: [], pass: [], marketMove: { side: 'chop' } },
       } as unknown as ResearchView),
-    ).toBe(false);
-    expect(
-      paperTestsFromView({
-        ...view,
-        strategy: { id: 'stand-down-chop' },
-        lab: { ranked: [], pass: [], marketMove: { side: 'chop' } },
-        market: {
-          indices: [],
-          nse: [{ symbol: 'RELIANCE', label: 'RELIANCE', last: 1600, changePct: 0.1 }],
-          nseUp: [],
-          bse: [],
-          commodities: [],
-          options: [],
-          straddles: [],
-        },
-      } as unknown as ResearchView),
-    ).toEqual([]);
+    ).toBe(true);
+    const tests = paperTestsFromView({
+      ...view,
+      strategy: { id: 'hunt-directional-chop' },
+      lab: { ranked: [], pass: [], marketMove: { side: 'chop' } },
+      market: {
+        indices: [],
+        nse: [{ symbol: 'RELIANCE', label: 'RELIANCE', last: 1600, changePct: 1.2 }],
+        nseUp: [{ symbol: 'RELIANCE', label: 'RELIANCE', last: 1600, changePct: 1.2 }],
+        bse: [],
+        commodities: [],
+        options: [],
+        straddles: [
+          {
+            under: 'RELIANCE',
+            label: 'RELIANCE',
+            strike: 1600,
+            kind: 'long',
+            ce: { symbol: 'RCE', ltp: 42 },
+            pe: { symbol: 'RPE', ltp: 40 },
+            lotSize: 250,
+          },
+        ],
+      },
+    } as unknown as ResearchView);
+    expect(tests.some((t) => t.kind === 'stock' && t.symbol === 'RELIANCE')).toBe(true);
+    expect(tests.some((t) => t.right === 'STRADDLE' || t.legs?.length === 2)).toBe(false);
   });
 
   it('builds paper tests for a long straddle, an option, and a stock', () => {

@@ -101,7 +101,7 @@ export function digestFromView(view: ResearchView | null): ResearchDigest {
   if (best && best.id !== 'stand-down') {
     found.push(`Best idea: ${plainBest(best)}.`);
   } else {
-    found.push('No clean setup this pass. I am still watching the tape.');
+    found.push('Still hunting a directional name after brokerage. Do not sit dump.');
   }
   const topStraddle = (view.market?.straddles || [])[0] || null;
   const straddleBits = straddlePlain(topStraddle);
@@ -163,9 +163,10 @@ export function findingSummaryFromView(view: ResearchView, n: number): string {
 
 export function findingFromView(view: ResearchView, n: number, at = new Date().toISOString()): ResearchFinding {
   const best = view.best;
-  const title = best?.title || 'No clean setup';
+  const title = best?.title || 'Hunting a directional name';
   const score = Number(best?.score) || 0;
-  const paper = paperFromBest(best);
+  const bothSides = best?.sleeve === 'Straddle' || best?.sleeve === 'Strangle' || best?.right === 'STRADDLE' || best?.right === 'STRANGLE';
+  const paper = skipBothSidesInChop(view) && bothSides ? null : paperFromBest(best);
   return {
     id: `r${n}-${at}`,
     n,
@@ -212,7 +213,8 @@ export function paperFromStock(row: ResearchMove | null | undefined): ResearchPa
     .toUpperCase()
     .trim();
   const px = Number(row.last);
-  if (!symbol || !(px > 0)) return null;
+  const move = Number(row.changePct) || Number(row.gapPct) || 0;
+  if (!symbol || !(px > 0) || move < 0.3) return null;
   return {
     action: 'buy',
     symbol,
@@ -224,22 +226,28 @@ export function paperFromStock(row: ResearchMove | null | undefined): ResearchPa
   };
 }
 
-export function shouldPaperFromTape(view: ResearchView | null): boolean {
+/** Chop skips both-sides. Keep hunting a directional name. Never sit dump. */
+export function skipBothSidesInChop(view: ResearchView | null): boolean {
   if (!view) return false;
-  if (view.strategy?.id === 'stand-down-chop') return false;
-  const lab = view.lab;
-  if (lab?.marketMove?.side === 'chop' && !(lab.pass || []).length) return false;
-  return true;
+  return view.lab?.marketMove?.side === 'chop' && !(view.lab.pass || []).length;
+}
+
+export function shouldPaperFromTape(view: ResearchView | null): boolean {
+  return !!view;
 }
 
 export function paperTestsFromView(view: ResearchView | null): ResearchPaperIntent[] {
-  if (!view || !shouldPaperFromTape(view)) return [];
+  if (!view) return [];
+  const skipBoth = skipBothSidesInChop(view);
   const out: ResearchPaperIntent[] = [];
-  const long = (view.market?.straddles || []).find((row) => row.kind !== 'short');
-  const straddle = paperFromStraddle(long || null);
-  if (straddle) out.push(straddle);
+  if (!skipBoth) {
+    const long = (view.market?.straddles || []).find((row) => row.kind !== 'short');
+    const straddle = paperFromStraddle(long || null);
+    if (straddle) out.push(straddle);
+  }
   const best = view.best;
-  if (best && best.sleeve !== 'Straddle' && best.right !== 'STRADDLE') {
+  const bothSides = best?.sleeve === 'Straddle' || best?.sleeve === 'Strangle' || best?.right === 'STRADDLE' || best?.right === 'STRANGLE';
+  if (best && !bothSides) {
     const opt = paperFromBest(best);
     if (opt) out.push(opt);
   }
