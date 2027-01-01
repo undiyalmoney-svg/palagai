@@ -66,7 +66,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
   protected readonly messages = signal<ResearchChatMessage[]>([
     {
       role: 'bot',
-      text: 'Press Start. I discover a sleeve, paper-test it, and confirm which one pays after brokerage. Fake money. Live trade is not allowed.',
+      text: 'Press Start. I analyze every second, paper-test every name, and confirm which sleeve pays after brokerage. Fake money. Live trade is not allowed.',
     },
   ]);
   protected readonly grantChecked = signal(true);

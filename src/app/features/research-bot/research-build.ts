@@ -9,7 +9,7 @@ import {
   ResearchView,
 } from './research-bot.models';
 
-export const RESEARCH_TICK_MS = 30_000;
+export const RESEARCH_TICK_MS = 1_000;
 
 export interface ResearchDigest {
   looking: string;
@@ -256,9 +256,11 @@ export function paperTestsFromView(view: ResearchView | null): ResearchPaperInte
     if (opt) out.push(opt);
   }
   if (ruledOutKind(view, 'stock')) return out;
-  const stockRow = (view.market?.nseUp || view.market?.nse || [])[0];
-  const stock = paperFromStock(stockRow);
-  if (stock && !out.some((t) => t.kind === 'stock' && t.symbol === stock.symbol)) {
+  const seen = new Set(out.filter((t) => t.kind === 'stock').map((t) => t.symbol));
+  for (const row of [...(view.market?.nseUp || []), ...(view.market?.nse || [])]) {
+    const stock = paperFromStock(row);
+    if (!stock || seen.has(stock.symbol)) continue;
+    seen.add(stock.symbol);
     out.push(stock);
   }
   return out;
