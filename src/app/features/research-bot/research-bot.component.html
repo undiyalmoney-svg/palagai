@@ -81,7 +81,7 @@
     <p class="rb-now" data-tone="down">{{ error() }}</p>
   }
   @if (view()?.lastMessage; as last) {
-    <p class="rb-now" [attr.data-tone]="tone(paper.profitRs())" data-testid="research-last">
+    <p class="rb-now" data-testid="research-last">
       {{ last }}
     </p>
   } @else {

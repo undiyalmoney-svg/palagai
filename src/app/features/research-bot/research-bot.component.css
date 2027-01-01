@@ -42,12 +42,12 @@
   width: 0.55rem;
   height: 0.55rem;
   border-radius: 50%;
-  background: #94a3b8;
+  background: var(--pg-muted);
 }
 
 .rb-dot.on {
-  background: #16a34a;
-  box-shadow: 0 0 0 4px #dcfce7;
+  background: var(--pg-bull);
+  box-shadow: 0 0 0 4px var(--pg-bull-glow);
 }
 
 .rb-pnl {
@@ -83,7 +83,7 @@
   font-size: 1.02rem;
   font-weight: 800;
   line-height: 1.3;
-  color: var(--pg-bull-deep, #0b7a44);
+  color: var(--pg-bull);
 }
 
 .rb-out {
@@ -92,22 +92,12 @@
   color: var(--pg-muted);
 }
 
-.rb-live[data-tone='up'] {
-  background: var(--pg-bull-soft, #e8f8ef);
-  border-color: #86efac;
-}
-
 .rb-live[data-tone='up'] .rb-pnl {
-  color: var(--pg-bull-deep, #0b7a44);
-}
-
-.rb-live[data-tone='down'] {
-  background: #fff1f2;
-  border-color: #fda4af;
+  color: var(--pg-bull);
 }
 
 .rb-live[data-tone='down'] .rb-pnl {
-  color: #be123c;
+  color: var(--pg-bear);
 }
 
 .rb-controls {
@@ -133,15 +123,15 @@
 }
 
 .rb-start {
-  background: #16a34a;
+  background: var(--pg-bull);
 }
 
 .rb-stop {
-  background: #e11d48;
+  background: var(--pg-bear);
 }
 
 .rb-grant {
-  background: #2563eb;
+  background: var(--pg-info);
 }
 
 .rb-grant-check {
@@ -174,15 +164,11 @@
 }
 
 .rb-now[data-tone='down'] {
-  background: #fff1f2;
-  border-color: #fda4af;
-  color: #9f1239;
+  color: var(--pg-bear);
 }
 
 .rb-now[data-tone='up'] {
-  background: var(--pg-bull-soft, #e8f8ef);
-  border-color: #86efac;
-  color: #14532d;
+  color: var(--pg-bull);
 }
 
 .rb-card {
@@ -237,12 +223,12 @@
 }
 
 .rb-table tr[data-tone='up'] td:last-child {
-  color: #16a34a;
+  color: var(--pg-bull);
   font-weight: 700;
 }
 
 .rb-table tr[data-tone='down'] td:last-child {
-  color: #e11d48;
+  color: var(--pg-bear);
   font-weight: 700;
 }
 
@@ -259,16 +245,16 @@
 .rb-thread li {
   padding: 0.55rem 0.7rem;
   border-radius: 10px;
-  background: var(--pg-bg-muted, #f1f5f9);
+  background: var(--pg-bg-muted);
 }
 
 .rb-thread li[data-role='user'] {
-  background: #e2e8f0;
+  background: var(--pg-bg-elevated);
+  border: 1px solid var(--pg-line);
 }
 
 .rb-thread li[data-live='ban'] {
-  background: #ffe4e6;
-  color: #9f1239;
+  color: var(--pg-bear);
 }
 
 .rb-thread b {
@@ -295,14 +281,14 @@
   min-height: 42px;
   border-radius: 10px;
   border: 1px solid var(--pg-line);
-  background: #fff;
-  color: inherit;
+  background: var(--pg-bg-muted);
+  color: var(--pg-ink);
   padding: 0 0.75rem;
   font: inherit;
 }
 
 .rb-ask button {
-  background: #2563eb;
+  background: var(--pg-info);
 }
 
 .sr {
