@@ -70,6 +70,15 @@
         {{ hist }}
       </p>
     }
+    @if (view()?.strategy?.dailyMaker?.text || view()?.dailyMaker?.text; as maker) {
+      <p
+        class="rb-rule"
+        data-testid="research-daily-maker"
+        [attr.data-tone]="(view()?.strategy?.dailyMaker?.netRs ?? view()?.dailyMaker?.netRs ?? 0) > 0 ? 'up' : 'down'"
+      >
+        {{ maker }}
+      </p>
+    }
     @if (view()?.strategy?.tapeFinding?.text || view()?.tapeFinding?.text; as find) {
       <p
         class="rb-rule"

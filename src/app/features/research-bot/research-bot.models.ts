@@ -291,6 +291,32 @@ export interface ResearchView {
       winPct?: number;
       text?: string;
     } | null;
+    dailyMaker?: {
+      id?: string;
+      label?: string;
+      days?: number;
+      greenDays?: number;
+      greenPct?: number;
+      netRs?: number;
+      trades?: number;
+      wins?: number;
+      winPct?: number;
+      avgDayRs?: number;
+      text?: string;
+    } | null;
+  } | null;
+  dailyMaker?: {
+    id?: string;
+    label?: string;
+    days?: number;
+    greenDays?: number;
+    greenPct?: number;
+    netRs?: number;
+    trades?: number;
+    wins?: number;
+    winPct?: number;
+    avgDayRs?: number;
+    text?: string;
   } | null;
   tapeFinding?: {
     id?: string;
