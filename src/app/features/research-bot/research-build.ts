@@ -87,7 +87,7 @@ export function digestFromView(view: ResearchView | null): ResearchDigest {
   if (!view) {
     return {
       looking:
-        'Press Start. I keep researching on the droplet if Chrome closes. I rank straddles and strangles after brokerage — a small gross win can still be a loss.',
+        'Press Start. I keep researching on the droplet if Chrome closes. I paper-test stocks, options, straddles and strangles after brokerage — a small gross win can still be a loss.',
       found: ['Nothing yet. I have not started researching.'],
       straddle: null,
       straddleHeadline: 'No straddle pick yet',
@@ -95,7 +95,7 @@ export function digestFromView(view: ResearchView | null): ResearchDigest {
     };
   }
   const looking =
-    'Watching straddles, strangles and 5m mixes on live Angel tape. Rank is after Zerodha-style F&O charges. Closing Chrome does not stop the droplet. Live trade is not allowed.';
+    'Watching stocks, options, straddles and strangles on live Angel tape. Rank is after Zerodha-style F&O charges. Closing Chrome does not stop the droplet. Live trade is not allowed.';
   const found: string[] = [];
   const best = view.best;
   if (best && best.id !== 'stand-down') {

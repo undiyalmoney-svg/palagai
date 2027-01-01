@@ -271,7 +271,7 @@ describe('ResearchBotComponent', () => {
     await pending;
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/will not paper or live-trade on my own/i);
-    expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/paper-test a straddle/i);
+    expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/paper-test a stock, option or straddle/i);
     expect(el.querySelector('[data-testid="research-paper-book"]')).toBeNull();
     el.querySelector<HTMLButtonElement>('[data-testid="research-paper-option"]')!.click();
     fixture.detectChanges();
