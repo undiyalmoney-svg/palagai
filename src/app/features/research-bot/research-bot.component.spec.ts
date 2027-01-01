@@ -245,7 +245,7 @@ describe('ResearchBotComponent', () => {
     expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/Live trade is not allowed/);
   });
 
-  it('does not paper-trade from chat; Approve is required', async () => {
+  it('papers from chat when paper trade is fully granted', async () => {
     const { fixture, http, el, cmp } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
     fixture.detectChanges();
@@ -270,11 +270,8 @@ describe('ResearchBotComponent', () => {
     });
     await pending;
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/will not paper or live-trade on my own/i);
-    expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/paper-test a stock, option or straddle/i);
-    expect(el.querySelector('[data-testid="research-paper-book"]')).toBeNull();
-    el.querySelector<HTMLButtonElement>('[data-testid="research-paper-option"]')!.click();
-    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/Paper option buy/i);
+    expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/Paper bought/i);
     expect(el.querySelector('[data-testid="research-paper-book"]')?.textContent).toMatch(/NIFTY 26200 CE|NIFTY01JAN2626200CE|26200/);
     expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Amount used/);
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);
@@ -282,45 +279,29 @@ describe('ResearchBotComponent', () => {
     flushStop(http);
   });
 
-  it('All paper test granted stays off until the checkbox is ticked', () => {
+  it('paper trade is fully granted until the checkbox is unchecked', () => {
     const { el } = setup();
     const grant = el.querySelector<HTMLButtonElement>('[data-testid="research-grant-all"]')!;
     const check = el.querySelector<HTMLInputElement>('[data-testid="research-grant-check"]')!;
+    expect(check.checked).toBe(true);
     expect(grant.disabled).toBe(true);
-    expect(check.checked).toBe(false);
-    expect(el.textContent).toMatch(/Grant all paper tests/);
-    expect(el.querySelector('[data-testid="research-grant-all"]')?.textContent).toMatch(/Grant/);
+    expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/all paper tests granted/);
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/paper trade is fully granted/i);
   });
 
-  it('checkbox plus All paper test granted papers every pending finding and later ticks', async () => {
+  it('Start papers tape picks without clicking Grant', async () => {
     const { fixture, http, el, cmp } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
     fixture.detectChanges();
     await flushStart(http, fixture);
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="research-paper-book"]')).toBeNull();
-    const check = el.querySelector<HTMLInputElement>('[data-testid="research-grant-check"]')!;
-    check.checked = true;
-    check.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    const grant = el.querySelector<HTMLButtonElement>('[data-testid="research-grant-all"]')!;
-    expect(grant.disabled).toBe(false);
-    grant.click();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-tab-positions"]')!.click();
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-paper-book"]')?.textContent).toMatch(/straddle|NIFTY|RELIANCE/i);
     expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Amount used/);
     expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Profit after charges/);
     expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/all paper tests granted/);
-    expect(grant.disabled).toBe(true);
-    expect(el.querySelector('[data-testid="research-findings"]')).toBeNull();
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);
-    const next = cmp['tick']();
-    http
-      .expectOne((r) => r.url.includes('/angel/research') && r.method === 'GET' && !r.url.includes('/status'))
-      .flush(SAMPLE);
-    await next;
-    fixture.detectChanges();
-    expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/paper tests granted/i);
     cmp['stop']();
     flushStop(http);
   });

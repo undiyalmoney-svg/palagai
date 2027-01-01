@@ -22,7 +22,7 @@ import { ResearchMemoryStore } from './research-memory.store';
 import { ResearchPaperStore } from './research-paper.store';
 
 const LIVE_REFUSE =
-  'Live trade is not allowed. This bot only reads live Angel One data and reports findings. It will not act without your approval.';
+  'Live trade is not allowed. This bot paper-tests stocks, options, straddles and strangles. It will not place a live Angel order.';
 
 const CHIPS = [
   'What did you find?',
@@ -74,11 +74,11 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
   protected readonly messages = signal<ResearchChatMessage[]>([
     {
       role: 'bot',
-      text: 'I am stopped. Press Start. I paper-test stocks, options, straddles and strangles after brokerage, and keep going on the droplet if Chrome closes. Live trade is not allowed. Not a guaranteed live profit.',
+      text: 'I am stopped. Press Start. Paper trade is fully granted — I paper-test stocks, options, straddles and strangles after brokerage, and keep going on the droplet if Chrome closes. Live trade is not allowed. Not a guaranteed live profit.',
     },
   ]);
   protected readonly chips = CHIPS;
-  protected readonly grantChecked = signal(false);
+  protected readonly grantChecked = signal(true);
   protected readonly tab = signal<ResearchTab>('research');
   protected readonly digest = computed(() => digestFromView(this.view()));
   protected readonly strategies = computed(() => strategyCardsFromView(this.view()));
@@ -111,7 +111,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
     this.error.set('');
     this.push(
       'bot',
-      'Started on the droplet. I paper-test stocks, options, straddles and strangles after brokerage, and keep going if Chrome closes. A small gross win can still be a loss. Not a guaranteed live profit. Live trade is not allowed.',
+      'Started on the droplet. Paper trade is fully granted. I paper-test stocks, options, straddles and strangles after brokerage, and keep going if Chrome closes. A small gross win can still be a loss. Not a guaranteed live profit. Live trade is not allowed.',
     );
     void this.armAndPoll();
   }
@@ -221,7 +221,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
       this.running.set(true);
       this.push(
         'bot',
-        'Droplet is still researching after Chrome closed. Paper-only. Rank is after charges. Live trade is not allowed.',
+        'Droplet is still researching after Chrome closed. Paper trade is fully granted. Rank is after charges. Live trade is not allowed.',
       );
       this.beginPoll();
       void this.tick();
@@ -288,10 +288,17 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
         return;
       }
       if (reply.paperIntent && reply.paperIntent.action !== 'results') {
-        this.push(
-          'bot',
-          'I will not paper or live-trade on my own. Grant all paper tests, or paper-test a stock, option or straddle on the Research tab. Live trade is not allowed.',
-        );
+        if (!this.memory.paperGranted()) {
+          this.push(
+            'bot',
+            'Paper trade is not granted. Tick Grant all paper tests, then Grant. Live trade is not allowed.',
+          );
+          return;
+        }
+        const result = this.paper.apply(reply.paperIntent);
+        this.note.set(result);
+        this.tab.set('positions');
+        this.push('bot', [reply.answer, result].filter(Boolean).join(' '));
         return;
       }
       this.push('bot', reply.answer || this.tellFindings());
