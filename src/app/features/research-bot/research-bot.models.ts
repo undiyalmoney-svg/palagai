@@ -253,6 +253,8 @@ export interface ResearchView {
   lastMessage?: string | null;
   tested?: ResearchTestedRow[];
   plans?: ResearchPlanRow[];
+  histActive?: boolean;
+  hist?: { names?: string[]; hours?: number; at?: string | null } | null;
   strategy?: {
     id?: string;
     rule?: string;
