@@ -162,6 +162,55 @@ describe('GapBoardComponent', () => {
   });
 });
 
+describe('GapBoardComponent disconnected tape', () => {
+  let fixture: ComponentFixture<GapBoardComponent>;
+
+  beforeEach(async () => {
+    const idle: GapView = {
+      connected: false,
+      needTotp: true,
+      message: 'Connect Angel One first.',
+      asOf: null,
+      indices: { up: [], down: [], rest: [] },
+      stocks: { up: [], down: [], rest: [] },
+      picks: { up: [], down: [], minGapPct: 0.5 },
+    };
+    await TestBed.configureTestingModule({
+      imports: [GapBoardComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: GapApiService,
+          useValue: {
+            view: signal(idle),
+            busy: signal(false),
+            note: signal('Connect Angel One first.'),
+            refresh: async () => undefined,
+          },
+        },
+        {
+          provide: AngelConnectService,
+          useValue: { refresh: async () => undefined },
+        },
+        {
+          provide: BrokerProfileService,
+          useValue: { selectedId: () => 'mine' },
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(GapBoardComponent);
+    fixture.detectChanges();
+  });
+
+  it('does not pretend empty CE/PE is a quiet tape', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="gap-tape"]')?.getAttribute('data-kind')).toBe('disconnected');
+    expect(el.querySelector('[data-testid="gap-result-ce-empty"]')?.textContent).toMatch(/Connect Angel One/);
+    expect(el.querySelector('[data-testid="gap-result-pe-empty"]')?.textContent).toMatch(/Connect Angel One/);
+    expect(el.querySelector('[data-testid="gap-result-ce-empty"]')?.textContent).not.toMatch(/holding the open/);
+  });
+});
+
 describe('GapBoardComponent faded tape', () => {
   let fixture: ComponentFixture<GapBoardComponent>;
 

@@ -92,6 +92,7 @@ export class GapBoardComponent implements OnInit, OnDestroy {
 
   protected skipCeCopy(): string {
     const t = this.tape();
+    if (t.kind === 'disconnected') return 'Connect Angel One first. Skip CE.';
     if (t.kind === 'waiting') return 'Waiting for today’s open. Skip CE until quotes print an open.';
     if (t.kind === 'quiet') return 'No overnight gap up. Skip CE.';
     if (t.kind === 'faded') return `${t.gappedUp} gapped up, none holding the open. Skip CE.`;
@@ -100,6 +101,7 @@ export class GapBoardComponent implements OnInit, OnDestroy {
 
   protected skipPeCopy(): string {
     const t = this.tape();
+    if (t.kind === 'disconnected') return 'Connect Angel One first. Skip PE.';
     if (t.kind === 'waiting') return 'Waiting for today’s open. Skip PE until quotes print an open.';
     if (t.kind === 'quiet') return 'No overnight gap down. Skip PE.';
     if (t.kind === 'faded') return `${t.gappedDown} gapped down, none holding the open. Skip PE.`;

@@ -95,6 +95,16 @@ describe('gap picks', () => {
     expect(waiting.kind).toBe('waiting');
     expect(tapeHeadline(waiting)).toMatch(/not the same as no stocks moving/);
 
+    const disc = diagnoseTape({
+      connected: false,
+      needTotp: true,
+      stocks: [],
+      picks: { up: [], down: [], minGapPct: 0.5 },
+    });
+    expect(disc.kind).toBe('disconnected');
+    expect(tapeHeadline(disc)).toMatch(/not connected/);
+    expect(emptyTableCopy(disc, 'up', false)).toMatch(/Connect Angel One/);
+
     const quietRows = [row({ id: 'SBIN', side: 'flat', open: 800, prevClose: 800, last: 801 })];
     const quiet = diagnoseTape({
       connected: true,
