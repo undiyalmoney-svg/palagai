@@ -13,4 +13,12 @@ describe('App', () => {
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
   });
+
+  it('does not show the candle splash on the books site', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.pg-splash')).toBeNull();
+    expect(el.querySelector('.splash-chart')).toBeNull();
+  });
 });
