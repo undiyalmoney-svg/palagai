@@ -130,7 +130,7 @@ describe('research-build', () => {
       },
       breadth: { up: 32, down: 18, pct: 64 },
     } as unknown as ResearchView);
-    expect(live.looking).toMatch(/Watching straddles, strangles/);
+    expect(live.looking).toMatch(/Watching stocks, options, straddles/);
     expect(live.looking).toMatch(/charges/);
     expect(live.found.join(' ')).toMatch(/Best idea/);
     expect(live.found.join(' ')).toMatch(/Buy both sides on RELIANCE/);

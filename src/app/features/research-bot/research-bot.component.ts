@@ -27,6 +27,7 @@ const LIVE_REFUSE =
 const CHIPS = [
   'What did you find?',
   'Which stock for straddle?',
+  'Paper stocks and options',
   'Paper tests profit?',
   'My Angel book',
 ];
@@ -73,7 +74,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
   protected readonly messages = signal<ResearchChatMessage[]>([
     {
       role: 'bot',
-      text: 'I am stopped. Press Start. I rank straddles and strangles after brokerage, paper-test many trades, and keep going on the droplet if Chrome closes. Live trade is not allowed. Not a guaranteed live profit.',
+      text: 'I am stopped. Press Start. I paper-test stocks, options, straddles and strangles after brokerage, and keep going on the droplet if Chrome closes. Live trade is not allowed. Not a guaranteed live profit.',
     },
   ]);
   protected readonly chips = CHIPS;
@@ -110,7 +111,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
     this.error.set('');
     this.push(
       'bot',
-      'Started on the droplet. I paper-test straddles, strangles and 5m mixes, rank them after brokerage, and keep going if Chrome closes. A small gross win can still be a loss. Not a guaranteed live profit. Live trade is not allowed.',
+      'Started on the droplet. I paper-test stocks, options, straddles and strangles after brokerage, and keep going if Chrome closes. A small gross win can still be a loss. Not a guaranteed live profit. Live trade is not allowed.',
     );
     void this.armAndPoll();
   }
@@ -289,7 +290,7 @@ export class ResearchBotComponent implements OnInit, OnDestroy {
       if (reply.paperIntent && reply.paperIntent.action !== 'results') {
         this.push(
           'bot',
-          'I will not paper or live-trade on my own. Grant all paper tests, or paper-test a straddle / pick on the Research tab. Live trade is not allowed.',
+          'I will not paper or live-trade on my own. Grant all paper tests, or paper-test a stock, option or straddle on the Research tab. Live trade is not allowed.',
         );
         return;
       }
