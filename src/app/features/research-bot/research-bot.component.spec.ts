@@ -242,6 +242,48 @@ describe('ResearchBotComponent', () => {
     await fixture.whenStable();
   });
 
+  it('shows an entry finding from buyer/seller traps', async () => {
+    const { fixture, http, el } = setup();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
+    fixture.detectChanges();
+    await flushStart(http, fixture, {
+      ...SAMPLE,
+      lastMessage: 'Entry finding: after buyers got trapped, sell and exit on the opposite print.',
+      tapeFinding: {
+        id: 'sell-trap-buyers-exit-opposite',
+        side: 'sell',
+        setup: 'trap-buyers',
+        exit: 'opposite',
+        trades: 40,
+        wins: 28,
+        netRs: 820,
+        winPct: 70,
+        text: 'Entry finding: after buyers got trapped (stops taken), sell and exit on the opposite print or trap. Paid ₹820 after brokerage (28 of 40, 70%). Probability on this 5m sample only. Not a guaranteed live profit.',
+      },
+      strategy: {
+        id: 'confirmed-stock',
+        rule: 'Confirmed on paper: NSE stock longs.',
+        tapeFinding: {
+          id: 'sell-trap-buyers-exit-opposite',
+          side: 'sell',
+          setup: 'trap-buyers',
+          netRs: 820,
+          trades: 40,
+          wins: 28,
+          winPct: 70,
+          text: 'Entry finding: after buyers got trapped (stops taken), sell and exit on the opposite print or trap. Paid ₹820 after brokerage (28 of 40, 70%). Probability on this 5m sample only. Not a guaranteed live profit.',
+        },
+      },
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/Entry finding/);
+    expect(el.querySelector('[data-testid="research-tape-finding"]')?.textContent).toMatch(/buyers got trapped/);
+    el.querySelector<HTMLButtonElement>('[data-testid="research-stop"]')!.click();
+    fixture.detectChanges();
+    flushStop(http);
+    await fixture.whenStable();
+  });
+
   it('kicker names 5m candle research when hist is active', async () => {
     const { fixture, http, el } = setup();
     el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();

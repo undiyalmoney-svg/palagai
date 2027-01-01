@@ -602,6 +602,8 @@ export function kindBadge(kind: string | null | undefined): string {
   if (kind === 'strangle' || kind === 'impulse-strangle') return 'OTM Call+Put';
   if (kind === 'option') return 'Option';
   if (kind === 'stock') return 'Stock';
+  if (kind === 'buy') return 'Buy';
+  if (kind === 'sell') return 'Sell';
   return 'Idea';
 }
 

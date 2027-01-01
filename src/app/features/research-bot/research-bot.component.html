@@ -70,6 +70,15 @@
         {{ hist }}
       </p>
     }
+    @if (view()?.strategy?.tapeFinding?.text || view()?.tapeFinding?.text; as find) {
+      <p
+        class="rb-rule"
+        data-testid="research-tape-finding"
+        [attr.data-tone]="(view()?.strategy?.tapeFinding?.netRs ?? view()?.tapeFinding?.netRs ?? 0) > 0 ? 'up' : 'down'"
+      >
+        {{ find }}
+      </p>
+    }
   </section>
 
   @if (error()) {

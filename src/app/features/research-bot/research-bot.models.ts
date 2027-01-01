@@ -280,6 +280,28 @@ export interface ResearchView {
       bestName?: string;
       text?: string;
     } | null;
+    tapeFinding?: {
+      id?: string;
+      side?: string;
+      setup?: string;
+      exit?: string;
+      trades?: number;
+      wins?: number;
+      netRs?: number;
+      winPct?: number;
+      text?: string;
+    } | null;
+  } | null;
+  tapeFinding?: {
+    id?: string;
+    side?: string;
+    setup?: string;
+    exit?: string;
+    trades?: number;
+    wins?: number;
+    netRs?: number;
+    winPct?: number;
+    text?: string;
   } | null;
   histCheck?: {
     kind?: string;
