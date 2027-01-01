@@ -5,6 +5,7 @@ import {
   findingFromView,
   paperFromBest,
   paperTestsFromView,
+  shouldPaperFromTape,
   strategyCardsFromView,
 } from './research-build';
 import { ResearchView } from './research-bot.models';
@@ -38,7 +39,7 @@ describe('research-build', () => {
     expect(finding.summary).toMatch(/Research #3/);
     expect(finding.summary).toMatch(/I looked at live Nifty/);
     expect(finding.summary).toMatch(/What I found/);
-    expect(finding.summary).toMatch(/Waiting for your approval/);
+    expect(finding.summary).toMatch(/Paper is on/);
     expect(finding.summary).toMatch(/Live trade is not allowed/);
     expect(finding.paper?.symbol).toBe('NIFTY01JAN2626200CE');
     expect(finding.paper?.px).toBe(118.5);
@@ -51,7 +52,7 @@ describe('research-build', () => {
     const built = absorbBuilt(absorbBuilt(absorbBuilt([], a), b), c);
     expect(built[0].count).toBe(3);
     expect(built[0].note).toMatch(/keeps repeating/);
-    expect(built[0].note).toMatch(/will not act alone/);
+    expect(built[0].note).toMatch(/Paper is already testing this/);
   });
 
   it('does not paper-fill a stand-down', () => {
@@ -130,13 +131,49 @@ describe('research-build', () => {
       },
       breadth: { up: 32, down: 18, pct: 64 },
     } as unknown as ResearchView);
-    expect(live.looking).toMatch(/Watching stocks, options, straddles/);
-    expect(live.looking).toMatch(/charges/);
+    expect(live.looking).toMatch(/Watching live Angel tape/);
+    expect(live.looking).toMatch(/brokerage/);
     expect(live.found.join(' ')).toMatch(/Best idea/);
     expect(live.found.join(' ')).toMatch(/Buy both sides on RELIANCE/);
     expect(live.straddleHeadline).toBe('Buy both sides on RELIANCE');
     expect(live.straddleBody).toMatch(/Buy the 1600 call/);
     expect(live.straddleBody).toMatch(/1600 put/);
+  });
+
+  it('skips both-sides in chop and still papers a directional stock', () => {
+    expect(
+      shouldPaperFromTape({
+        ...view,
+        strategy: { id: 'hunt-directional-chop', rule: 'hunt' },
+        lab: { ranked: [], pass: [], marketMove: { side: 'chop' } },
+      } as unknown as ResearchView),
+    ).toBe(true);
+    const tests = paperTestsFromView({
+      ...view,
+      strategy: { id: 'hunt-directional-chop' },
+      lab: { ranked: [], pass: [], marketMove: { side: 'chop' } },
+      market: {
+        indices: [],
+        nse: [{ symbol: 'RELIANCE', label: 'RELIANCE', last: 1600, changePct: 1.2 }],
+        nseUp: [{ symbol: 'RELIANCE', label: 'RELIANCE', last: 1600, changePct: 1.2 }],
+        bse: [],
+        commodities: [],
+        options: [],
+        straddles: [
+          {
+            under: 'RELIANCE',
+            label: 'RELIANCE',
+            strike: 1600,
+            kind: 'long',
+            ce: { symbol: 'RCE', ltp: 42 },
+            pe: { symbol: 'RPE', ltp: 40 },
+            lotSize: 250,
+          },
+        ],
+      },
+    } as unknown as ResearchView);
+    expect(tests.some((t) => t.kind === 'stock' && t.symbol === 'RELIANCE')).toBe(true);
+    expect(tests.some((t) => t.right === 'STRADDLE' || t.legs?.length === 2)).toBe(false);
   });
 
   it('builds paper tests for a long straddle, an option, and a stock', () => {

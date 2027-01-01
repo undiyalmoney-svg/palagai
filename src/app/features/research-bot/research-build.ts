@@ -9,7 +9,7 @@ import {
   ResearchView,
 } from './research-bot.models';
 
-export const RESEARCH_TICK_MS = 30_000;
+export const RESEARCH_TICK_MS = 1_000;
 
 export interface ResearchDigest {
   looking: string;
@@ -87,7 +87,7 @@ export function digestFromView(view: ResearchView | null): ResearchDigest {
   if (!view) {
     return {
       looking:
-        'Press Start. I keep researching on the droplet if Chrome closes. I paper-test stocks, options, straddles and strangles after brokerage — a small gross win can still be a loss.',
+        'Press Start. I paper-test stocks, options and straddles. Chrome can close — the droplet keeps going. Live trade is not allowed.',
       found: ['Nothing yet. I have not started researching.'],
       straddle: null,
       straddleHeadline: 'No straddle pick yet',
@@ -95,13 +95,13 @@ export function digestFromView(view: ResearchView | null): ResearchDigest {
     };
   }
   const looking =
-    'Watching stocks, options, straddles and strangles on live Angel tape. Rank is after Zerodha-style F&O charges. Closing Chrome does not stop the droplet. Live trade is not allowed.';
+    'Watching live Angel tape. Ideas below are after brokerage. Paper only — live trade is not allowed.';
   const found: string[] = [];
   const best = view.best;
   if (best && best.id !== 'stand-down') {
     found.push(`Best idea: ${plainBest(best)}.`);
   } else {
-    found.push('No clean setup this pass. I am still watching the tape.');
+    found.push('Still discovering. Paper-test, then confirm the sleeve that pays after brokerage.');
   }
   const topStraddle = (view.market?.straddles || [])[0] || null;
   const straddleBits = straddlePlain(topStraddle);
@@ -155,7 +155,7 @@ export function findingSummaryFromView(view: ResearchView, n: number): string {
     `Research #${n}: I looked at live Nifty, stocks, options and commodities.`,
     `What I found: ${idea}.`,
     straddle,
-    'Waiting for your approval. Live trade is not allowed.',
+    'Paper is on. Live trade is not allowed.',
   ]
     .filter(Boolean)
     .join(' ');
@@ -163,9 +163,10 @@ export function findingSummaryFromView(view: ResearchView, n: number): string {
 
 export function findingFromView(view: ResearchView, n: number, at = new Date().toISOString()): ResearchFinding {
   const best = view.best;
-  const title = best?.title || 'No clean setup';
+  const title = best?.title || 'Discovering a sleeve';
   const score = Number(best?.score) || 0;
-  const paper = paperFromBest(best);
+  const bothSides = best?.sleeve === 'Straddle' || best?.sleeve === 'Strangle' || best?.right === 'STRADDLE' || best?.right === 'STRANGLE';
+  const paper = skipBothSidesInChop(view) && bothSides ? null : paperFromBest(best);
   return {
     id: `r${n}-${at}`,
     n,
@@ -212,7 +213,8 @@ export function paperFromStock(row: ResearchMove | null | undefined): ResearchPa
     .toUpperCase()
     .trim();
   const px = Number(row.last);
-  if (!symbol || !(px > 0)) return null;
+  const move = Number(row.changePct) || Number(row.gapPct) || 0;
+  if (!symbol || !(px > 0) || move < 0.3) return null;
   return {
     action: 'buy',
     symbol,
@@ -224,20 +226,41 @@ export function paperFromStock(row: ResearchMove | null | undefined): ResearchPa
   };
 }
 
+/** Chop skips both-sides. Ruled-out sleeves stay skipped. Keep discovering. */
+export function skipBothSidesInChop(view: ResearchView | null): boolean {
+  if (!view) return false;
+  return view.lab?.marketMove?.side === 'chop' && !(view.lab.pass || []).length;
+}
+
+export function ruledOutKind(view: ResearchView | null, kind: string): boolean {
+  return (view?.strategy?.ruledOut || []).some((row) => row.kind === kind);
+}
+
+export function shouldPaperFromTape(view: ResearchView | null): boolean {
+  return !!view;
+}
+
 export function paperTestsFromView(view: ResearchView | null): ResearchPaperIntent[] {
   if (!view) return [];
+  const skipBoth = skipBothSidesInChop(view) || ruledOutKind(view, 'straddle') || ruledOutKind(view, 'strangle');
   const out: ResearchPaperIntent[] = [];
-  const long = (view.market?.straddles || []).find((row) => row.kind !== 'short');
-  const straddle = paperFromStraddle(long || null);
-  if (straddle) out.push(straddle);
+  if (!skipBoth) {
+    const long = (view.market?.straddles || []).find((row) => row.kind !== 'short');
+    const straddle = paperFromStraddle(long || null);
+    if (straddle) out.push(straddle);
+  }
   const best = view.best;
-  if (best && best.sleeve !== 'Straddle' && best.right !== 'STRADDLE') {
+  const bothSides = best?.sleeve === 'Straddle' || best?.sleeve === 'Strangle' || best?.right === 'STRADDLE' || best?.right === 'STRANGLE';
+  if (best && !bothSides && !ruledOutKind(view, 'option')) {
     const opt = paperFromBest(best);
     if (opt) out.push(opt);
   }
-  const stockRow = (view.market?.nseUp || view.market?.nse || [])[0];
-  const stock = paperFromStock(stockRow);
-  if (stock && !out.some((t) => t.kind === 'stock' && t.symbol === stock.symbol)) {
+  if (ruledOutKind(view, 'stock')) return out;
+  const seen = new Set(out.filter((t) => t.kind === 'stock').map((t) => t.symbol));
+  for (const row of [...(view.market?.nseUp || []), ...(view.market?.nse || [])]) {
+    const stock = paperFromStock(row);
+    if (!stock || seen.has(stock.symbol)) continue;
+    seen.add(stock.symbol);
     out.push(stock);
   }
   return out;
@@ -320,7 +343,7 @@ function labCard(row: ResearchLabIdea): ResearchStrategyCard {
     title: row.title,
     amountRs: Number(row.amountRs) || amountFromIntent(intent),
     detail: [
-      `Group ${kind}${String(row.kind || '').startsWith('impulse') ? ' · 5m mix' : ''}`,
+      `${kind === 'strangle' ? 'OTM call+put' : 'Call+put'}${String(row.kind || '').startsWith('impulse') ? ' · 5m mix' : ''}`,
       hour != null ? `1h ~${hour}% ${row.hourSide || ''}`.trim() : '',
       charges != null ? `charges ₹${rupeePlain(charges)}` : '',
       net != null ? `net ₹${rupeePlain(net)}` : '',
@@ -358,8 +381,8 @@ export function strategyCardsFromView(view: ResearchView | null): ResearchStrate
       amountRs: amount,
       detail:
         row.kind === 'short'
-          ? `Group straddle · study only · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)}`
-          : `Group straddle · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)} · ${lot} qty each`,
+          ? `Call+put · study only · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)}`
+          : `Call+put · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)} · ${lot} qty each`,
       intent,
     });
   }
@@ -395,8 +418,8 @@ export function strategyCardsFromView(view: ResearchView | null): ResearchStrate
       amountRs: amountFromIntent(skip) || lot * (ce + pe),
       detail:
         row.kind === 'short'
-          ? `Group strangle · study only · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)}`
-          : `Group strangle · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)} · ${lot} qty each`,
+          ? `OTM call+put · study only · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)}`
+          : `OTM call+put · call ₹${rupeePlain(ce)} + put ₹${rupeePlain(pe)} · ${lot} qty each`,
       intent: skip,
     });
   }
@@ -413,7 +436,7 @@ export function strategyCardsFromView(view: ResearchView | null): ResearchStrate
       group: false,
       title: option.name || option.symbol || 'Option',
       amountRs: amountFromIntent(option),
-      detail: `Single option · ${option.qty} qty @ ₹${rupeePlain(Number(option.px))}`,
+      detail: `Option · ${option.qty} qty @ ₹${rupeePlain(Number(option.px))}`,
       intent: option,
     });
   }
@@ -425,7 +448,7 @@ export function strategyCardsFromView(view: ResearchView | null): ResearchStrate
       group: false,
       title: stock.name || stock.symbol || 'Stock',
       amountRs: amountFromIntent(stock),
-      detail: `Single stock · ${stock.qty} share @ ₹${rupeePlain(Number(stock.px))}`,
+      detail: `Stock · ${stock.qty} share @ ₹${rupeePlain(Number(stock.px))}`,
       intent: stock,
     });
   }
@@ -551,7 +574,7 @@ export function absorbBuilt(list: ResearchBuiltNote[], finding: ResearchFinding)
         count: 1,
         avgScore: finding.score,
         lastAt: finding.at,
-        note: `Seen once on live tape (score ${finding.score}). Still waiting for your approval. Live trade is not allowed.`,
+        note: `Seen once on live tape (score ${finding.score}). Paper is on. Live trade is not allowed.`,
       },
       ...list,
     ].slice(0, 12);
@@ -566,8 +589,16 @@ export function absorbBuilt(list: ResearchBuiltNote[], finding: ResearchFinding)
     lastAt: finding.at,
     note:
       count >= 3
-        ? `${finding.title} keeps repeating (${count}×, avg score ${avgScore}). Self-built from live tape. Approve if you want a paper test — I will not act alone. Live trade is not allowed.`
-        : `${finding.title} seen ${count}×, avg score ${avgScore}. Waiting for your approval. Live trade is not allowed.`,
+        ? `${finding.title} keeps repeating (${count}×, avg score ${avgScore}). Paper is already testing this. Live trade is not allowed.`
+        : `${finding.title} seen ${count}×, avg score ${avgScore}. Paper is on. Live trade is not allowed.`,
   };
   return [next, ...list.filter((b) => b.id !== finding.strategyId)].slice(0, 12);
+}
+
+export function kindBadge(kind: string | null | undefined): string {
+  if (kind === 'straddle') return 'Call+Put';
+  if (kind === 'strangle') return 'OTM Call+Put';
+  if (kind === 'option') return 'Option';
+  if (kind === 'stock') return 'Stock';
+  return 'Idea';
 }

@@ -9,6 +9,15 @@ const SAMPLE = {
   status: 'ok',
   paperOnly: true,
   liveTrading: false,
+  lastMessage: 'Next hour looks choppy. Paper loss ₹-1,120. Not a guaranteed live profit.',
+  paper: {
+    cashRs: 9_683_545.9,
+    startRs: 10_000_000,
+    realizedRs: -616,
+    chargesRs: 788,
+    positions: [{ symbol: 'RELIANCE', kind: 'stock', qty: 6, avg: 1600, name: 'RELIANCE' }],
+    fills: [],
+  },
   connected: true,
   needTotp: false,
   message: null,
@@ -191,15 +200,15 @@ describe('ResearchBotComponent', () => {
     const { http, el } = setup();
     http.verify();
     expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/Stopped/);
-    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/Live trade is not allowed/);
-    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/Chrome/);
-    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/brokerage/);
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/fake money/i);
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/not Angel live/i);
+    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Paper P/);
     expect(el.querySelector('[data-testid="research-findings"]')).toBeNull();
-    expect(el.querySelector('[data-testid="research-tab-research"]')?.textContent).toMatch(/Research/);
-    expect(el.querySelector('[data-testid="research-tab-positions"]')?.textContent).toMatch(/Positions/);
+    expect(el.querySelector('[data-testid="research-tab-research"]')).toBeNull();
     expect(el.querySelector('[data-testid="research-digest-looking"]')?.textContent).toMatch(/Press Start/);
     expect(el.querySelector('[data-testid="research-strategy-list"]')).toBeNull();
     expect(el.querySelector('[data-testid="research-market"]')).toBeNull();
+    expect(el.querySelector('[data-testid="research-open"]')).toBeNull();
     expect(el.textContent).not.toMatch(/Buy now|Sell now|Place order/i);
   });
 
@@ -209,19 +218,18 @@ describe('ResearchBotComponent', () => {
     fixture.detectChanges();
     await flushStart(http, fixture);
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/Running · research #1/);
-    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/RELIANCE 1600/);
-    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/Group straddle/);
-    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/Amount used/);
-    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/NIFTY 26200 CE/);
-    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/Single option/);
-    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/Single stock/);
+    expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/Running/);
+    expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/#1/);
+    expect(el.querySelector('[data-testid="research-last"]')?.textContent).toMatch(/Paper loss/);
+    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/fake money/i);
+    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Paper P/);
+    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/brokerage/i);
+    expect(el.querySelector('[data-testid="research-paper-tests"]')?.textContent).toMatch(/RELIANCE/);
+    expect(el.querySelector('[data-testid="research-paper-tests"]')?.textContent).toMatch(/Call\+Put|Stock|Option/i);
     expect(el.querySelector('[data-testid="research-findings"]')).toBeNull();
     expect(el.querySelector('[data-testid="research-market"]')).toBeNull();
-    expect(el.querySelector('[data-testid="research-paper-book"]')).toBeNull();
-    el.querySelector<HTMLButtonElement>('[data-testid="research-tab-positions"]')!.click();
-    fixture.detectChanges();
-    expect(el.querySelector('[data-testid="research-open"]')?.textContent).toMatch(/TATACONSUM JAN27 1100 PE/);
+    expect(el.querySelector('[data-testid="research-open"]')).toBeNull();
+    expect(el.querySelector('[data-testid="research-tab-positions"]')).toBeNull();
     el.querySelector<HTMLButtonElement>('[data-testid="research-stop"]')!.click();
     fixture.detectChanges();
     flushStop(http);
@@ -273,7 +281,7 @@ describe('ResearchBotComponent', () => {
     expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/Paper option buy/i);
     expect(el.querySelector('[data-testid="research-chat"]')?.textContent).toMatch(/Paper bought/i);
     expect(el.querySelector('[data-testid="research-paper-book"]')?.textContent).toMatch(/NIFTY 26200 CE|NIFTY01JAN2626200CE|26200/);
-    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Amount used/);
+    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Paper P/);
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);
     cmp['stop']();
     flushStop(http);
@@ -281,12 +289,13 @@ describe('ResearchBotComponent', () => {
 
   it('paper trade is fully granted until the checkbox is unchecked', () => {
     const { el } = setup();
-    const grant = el.querySelector<HTMLButtonElement>('[data-testid="research-grant-all"]')!;
+    const grant = el.querySelector<HTMLButtonElement>('[data-testid="research-grant-all"]');
     const check = el.querySelector<HTMLInputElement>('[data-testid="research-grant-check"]')!;
     expect(check.checked).toBe(true);
-    expect(grant.disabled).toBe(true);
-    expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/all paper tests granted/);
-    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/paper trade is fully granted/i);
+    expect(grant).toBeNull();
+    expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/paper on/);
+    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/fake money/i);
+    expect(el.querySelector('[data-testid="research-live-ban"]')?.textContent).toMatch(/not Angel live/i);
   });
 
   it('Start papers tape picks without clicking Grant', async () => {
@@ -295,12 +304,10 @@ describe('ResearchBotComponent', () => {
     fixture.detectChanges();
     await flushStart(http, fixture);
     fixture.detectChanges();
-    el.querySelector<HTMLButtonElement>('[data-testid="research-tab-positions"]')!.click();
-    fixture.detectChanges();
     expect(el.querySelector('[data-testid="research-paper-book"]')?.textContent).toMatch(/straddle|NIFTY|RELIANCE/i);
-    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Amount used/);
-    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Profit after charges/);
-    expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/all paper tests granted/);
+    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Paper P/);
+    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Paper P/);
+    expect(el.querySelector('[data-testid="research-status"]')?.textContent).toMatch(/paper on/);
     expect(el.textContent).not.toMatch(/Buy now|Place order/i);
     cmp['stop']();
     flushStop(http);
@@ -342,10 +349,45 @@ describe('ResearchBotComponent', () => {
     });
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="research-hour-move"]')?.textContent).toMatch(/Next hour looks up/);
-    expect(el.querySelector('[data-testid="research-paper-count"]')?.textContent).toMatch(/2 of 3/);
-    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/Net after charges/);
-    expect(el.querySelector('[data-testid="research-strategy-list"]')?.textContent).toMatch(/RELIANCE straddle/);
+    expect(el.querySelector('[data-testid="research-last"]')?.textContent).toMatch(/Paper loss|Next hour/i);
+    expect(el.querySelector('[data-testid="research-paper-tests"]')?.textContent).toMatch(/RELIANCE/);
+    expect(el.querySelector('[data-testid="research-paper-stats"]')?.textContent).toMatch(/Paper P/);
     expect(el.textContent).not.toMatch(/guaranteed live profit will/i);
+  });
+
+  it('shows a confirmed sleeve and still papers a directional name in chop', async () => {
+    const { fixture, http, el, cmp } = setup();
+    el.querySelector<HTMLButtonElement>('[data-testid="research-start"]')!.click();
+    fixture.detectChanges();
+    await flushStart(http, fixture, {
+      ...SAMPLE,
+      paper: {
+        cashRs: 10_000_000,
+        startRs: 10_000_000,
+        realizedRs: 420,
+        chargesRs: 12,
+        positions: [],
+        fills: [],
+      },
+      strategy: {
+        id: 'confirmed-stock',
+        rule: 'Confirmed on paper: NSE stock longs (RELIANCE) paid ₹420 after brokerage (1 of 1 tests). Keep testing this sleeve.',
+        confirmed: { kind: 'stock', label: 'NSE stock longs', netRs: 420, wins: 1, trades: 1, bestName: 'RELIANCE' },
+        ruledOut: [{ kind: 'straddle', label: 'ATM straddles', netRs: -1120, trades: 2 }],
+      },
+      lab: {
+        ranked: [],
+        pass: [],
+        marketMove: { side: 'chop', text: 'Next hour looks choppy.' },
+      },
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="research-confirmed"]')?.textContent).toMatch(/Confirmed/i);
+    expect(el.querySelector('[data-testid="research-confirmed"]')?.textContent).toMatch(/RELIANCE/);
+    expect(el.querySelector('[data-testid="research-ruled-out"]')?.textContent).toMatch(/ATM straddles/i);
+    expect(el.querySelector('[data-testid="research-paper-tests"]')?.textContent).toMatch(/RELIANCE|NIFTY/i);
+    expect(el.textContent).not.toMatch(/Buy now|Place order/i);
+    cmp['stop']();
+    flushStop(http);
   });
 });
