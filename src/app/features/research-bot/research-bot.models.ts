@@ -229,6 +229,22 @@ export interface ResearchPlanRow {
   detail?: string;
 }
 
+export interface ResearchTenKBook {
+  capitalRs?: number;
+  endRs?: number;
+  names?: string[];
+  trades?: number;
+  wins?: number;
+  netRs?: number;
+  days?: number;
+  greenDays?: number;
+  redDays?: number;
+  greenPct?: number;
+  avgDayRs?: number;
+  text?: string;
+  dayRows?: { date: string; netRs: number; green: boolean }[];
+}
+
 export interface ResearchLossCalc {
   text?: string;
   missed?: {
@@ -345,9 +361,11 @@ export interface ResearchView {
     } | null;
     lossLearner?: ResearchLossLearner | null;
     lossCalc?: ResearchLossCalc | null;
+    tenK?: ResearchTenKBook | null;
   } | null;
   lossLearner?: ResearchLossLearner | null;
   lossCalc?: ResearchLossCalc | null;
+  tenK?: ResearchTenKBook | null;
   dailyMaker?: {
     id?: string;
     label?: string;
