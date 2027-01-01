@@ -608,11 +608,13 @@ export function kindBadge(kind: string | null | undefined): string {
 function sleeveRow(
   row: { kind?: string; label?: string; bestName?: string; netRs?: number; wins?: number; trades?: number } | null | undefined,
   id: string,
+  withBestName = false,
 ): ResearchTestedRow | null {
   if (!row) return null;
+  const label = row.label || kindBadge(row.kind);
   return {
     id,
-    title: [row.label || kindBadge(row.kind), row.bestName].filter(Boolean).join(' · '),
+    title: withBestName ? [label, row.bestName].filter(Boolean).join(' · ') : label,
     kind: row.kind,
     trades: Number(row.trades) || 0,
     wins: Number(row.wins) || 0,
@@ -621,18 +623,18 @@ function sleeveRow(
 }
 
 export function profitableRows(view: ResearchView | null): ResearchTestedRow[] {
-  const hit = sleeveRow(view?.strategy?.confirmed, 'profitable');
+  const hit = sleeveRow(view?.strategy?.confirmed, 'profitable', true);
   return hit ? [hit] : [];
 }
 
 export function lostRows(view: ResearchView | null): ResearchTestedRow[] {
   return (view?.strategy?.ruledOut || [])
-    .map((row, i) => sleeveRow(row, `lost-${row.kind || i}`))
+    .map((row, i) => sleeveRow(row, `lost-${row.kind || i}`, false))
     .filter((row): row is ResearchTestedRow => !!row);
 }
 
 export function testedRows(view: ResearchView | null): ResearchTestedRow[] {
-  if (view?.tested?.length) return view.tested;
+  if (Array.isArray(view?.tested)) return view.tested;
   return (view?.lab?.ranked || [])
     .filter((row) => Number(row.paperTrades) > 0)
     .map((row) => ({
@@ -648,7 +650,7 @@ export function testedRows(view: ResearchView | null): ResearchTestedRow[] {
 }
 
 export function planRows(view: ResearchView | null): ResearchPlanRow[] {
-  if (view?.plans?.length) return view.plans;
+  if (Array.isArray(view?.plans)) return view.plans;
   const seen = new Set(testedRows(view).map((row) => row.id));
   return strategyCardsFromView(view)
     .filter((card) => !card.chargesEat && !seen.has(card.id))
